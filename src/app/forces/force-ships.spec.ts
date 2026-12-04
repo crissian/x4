@@ -55,14 +55,22 @@ describe('ForceShips', () => {
 		expect(groups.length).toBe(1);
 		expect(groups[0].rows.map((r) => r.id)).toEqual(['[0x1]', '[0x2]', '[0x4]', '[0x3]']);
 		expect(groups[0].rows.map((r) => r.depth)).toEqual([0, 1, 2, 1]);
+		expect([groups[0].label, groups[0].sector, groups[0].sectorName]).toEqual([
+			'name:xen_s',
+			'sec_a',
+			'name:sec_a',
+		]);
 	});
 
 	it('puts station-commanded ships under the station', () => {
 		const rows = ForceShips.rows([ship('[0x1]', { commander: '[0x50]' })], lookups);
-		const groups = ForceShips.group(rows, 'fleet', [stationRow('[0x50]', { name: 'Hub', sector: 'sec_b' })]);
+		const groups = ForceShips.group(rows, 'fleet', [
+			stationRow('[0x50]', { name: 'Hub', sector: 'sec_b', sectorName: 'name:sec_b' }),
+		]);
 		expect(groups.length).toBe(1);
 		expect(groups[0].label).toBe('Hub');
 		expect(groups[0].sector).toBe('sec_b');
+		expect(groups[0].sectorName).toBe('name:sec_b');
 		expect(groups[0].rows.map((r) => r.id)).toEqual(['[0x1]']);
 	});
 

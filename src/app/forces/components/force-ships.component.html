@@ -9,7 +9,10 @@
 @for (group of store.groups(); track group.key) {
 	<section class="mt-4">
 		<h3 class="mb-1 flex items-baseline gap-2 font-semibold text-fg-strong">
-			@if (group.sector) {
+			@if (group.sectorName) {
+				{{ group.label }}
+				<app-sector-map-link class="text-sm font-normal" [sector]="group.sector" [name]="group.sectorName" />
+			} @else if (group.sector) {
 				<app-sector-map-link [sector]="group.sector" [name]="group.label" />
 			} @else {
 				{{ group.label }}

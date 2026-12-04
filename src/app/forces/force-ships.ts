@@ -111,14 +111,26 @@ export class ForceShips {
 				const station = stationById.get(root.commanderId)!;
 				let group = stationGroups.get(station.id);
 				if (!group) {
-					group = { key: `station:${station.id}`, label: station.name, sector: station.sector, rows: [] };
+					group = {
+						key: `station:${station.id}`,
+						label: station.name,
+						sector: station.sector,
+						sectorName: station.sectorName,
+						rows: [],
+					};
 					stationGroups.set(station.id, group);
 				}
 				walk(root, 0, group.rows);
 			} else if (children.has(root.id)) {
 				const out: ForceShipRow[] = [];
 				walk(root, 0, out);
-				fleets.push({ key: root.id, label: root.name, sector: root.sector, rows: out });
+				fleets.push({
+					key: root.id,
+					label: root.name,
+					sector: root.sector,
+					sectorName: root.sectorName,
+					rows: out,
+				});
 			} else if (root.commanderId === undefined) {
 				lone.push(root);
 			} else {

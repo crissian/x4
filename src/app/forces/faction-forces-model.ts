@@ -30,8 +30,11 @@ export interface ForceShipRow {
 
 export interface ForceShipGroup {
 	key: string;
+	/** the sector name, the order, or the commanding ship's or station's name */
 	label: string;
 	sector?: string;
+	/** the sector's name, for a fleet or station group whose label is not the sector */
+	sectorName?: string;
 	rows: ForceShipRow[];
 }
 

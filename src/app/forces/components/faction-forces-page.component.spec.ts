@@ -4,6 +4,8 @@ import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SavegameSummary } from '../../savegame/savegame-model';
 import { SavegameStore } from '../../savegame/savegame-store';
+import { ShipListService } from '../../shared/services/ship-list.service';
+import { SectorService } from '../../shared/services/universe.service';
 import FactionForcesPageComponent from './faction-forces-page.component';
 
 describe('FactionForcesPageComponent', () => {
@@ -106,6 +108,51 @@ describe('FactionForcesPageComponent', () => {
 		TestBed.tick();
 		const cells = [...page.querySelectorAll('app-force-stations tbody tr td')].map((x) => x.textContent?.trim());
 		expect(cells.filter((x) => x === '—').length).toBe(2);
+	});
+
+	it('heads a fleet with its commander as text and its sector as the link', () => {
+		localStorage.setItem('forces-group-by', JSON.stringify('fleet'));
+		const page = render({
+			ships: [
+				{ id: 's1', code: 'A', faction: 'xenon', macro: 'ship_xen_xl_carrier_01_a', size: 3, sector: SECTOR },
+				{ id: 's2', code: 'B', faction: 'xenon', macro: 'm', size: 0, sector: SECTOR, commander: 's1' },
+			],
+			stations: [],
+			jobs: [],
+		});
+		const heading = page.querySelector('app-force-ships h3')!;
+		const sectorName = TestBed.inject(SectorService).getEntity(SECTOR)!.name;
+		const shipName = TestBed.inject(ShipListService).getEntity('ship_xen_xl_carrier_01_a')!.name;
+		expect(heading.textContent).toContain(shipName);
+		const sectorLinks = [...heading.querySelectorAll('a[href^="/sectors/"]')];
+		expect(sectorLinks.map((x) => [x.getAttribute('href'), x.textContent?.trim()])).toEqual([
+			[`/sectors/${SECTOR}`, sectorName],
+		]);
+	});
+
+	it('shows the other faction in the tiles and tables when the picker changes', () => {
+		const page = render({
+			ships: [
+				{ id: 's1', code: 'A', faction: 'xenon', macro: 'm', size: 1, sector: SECTOR },
+				{ id: 's2', code: 'B', faction: 'khaak', macro: 'm', size: 1, sector: SECTOR },
+				{ id: 's3', code: 'C', faction: 'khaak', macro: 'm', size: 1, sector: SECTOR },
+			],
+			stations: [],
+			jobs: [],
+		});
+		const ships = () =>
+			[...page.querySelectorAll('app-stat-tile')]
+				.find((x) => x.textContent?.includes('Ships'))!
+				.textContent?.trim();
+		expect(ships()).toMatch(/^Ships1\D/);
+		expect(page.querySelectorAll('app-force-ships tbody tr').length).toBe(1);
+		const select = page.querySelector<HTMLSelectElement>('#forces-faction')!;
+		select.value = 'khaak';
+		select.dispatchEvent(new Event('input'));
+		select.dispatchEvent(new Event('change'));
+		TestBed.tick();
+		expect(ships()).toMatch(/^Ships2\D/);
+		expect(page.querySelectorAll('app-force-ships tbody tr').length).toBe(2);
 	});
 
 	it('shows the reload link when the save was read before the forces data', () => {
