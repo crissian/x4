@@ -42,8 +42,7 @@ export const appRoutes: Routes = [
 	},
 	{
 		path: 'mods',
-		loadChildren: () =>
-			GameText.withTexts([...TEXTS.base, 'equipment-mods'], () => import('./mods/mods.routes')),
+		loadChildren: () => GameText.withTexts([...TEXTS.base, 'equipment-mods'], () => import('./mods/mods.routes')),
 	},
 	{
 		path: 'factions',
@@ -171,10 +170,35 @@ export const appRoutes: Routes = [
 		path: 'empire',
 		loadComponent: () =>
 			GameText.withTexts(
-				[...TEXTS.base, ...TEXTS.universe, 'modules', 'ship-list', 'game-texts', 'ship-orders', 'fleet-assignments'],
+				[
+					...TEXTS.base,
+					...TEXTS.universe,
+					'modules',
+					'ship-list',
+					'game-texts',
+					'ship-orders',
+					'fleet-assignments',
+				],
 				() => import('./empire/components/empire-page.component')
 			),
 		title: `${BASE_TITLE} - ${$localize`Empire`}`,
+	},
+	{
+		path: 'hostiles',
+		loadComponent: () =>
+			GameText.withTexts(
+				[
+					...TEXTS.base,
+					...TEXTS.universe,
+					'modules',
+					'ship-list',
+					'game-texts',
+					'ship-orders',
+					'fleet-assignments',
+				],
+				() => import('./hostiles/components/hostile-forces-page.component')
+			),
+		title: `${BASE_TITLE} - ${$localize`Hostile Forces`}`,
 	},
 	{
 		path: 'saves',

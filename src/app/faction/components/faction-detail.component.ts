@@ -1,4 +1,6 @@
 import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { ActiveSave } from '../../savegame/active-save';
 import { FactionDiplomacyComponent } from '../../diplomacy/components/faction-diplomacy.component';
 import { DetailComponent, DetailPageComponent } from '../../shared/components/detail-page.component';
 import { EntityDetailPage } from '../../shared/components/entity-detail-page';
@@ -9,11 +11,21 @@ import { Loadouts } from '../../shared/services/loadout';
 import { Faction, License } from '../../shared/services/model/model';
 
 @Component({
-	imports: [DetailPageComponent, DetailComponent, EntityLinkComponent, DataGridComponent, FactionDiplomacyComponent],
+	imports: [
+		DetailPageComponent,
+		DetailComponent,
+		EntityLinkComponent,
+		DataGridComponent,
+		FactionDiplomacyComponent,
+		RouterLink,
+	],
 	templateUrl: './faction-detail.component.html',
 })
 export class FactionDetailComponent extends EntityDetailPage<Faction> {
 	protected readonly service = inject(FactionService);
+	protected readonly save = inject(ActiveSave).save;
+	/** The factions whose forces the Hostile Forces page shows. */
+	protected readonly hostile = new Set(['xenon', 'khaak']);
 
 	protected readonly licenseColumns: GridColumn<License>[] = [
 		{ key: 'name', caption: $localize`Name` },

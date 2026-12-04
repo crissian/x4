@@ -12,6 +12,11 @@
 				<app-entity-link route="/races" [entity]="entity.race" />
 			</div>
 		</dl>
+		@if (save() && hostile.has(entity.id)) {
+			<p class="mb-4">
+				<a routerLink="/hostiles" [queryParams]="{ faction: entity.id }" i18n>Their forces in your save</a>
+			</p>
+		}
 		@if (entity.licenses?.length) {
 			<div class="card">
 				<div class="card-header" i18n>Licenses</div>

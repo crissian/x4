@@ -1,0 +1,77 @@
+<app-save-page
+	heading="Hostile Forces"
+	i18n-heading
+	[status]="store.status()"
+	reloadText="Reload this save to see the Xenon and Kha'ak forces"
+	i18n-reloadText
+>
+	<p intro class="text-fg-muted" i18n>
+		Where the Xenon and Kha'ak ships are, what they are doing, and what their shipyards hold, as of save time.
+	</p>
+	<ng-template>
+		@let save = store.save()!;
+		@let summary = store.summary();
+		<p class="text-fg-muted" i18n>
+			Where the Xenon and Kha'ak ships are, what they are doing, and what their shipyards hold, as of save time.
+		</p>
+		<p class="text-sm text-fg-muted">
+			<ng-container i18n>As of save time ({{ save.info.saveName }}, {{ store.gameTime() }}).</ng-container>
+			<a class="ml-2" routerLink="/map" i18n><svg lucideMap class="mr-0.5" /> The galaxy map</a>
+		</p>
+		@if (store.empty()) {
+			<p class="mt-3 text-fg-muted" i18n>No Xenon or Kha'ak ships or stations in this save.</p>
+		} @else {
+			<div class="mt-3 flex flex-wrap items-center gap-4">
+				<fieldset class="inline-flex overflow-hidden rounded-md border border-line text-sm">
+					<legend class="sr-only" i18n>Faction</legend>
+					<label
+						class="cursor-pointer px-3 py-1.5 has-checked:bg-primary has-checked:text-white has-focus-visible:outline-2"
+					>
+						<input class="sr-only" type="radio" value="xenon" [formField]="factionForm" />
+						<ng-container i18n>Xenon</ng-container>
+					</label>
+					<label
+						class="cursor-pointer border-l border-line px-3 py-1.5 has-checked:bg-primary has-checked:text-white has-focus-visible:outline-2"
+					>
+						<input class="sr-only" type="radio" value="khaak" [formField]="factionForm" />
+						<ng-container i18n>Kha'ak</ng-container>
+					</label>
+				</fieldset>
+				<label class="flex items-center gap-2 text-sm">
+					<input type="checkbox" [formField]="discoveredForm" />
+					<ng-container i18n>Discovered only</ng-container>
+				</label>
+			</div>
+			<div class="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-6">
+				<app-stat-tile i18n-label label="Ships" [value]="whole(summary.ships)" [detail]="sizeSplit()" />
+				<app-stat-tile i18n-label label="Fleets" [value]="whole(summary.fleets)" />
+				<app-stat-tile i18n-label label="Orders" [detail]="orders()" />
+				<app-stat-tile
+					i18n-label
+					label="Stations"
+					[value]="whole(store.stations().length)"
+					[detail]="stationTypes()"
+				/>
+				<app-stat-tile i18n-label label="Jobs waiting" [value]="whole(summary.jobsWaiting)" />
+				<app-stat-tile
+					i18n-label
+					label="Builds queued"
+					[value]="whole(summary.builds)"
+					[detail]="buildsWaiting()"
+				/>
+			</div>
+			@if (summary.hidden > 0) {
+				<p class="mt-2 text-sm text-fg-muted" i18n>{{ summary.hidden }} hidden by Discovered only</p>
+			}
+			<app-tabs class="mt-4 block" label="Hostile Forces" i18n-label [tabs]="tabs()" [(selected)]="store.tab">
+				@if (store.tab() === 'ships') {
+					<app-hostile-ships />
+				} @else if (store.tab() === 'stations') {
+					<app-hostile-stations />
+				} @else {
+					<app-hostile-jobs />
+				}
+			</app-tabs>
+		}
+	</ng-template>
+</app-save-page>

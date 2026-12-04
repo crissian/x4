@@ -1,0 +1,38 @@
+<label class="text-sm">
+	<ng-container i18n>Group by</ng-container>
+	<select id="hostiles-group-by" class="input ml-2 w-auto" [formField]="groupForm">
+		<option value="sector" i18n>Sector</option>
+		<option value="order" i18n>Order</option>
+		<option value="fleet" i18n>Fleet</option>
+	</select>
+</label>
+@for (group of store.groups(); track group.key) {
+	<section class="mt-4">
+		<h3 class="mb-1 flex items-baseline gap-2 font-semibold text-fg-strong">
+			@if (group.sector) {
+				<app-sector-map-link [sector]="group.sector" [name]="group.label" />
+			} @else {
+				{{ group.label }}
+			}
+			<span class="text-xs font-normal text-fg-muted">{{ group.rows.length }}</span>
+		</h3>
+		<app-data-grid
+			[data]="group.rows"
+			[columns]="columns()"
+			[cells]="{ name: nameCell, sectorName: sectorCell }"
+			[trackBy]="trackBy"
+			[features]="false"
+			[compact]="true"
+			storageKey="hostile-ships"
+		/>
+	</section>
+}
+<ng-template #nameCell let-row>
+	<span class="inline-block" [style.padding-left.rem]="row.depth * 1.25">
+		@if (row.depth) {
+			<span class="text-fg-muted" aria-hidden="true">↳ </span>
+		}
+		{{ row.name }}
+	</span>
+</ng-template>
+<ng-template #sectorCell let-row><app-sector-map-link [sector]="row.sector" [name]="row.sectorName" /></ng-template>
