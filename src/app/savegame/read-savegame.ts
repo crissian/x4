@@ -4,6 +4,7 @@ import { XmlScanError } from '../core/xml/xml-stream-scanner';
 import { BlueprintsExtractor } from './extractors/blueprints-extractor';
 import { DiplomacyExtractor } from './extractors/diplomacy-extractor';
 import { EmpireExtractor } from './extractors/empire-extractor';
+import { HostilesExtractor } from './extractors/hostiles-extractor';
 import { TerraformingExtractor } from './extractors/terraforming-extractor';
 import { InfoExtractor } from './extractors/info-extractor';
 import { MapExtractor } from './extractors/map-extractor';
@@ -68,6 +69,7 @@ export class SavegameReader {
 			new LogExtractor(),
 			new VaultsExtractor(),
 			new EmpireExtractor(),
+			new HostilesExtractor(),
 			new DiplomacyExtractor(),
 			new TerraformingExtractor(),
 		];
