@@ -79,7 +79,7 @@ interface SaveHostileShip {
 	commander?: string;
 	/** subordinate group assignment, e.g. `attack`, `defence`, `mining` */
 	assignment?: string;
-	/** job id, if the save records one on the ship (to confirm) */
+	/** job id, from the ship's `<source class="job" job="…"/>` child (ships spawned by script have none) */
 	job?: string;
 }
 interface SaveHostileStation {
@@ -92,23 +92,24 @@ interface SaveHostileStation {
 	sector: string;
 	known: boolean;
 	wreck: boolean;
-	/** ware -> amount held, from the station's cargo (to confirm) */
+	/** ware -> amount held, from `storage` module `cargo/ware` (same elements as player stations) */
 	stock: Record<string, number>;
-	/** ship builds queued at this shipyard or wharf, oldest first (to confirm) */
+	/** ship builds at this shipyard or wharf (`buildtasks/inprogress` then `buildtasks/queue`), oldest first */
 	builds: SaveHostileBuild[];
 }
 interface SaveHostileBuild {
-	/** the ship macro being built */
+	/** the ship macro being built: the macro of the job ship the build's `component` names */
 	macro: string;
-	/** whether the build is running or still waiting (e.g. for wares), if the save says */
+	/** `building` = under `buildtasks/inprogress`, `waiting` = under `buildtasks/queue` */
 	state?: 'building' | 'waiting';
 }
 interface SaveHostileJob {
 	id: string;
+	/** owner of its waiting ships; for a job with none, from the id (`xenon_…`, `khaak_…`, `masstraffic_xenon_…`) */
 	faction: string;
-	/** ships of this job waiting to spawn (to confirm) */
+	/** ship components under `job/waiting/ship` */
 	waiting: number;
-	/** ship size or macro the job builds, if the save gives it */
+	/** macro of its waiting ships (the most common one when they differ); none when nothing waits */
 	ship?: string;
 }
 ```
@@ -237,3 +238,135 @@ All texts go through `$localize` / `i18n` and are merged into the XLIFF files as
 - The Lucide icon.
 - The table and grouping components: reuse what the Empire ships table does where it fits.
 - Readable job names: take them from game text if the data files have them, else derive them from the id.
+
+## Save layout (probe)
+
+Probed on 2026-12-04 with a throwaway streaming probe (`TextStream` + `XmlStreamScanner`, one pass, about 7 s)
+on two late-game saves from other players (game 7.x): save A (the main one) and save B (cross-check). The
+layouts match; the counts differ. All five questions have answers in the save, so no model field is dropped.
+
+### 1. The job queue
+
+`savegame/universe/jobs/job`, the first child of `universe`, before any cluster. A job has only `id` (plus
+`active="1"` or `firsttime="1"` on a few); **no faction attribute**. Ships the job still wants are full ship
+components under `job/waiting/ship/component`, owned by the job's faction. A job with nothing waiting has no
+`waiting` child (all Kha'ak jobs in both saves).
+
+```xml
+<job id="xenon_fighter_escort_s_patrol">
+  <waiting>
+    <ship>
+      <component class="ship_s" macro="ship_xen_s_fighter_02_a_macro" code="…" owner="xenon" spawntime="…" id="[0xe65]">
+        <source job="xenon_fighter_escort_s_patrol" seed="…" sector="[0x89316]" zone="[0x89340]" commander="[0x89a02]" class="job"/>
+        <buildtasks build="[0x292b]"/>   <!-- only when a shipyard has queued it -->
+        …
+    </ship>
+    <subordinate subordinate="[0x376d]" commander="[0x88303]" job="xenon_frigate_escort_m"/>
+  </waiting>
+  <requested>
+    <request ship="[0x149a]" requester="[0x81851]" timeout="1302110.771" ware="ore"/>
+  </requested>
+</job>
+```
+
+- `waiting` = number of `waiting/ship/component` elements. Faction = their `owner`; for a job with none, the id
+  prefix (`xenon_`, `khaak_`, `masstraffic_xenon_`).
+- `waiting/subordinate` (existing ships to hand to a commander) and `requested/request` (a waiting ship asked
+  for by a sector, with a ware for traders and miners) are not used.
+- The extractor must not descend into the waiting components for anything else: they are not in a sector and
+  are not counted as ships.
+
+### 2. Job id on a ship
+
+Not an attribute. A ship component has the child `<source class="job" job="<job id>" … commander="…"/>`.
+Other `source` classes: `script` (most Kha'ak), `commandeered`, `production`; those have no `job`. Ship
+component attributes seen: `class macro connection code owner spawntime thruster id knownto state` plus the
+attack bookkeeping ones (`attacker attackmethod attacktime …`) and, rarely, `level variation capturable`. No
+`job`/`jobid` attribute.
+
+### 3. NPC station cargo
+
+The same elements `EmpireExtractor` reads for player stations:
+`station/connections/connection/component[class="storage"]/cargo/ware ware=… amount=…`. Xenon stations hold
+only `energycells`, `ore`, `silicon`. Also present but not used: `station/supplies/wares/ware` (station
+resupply), `station/trade/offers/production/trade buyer="<station id>" ware=… amount=… desired=…` (its buy
+offers, already in `SaveMap`) and `station/trade/prices/reference/ware buy=… sell=…`.
+
+```xml
+<component class="storage" macro="xenon_small_station_01_storage_01_macro" connection="space" id="[0x50b44]">
+  <cargo>
+    <ware ware="silicon" amount="13942"/>
+```
+
+Station attributes: `class macro code owner id knownto="player" basename spawntime` and `state="construction"`
+or `state="wreck"`. Xenon shipyards and wharfs share one macro, `station_xen_shipyard_base_01_macro`; the kind
+comes from the build module (`buildmodule_xen_ships_xl_macro` = shipyard, `buildmodule_gen_ships_m_dockarea_01_macro`
+= wharf), which `StationTypes` already gets right from `SaveMap` modules. Kha'ak stations
+(`landmarks_kha_hive_01_macro`, `landmarks_kha_nest_01_macro`, `landmarks_kha_weaponplatform_01_macro`) have no
+storage cargo, no build modules and no build tasks.
+
+### 4. Orders, commanders and subordinate groups
+
+The same elements as for player ships, so the shared helper applies unchanged:
+
+```xml
+<component class="ship_m" macro="ship_xen_m_corvette_02_a_macro" owner="xenon" id="[0x4dbea]" …>
+  <source job="xenon_frigate_patrol_m_zone_everywhereelse" … class="job"/>
+  <subordinates><group index="1" assignmment="defence"/></subordinates>
+  <orders><order id="[0x27ca]" default="1" order="Patrol" state="started">…</order></orders>
+  <connections>
+    <connection connection="subordinates" id="[0x4dbf5]"><connected connection="[0x4dc00]"/></connection>
+…
+<component class="ship_s" macro="ship_xen_s_fighter_01_a_macro" owner="xenon" id="[0x4dbfe]" …>
+  <subordinate group="1"/>
+  <orders><order id="[0x27cb]" default="1" order="Escort" state="started">…</order></orders>
+  <connections>
+    <connection connection="commander" id="[0x4dc00]"><connected connection="[0x4dbf5]"/></connection>
+```
+
+Xenon default orders in save A: Escort 61, Patrol 17, ProtectPosition 4, MiningRoutine 3, TradeRoutine 3, Wait 1;
+queued: DockAt, DockAndWait, TradePerform, TradeRoutine, MiningRoutine, Attack, Undock. Kha'ak: Patrol, Escort,
+ProtectStation, with queued Attack. Ship components in sectors include **wrecks** (`state="wreck"`, no orders,
+no source); today's `EmpireExtractor` hostile counts include them.
+
+### 5. Shipyard and wharf build queues
+
+Inside the station component: `station/buildtasks`, with `queue/build` (waiting) and `inprogress/build`
+(building); `removed/build deleting="1"` also exists on other factions' stations and is ignored. A build has
+**no macro**: its `component` is the id of a ship component waiting in a job (every Xenon build in both saves
+matched one), whose `buildtasks build` points back at the build id. Missing wares are listed under
+`resources/insufficient/ware` (its `amount` holds a game time, not a quantity).
+
+```xml
+<buildtasks>
+  <queue>
+    <build id="[0x292b]" type="buildship" preexisting="1" builder="[0x50a7c]" component="[0xe65]" faction="xenon" time="1300244.34" flags="nothing">
+      <resources><insufficient><ware ware="energycells" amount="1300244"/></insufficient></resources>
+    </build>
+```
+
+- Only `type="buildship"` is a ship build (others: `restock`, `recycleship`, `expand`). Station construction
+  is `type="expand"` under a separate `buildstorage` component's `buildtasks/inprogress`; it is not a ship build.
+- A `<buildtasks build="…"/>` with no children on a station is its own construction link, not a queue.
+- The macro is resolved after the pass: build `component` → job waiting ship `id` → its `macro`. Jobs come
+  first in the file, so the extractor can map waiting ship ids to macros before it reaches the stations.
+- The running build itself sits in the build module: `buildmodule/…/component[class="buildprocessor"]/build
+  state="building" order="<build id>" start end`. Not needed: `inprogress` already says it.
+- No Xenon build was in progress in either save; every queued one was waiting, and all but two in
+  save A listed missing wares (all 27 in save B). So `state` is in the save, and "waiting for wares" can be told apart too (not
+  in the model; the page can say "waiting").
+
+### Counts (sanity numbers for later tasks)
+
+| | Save A | Save B |
+|---|---|---|
+| Xenon ship components in sectors (S/M/L/XL) | 161 (107/32/1/21), of which 34 wrecks | 11 (6/2/1/2), no wrecks |
+| Xenon ships with a `source` job | 81 | 5 |
+| Xenon jobs / with waiting ships / waiting ship components | 37 / 29 / 395 | 37 / 29 / 414 |
+| Xenon stations (all in sectors) | 68: 13 shipyard-base macro, 11 factory, 14 defence, 29 asteroid turrets, 1 asteroid base | 86: 15, 13, 13, 41, 3, plus 1 small station |
+| Xenon stations with ship build modules (shipyards / wharfs) | 7 (3 / 4); the other 6 shipyard-base ones are under construction | 6 (3 / 3) |
+| Xenon stations with storage cargo | 11 | 12 |
+| Xenon queued builds (`queue` / `inprogress`) | 26 / 0, at 5 yards (8, 8, 8, 1, 1) | 27 / 0 |
+| Kha'ak ship components in sectors (S/M) | 201 (113/88), of which 69 wrecks | 201 (92/109), of which 51 wrecks |
+| Kha'ak jobs / waiting ships | 3 / 0 | 3 / 0 |
+| Kha'ak stations (hive / nest / weapon platform) | 61 (7 / 6 / 48) | 40 (4 / 5 / 31) |
