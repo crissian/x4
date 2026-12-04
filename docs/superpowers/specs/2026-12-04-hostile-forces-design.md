@@ -17,6 +17,68 @@ the raw state of the hostile factions in a save so a player can see for themselv
 **Data first.** The page shows facts and plain counts, never verdicts like "Xenon are starved". Diagnosis would
 mean guessing at thresholds the game's AI actually uses.
 
+## Revision 2 — generic faction forces (2026-12-04)
+
+Decided by the user mid-build: the feature must not be tied to Xenon and Kha'ak, so any faction, or all of them,
+can be added easily. This section overrides the rest of the document wherever they differ.
+
+**User decisions.**
+
+- The page is renamed **"Faction Forces"**, at route `/forces`. Code names become generic too.
+- The reader collects a configurable set of factions: a list of faction ids, or `'all'`. It ships set to
+  `['xenon', 'khaak']`. Switching to more factions is a one-line change. Measure the save size before
+  switching to `'all'`.
+
+**Builder calls** (the controller's, open to correction).
+
+- **One setting.**
+  - The file is `src/app/savegame/forces/force-factions.ts`.
+  - It holds `type FactionSelection = readonly string[] | 'all'` and
+    `FORCE_FACTIONS: FactionSelection = ['xenon', 'khaak']`.
+  - `'all'` means every owner except `player`.
+  - The extractor takes the selection as a constructor argument, defaulting to `FORCE_FACTIONS`, so tests can
+    pass `'all'`.
+- **Generic job faction.**
+  - A job takes the most common owner of its waiting ships.
+  - A job with no waiting ships takes the faction from its id: strip a leading `masstraffic_`, then take the
+    text before the first `_`.
+  - Either way, the job is kept only if that faction is selected.
+- **Renames.** None of these names has been released, so the schema stays 10.
+
+  | Old | New |
+  |---|---|
+  | `HostilesExtractor`, key `hostiles` | `ForcesExtractor`, key `forces` |
+  | `ActiveSave.hostiles` | `ActiveSave.forces` |
+  | `SaveHostiles` / `SaveHostileShip` / `…Station` / `…Build` / `…Job` | `SaveForces` / `SaveForceShip` / … |
+  | `savegame/hostiles/` | `savegame/forces/` |
+  | page folder `src/app/hostiles/` | `src/app/forces/` |
+  | `Hostile*` page types, builders and components | `Force*` |
+  | `HostileForcesStore` | `FactionForcesStore` |
+  | local-storage keys `hostiles-faction`, `hostiles-group-by` | `forces-faction`, `forces-group-by` |
+  | i18n ids `@@hostiles.*` | `@@forces.*` |
+- **The map stays hostile-only.**
+  - `HostilePresence`, `MapHostiles` and the hostiles panel keep their names and their Xenon/Kha'ak list.
+  - They read `ActiveSave.forces` and filter it to that list.
+  - A test pins that the map's factions are all in `FORCE_FACTIONS` (or that it is `'all'`).
+  - The panel's "Details" link goes to `/forces`.
+- **Faction picker.**
+  - A `<select>` replaces the Xenon | Kha'ak toggle.
+  - Its options are the factions present in the `forces` data (ships, stations or jobs), named by
+    `FactionService`, sorted by name.
+  - The default is `xenon` when present, else the first option.
+  - The choice is persisted as `forces-faction`, and `?faction=` overrides it at start.
+  - A remembered faction that is absent from the save falls back to the default.
+- **Nav.** "Faction Forces", still after Event Log. Icon: `LucideSwords`.
+- **Faction detail link.** "Their forces in your save" shows for any faction that `FORCE_FACTIONS` selects, while
+  a save is active.
+- **Copy.** It replaces the page rows of "Reload texts". The map rows are unchanged.
+
+  | Where | Text |
+  |---|---|
+  | page `reloadText` | "Reload this save to see the faction forces" |
+  | page, no data for any read faction | "No faction ships or stations in this save." |
+  | page intro | "Where each faction's ships are, what they are doing, and what their shipyards hold, as of save time." |
+
 ## Goals / non-goals / anti-goals
 
 - **Goals**

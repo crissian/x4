@@ -14,6 +14,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-04-hostile-forces-design.md`
 
+> **Revision 2 (after Task 6).** The user made the feature generic, as "Faction Forces" at `/forces`, with a configurable faction selection. See the spec's "Revision 2" section. Tasks 6b and 6c rename and generalize what Tasks 3–6 built. Where Revision 2 differs from the Global Constraints below, Revision 2 wins: the names, the route, the page copy, and the `FACTIONS` constant, which becomes `FORCE_FACTIONS`.
+
 ## Global Constraints
 
 - **Data first.** No text on the page may say why the hostiles behave as they do; only facts and plain counts.
@@ -441,6 +443,65 @@ export interface HostileLookups { shipName(macro: string): string; sectorName(id
 
 ---
 
+### Task 6b: Generic forces data: `ForcesExtractor` and a configurable faction selection
+
+Spec: "Revision 2". This task is mostly a rename, plus the selection setting and the generic job faction.
+
+**Files:**
+- Create: `src/app/savegame/forces/force-factions.ts`, which holds `FactionSelection` and `FORCE_FACTIONS`.
+- Move with `git mv`:
+  - `savegame/hostiles/save-hostiles-model.ts` → `savegame/forces/save-forces-model.ts`;
+  - `extractors/hostiles-extractor.ts` → `extractors/forces-extractor.ts`, and its `-nodes` and `.spec` files with it.
+- Modify: `read-savegame.ts`, `active-save.ts`, `savegame-model.ts` (key `forces`; the schema stays 10).
+- Modify:
+  - the map consumers `map/save/hostile-presence.ts`, `map/save/map-hostiles.ts` and their specs, plus `map/map-save-testing.ts`;
+  - the Task 5/6 page code, only to follow the renamed data types and `ActiveSave.forces`. Task 6c renames the page itself.
+
+**Interfaces:**
+- Produces:
+  - `ForcesExtractor`, with `KEY = 'forces'` and `constructor(selection: FactionSelection = FORCE_FACTIONS)`;
+  - `SaveForces { ships: SaveForceShip[]; stations: SaveForceStation[]; jobs: SaveForceJob[] }`, plus `SaveForceBuild`, with the same fields as before;
+  - `ActiveSave.forces`.
+- The map keeps `HostilePresence.FACTIONS = ['xenon', 'khaak']` and filters `forces().ships` to it.
+
+- [ ] **Step 1: Tests first** (in the moved extractor spec and in the map specs):
+  - `reads only the selected factions`: the default selection keeps the Xenon and Kha'ak ships of the fixture and drops an Argon ship.
+  - `reads every faction but the player with 'all'`: `new ForcesExtractor('all')` keeps the Argon ship and still drops player ships.
+  - `takes a waiting-less job's faction from its id`: `argon_patrol_x` → `argon` under `'all'`; `masstraffic_xenon_y` → `xenon`; and an `argon_…` job is dropped under the default selection.
+  - `keeps the map's factions inside the read selection`: every `HostilePresence.FACTIONS` id is in `FORCE_FACTIONS`, unless `FORCE_FACTIONS` is `'all'`.
+  - Capture the RED run.
+- [ ] **Step 2: Implement.** Do the renames, add the selection, and implement the generic job faction rule from the spec. All the existing tests must pass under the new names.
+- [ ] **Step 3: Run** `npx ng test`, `npx ng lint`, both `tsc --noEmit` runs, and `prettier --check` on the changed files.
+- [ ] **Step 4: Commit** "Read the forces of a configurable faction selection, not just Xenon and Kha'ak".
+
+### Task 6c: "Faction Forces" page at `/forces` with a faction picker
+
+Spec: "Revision 2".
+
+**Files:**
+- Move `src/app/hostiles/` → `src/app/forces/`, renaming files and symbols from `Hostile*` to `Force*` and `HostileForcesStore` to `FactionForcesStore`. The page component becomes `faction-forces-page.component.*`.
+- Modify: `app.routes.ts` (path `forces`, title "Faction Forces"), `header.component.ts` ("Faction Forces", `LucideSwords`), and `faction/components/faction-detail.component.{ts,html}`.
+- Modify: `map/panels/map-hostiles-panel.component.html`, so the "Details" link goes to `/forces`, plus its spec.
+
+**Interfaces:**
+- `FactionForcesStore.faction: WritableSignal<string>` (no longer `HostileFaction`).
+- `FactionForcesStore.factions: Signal<{ id: string; name: string }[]>`: the factions present in the data, sorted by name.
+
+- [ ] **Step 1: Tests first:**
+  - store: `offers the factions present in the save, by name`;
+  - store: `falls back to Xenon, else the first faction, when the remembered one is absent`;
+  - store: `starts on the faction in the query param` (keep the existing test, renamed);
+  - store: `remembers the faction and the grouping` under the keys `forces-faction` and `forces-group-by`;
+  - page: the existing Review Focus specs, updated to the new copy;
+  - faction detail: `links to the forces page for a faction in the read selection`, and hides the link for a faction outside it (with the default selection, `argon`).
+  - Capture the RED run.
+- [ ] **Step 2: Implement.**
+  - Copy, verbatim from the spec's Revision 2: the reload text, the empty text and the intro.
+  - i18n ids `@@forces.*`.
+  - The picker is a `<select>` bound like the existing form controls.
+- [ ] **Step 3: Run** `npx ng test`, `npx ng lint`, both `tsc` runs, `prettier --check` and `npx ng build`.
+- [ ] **Step 4: Commit** "Rename the page to Faction Forces at /forces, with a faction picker".
+
 ### Task 7: Translations and the node check
 
 **Files:**
@@ -449,7 +510,7 @@ export interface HostileLookups { shipName(macro: string): string; sectorName(id
 
 - [ ] **Step 1: Run** `npx ng extract-i18n --format json --output-path src/locale --out-file messages.json`, using the same output the repo's `messages.json` has. Expected: the diff only adds the new messages and removes the old panel note.
 - [ ] **Step 2: Translate** the new messages into each `messages.<lang>.json`, in the voice of that file's existing strings. Remove the dropped "ship counts need a save loaded with this version" entries.
-- [ ] **Step 3: Extend `check-savegame.mts`** to print `hostiles: xenon N ships / M stations / J jobs waiting / B builds; khaak …` from `data.hostiles`.
+- [ ] **Step 3: Extend `check-savegame.mts`** to print one line per faction present in `data.forces`, in the form `forces: xenon N ships / M stations / J jobs waiting / B builds; khaak …`.
 - [ ] **Step 4: Run** `npx -y tsx scripts/check-savegame.mts <probe save>`. Expected: a non-zero Xenon line.
 - [ ] **Step 5: Run** `npx ng build`. Expected: success, with no missing-translation warnings for the new ids.
-- [ ] **Step 6: Commit** with the message "Translate the Hostile Forces texts and report hostiles in the save check".
+- [ ] **Step 6: Commit** with the message "Translate the Faction Forces texts and report forces in the save check".
