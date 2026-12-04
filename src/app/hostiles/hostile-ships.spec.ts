@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import type { SaveHostileShip } from '../savegame/hostiles/save-hostiles-model';
+import type { HostileStationRow } from './hostile-forces-model';
+import { HostileShips } from './hostile-ships';
+import { lookups } from './hostile-test-lookups';
+
+const ship = (id: string, extra: Partial<SaveHostileShip> = {}): SaveHostileShip => ({
+	id,
+	code: 'ABC-123',
+	faction: 'xenon',
+	macro: 'xen_s',
+	size: 0,
+	sector: 'sec_a',
+	...extra,
+});
+
+const stationRow = (id: string, extra: Partial<HostileStationRow> = {}): HostileStationRow => ({
+	id,
+	code: 'DEF-1',
+	name: 'name:DEF-1',
+	type: 'defence',
+	sector: 'sec_a',
+	sectorName: 'name:sec_a',
+	stock: [],
+	builds: [],
+	...extra,
+});
+
+describe('HostileShips', () => {
+	it('names the order: the queued one, else the default one', () => {
+		const rows = HostileShips.rows(
+			[
+				ship('[0x1]', { order: 'Attack', defaultOrder: 'Patrol' }),
+				ship('[0x2]', { defaultOrder: 'Patrol' }),
+				ship('[0x3]'),
+			],
+			lookups
+		);
+		expect(rows.map((r) => r.order)).toEqual(['name:Attack', 'name:Patrol', '']);
+		expect(rows[0].name).toBe('name:xen_s');
+		expect(rows[0].sectorName).toBe('name:sec_a');
+	});
+
+	it('groups a fleet: the commander first, then its subordinates by depth', () => {
+		const rows = HostileShips.rows(
+			[
+				ship('[0x4]', { commander: '[0x2]' }),
+				ship('[0x3]', { commander: '[0x1]' }),
+				ship('[0x2]', { commander: '[0x1]' }),
+				ship('[0x1]'),
+			],
+			lookups
+		);
+		const groups = HostileShips.group(rows, 'fleet', []);
+		expect(groups.length).toBe(1);
+		expect(groups[0].rows.map((r) => r.id)).toEqual(['[0x1]', '[0x2]', '[0x4]', '[0x3]']);
+		expect(groups[0].rows.map((r) => r.depth)).toEqual([0, 1, 2, 1]);
+	});
+
+	it('puts station-commanded ships under the station', () => {
+		const rows = HostileShips.rows([ship('[0x1]', { commander: '[0x50]' })], lookups);
+		const groups = HostileShips.group(rows, 'fleet', [stationRow('[0x50]', { name: 'Hub', sector: 'sec_b' })]);
+		expect(groups.length).toBe(1);
+		expect(groups[0].label).toBe('Hub');
+		expect(groups[0].sector).toBe('sec_b');
+		expect(groups[0].rows.map((r) => r.id)).toEqual(['[0x1]']);
+	});
+
+	it('puts ships whose commander is missing under "Unknown commander", never dropping them', () => {
+		const rows = HostileShips.rows([ship('[0x1]', { commander: '[0x99]' })], lookups);
+		const groups = HostileShips.group(rows, 'fleet', []);
+		expect(groups.map((g) => g.label)).toEqual(['Unknown commander']);
+		expect(groups[0].rows.length).toBe(1);
+	});
+
+	it('puts lone ships under "No fleet", last', () => {
+		const rows = HostileShips.rows(
+			[
+				ship('[0x1]'),
+				ship('[0x2]', { commander: '[0x3]' }),
+				ship('[0x3]'),
+				ship('[0x4]', { commander: '[0x99]' }),
+			],
+			lookups
+		);
+		const groups = HostileShips.group(rows, 'fleet', []);
+		expect(groups.map((g) => g.label)).toEqual(['name:xen_s', 'Unknown commander', 'No fleet']);
+		expect(groups[2].rows.map((r) => r.id)).toEqual(['[0x1]']);
+	});
+
+	it('groups by sector by sector name, largest ships first', () => {
+		const rows = HostileShips.rows(
+			[
+				ship('[0x1]', { sector: 'sec_b', size: 3 }),
+				ship('[0x2]', { sector: 'sec_a', size: 0 }),
+				ship('[0x3]', { sector: 'sec_a', size: 2 }),
+			],
+			lookups
+		);
+		const groups = HostileShips.group(rows, 'sector', []);
+		expect(groups.map((g) => g.label)).toEqual(['name:sec_a', 'name:sec_b']);
+		expect(groups[0].sector).toBe('sec_a');
+		expect(groups[0].rows.map((r) => r.id)).toEqual(['[0x3]', '[0x2]']);
+	});
+
+	it('groups by order, the largest group first', () => {
+		const rows = HostileShips.rows(
+			[ship('[0x1]', { order: 'A' }), ship('[0x2]', { order: 'B' }), ship('[0x3]', { order: 'B' })],
+			lookups
+		);
+		const groups = HostileShips.group(rows, 'order', []);
+		expect(groups.map((g) => [g.label, g.rows.length])).toEqual([
+			['name:B', 2],
+			['name:A', 1],
+		]);
+	});
+});
