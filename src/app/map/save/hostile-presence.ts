@@ -1,4 +1,4 @@
-import type { SectorShipCounts } from '../../savegame/empire/save-empire-model';
+import type { SaveHostileShip } from '../../savegame/hostiles/save-hostiles-model';
 import type { SaveStation } from '../../savegame/map/save-map-model';
 
 /** The factions of the hostile presence layer. */
@@ -26,7 +26,7 @@ export class HostilePresence {
 	 */
 	static build(
 		stations: readonly SaveStation[],
-		ships: Partial<Record<string, SectorShipCounts>>,
+		ships: readonly SaveHostileShip[],
 		name: (station: SaveStation) => string,
 		include: (station: SaveStation) => boolean = () => true
 	): HostileSector[] {
@@ -55,12 +55,14 @@ export class HostilePresence {
 			}
 			item.stations++;
 		}
-		for (const faction of HostilePresence.FACTIONS) {
-			for (const [sector, counts] of Object.entries(ships[faction] ?? {})) {
-				const item = entry(faction, sector);
-				item.ships = [...counts];
-				item.shipTotal = counts.reduce((a, b) => a + b, 0);
+		for (const ship of ships) {
+			const faction = ship.faction as HostileFaction;
+			if (!HostilePresence.FACTIONS.includes(faction)) {
+				continue;
 			}
+			const item = entry(faction, ship.sector);
+			item.ships[ship.size]++;
+			item.shipTotal++;
 		}
 		for (const item of result.values()) {
 			item.kinds.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));

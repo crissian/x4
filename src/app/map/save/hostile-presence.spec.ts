@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import type { SaveHostileShip } from '../../savegame/hostiles/save-hostiles-model';
 import type { SaveStation } from '../../savegame/map/save-map-model';
 import { HostilePresence } from './hostile-presence';
 
 describe('HostilePresence', () => {
+	const ship = (faction: string, sector: string, size: number): SaveHostileShip => ({
+		id: `[0x${size}]`,
+		code: 'ABC-123',
+		faction,
+		macro: 'ship_xen_s_fighter_01_a',
+		size,
+		sector,
+	});
 	const station = (owner: string, macro: string, sector: string, extra: Partial<SaveStation> = {}): SaveStation => ({
 		code: macro,
 		macro,
@@ -26,7 +35,12 @@ describe('HostilePresence', () => {
 				station('khaak', 'landmarks_kha_nest_01', 's3', { known: false }),
 				station('argon', 'station_arg_shipyard', 's1'),
 			],
-			{ xenon: { s1: [3, 1, 0, 0], s4: [0, 0, 1, 1] } },
+			[
+				...[0, 0, 0, 1].map((size) => ship('xenon', 's1', size)),
+				ship('xenon', 's4', 2),
+				ship('xenon', 's4', 3),
+				ship('argon', 's1', 0),
+			],
 			(x) => `name of ${x.macro}`,
 			(x) => x.known
 		);

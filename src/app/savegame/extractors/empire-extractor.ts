@@ -7,33 +7,29 @@ import type {
 	SaveFleetShip,
 	SaveOwnStation,
 	SaveOwnerlessShip,
-	SectorShipCounts,
 } from '../empire/save-empire-model';
 import type { EmpireNode, SectorNode, ShipNode } from './empire-nodes';
 import { FleetReader, type FleetOwner } from './fleet-reader';
 import { SavePosition, type SaveZoneNode } from './save-position';
 import { StationBuild } from './station-build';
 
-/** ship class -> index in `SectorShipCounts` */
-const SHIP_SIZES: Record<string, number> = { ship_s: 0, ship_m: 1, ship_l: 2, ship_xl: 3 };
+/** The classes of ships; other ship components are drones. */
+const SHIP_CLASSES = ['ship_s', 'ship_m', 'ship_l', 'ship_xl'];
 
 /**
  * Reads what the player owns beyond the map data: their ships with fleets and orders, their stations' money,
- * storage and built modules, the ownerless ships they can claim, and the Xenon and Kha'ak ship counts per sector. Only components
+ * storage and built modules, the ownerless ships they can claim. Only components
  * inside a sector count (ships waiting in `jobs` don't).
  */
 export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 	/** The key of the extracted data in the save's data. */
 	static readonly KEY = 'empire';
-	/** The factions whose ships are counted per sector. */
-	static readonly HOSTILES = ['xenon', 'khaak'];
 	readonly key = EmpireExtractor.KEY;
 
 	private readonly ships: SaveFleetShip[] = [];
 	private readonly stations: SaveOwnStation[] = [];
 	private readonly builds: StationBuild[] = [];
 	private readonly ownerless: ShipNode['ownerless'][] = [];
-	private readonly hostileShips: Record<string, SectorShipCounts> = {};
 	private readonly fleets = new FleetReader<SaveFleetShip>((path, up) => this.fleetOwner(path, up));
 	private finished = false;
 	private readonly stack = new ElementStack<EmpireNode>((_name, path, attrs) => this.select(path, attrs));
@@ -112,7 +108,6 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 			ships: this.ships,
 			stations: this.stations,
 			ownerless: this.ownerless.flatMap((x) => (x ? [EmpireExtractor.place(x)] : [])),
-			hostileShips: this.hostileShips,
 		};
 	}
 
@@ -155,8 +150,7 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 		const owner = a['owner'];
 		const base = { id: a['id'] ?? '', code: a['code'] ?? '', macro: MacroId.of(a['macro'] ?? ''), sector };
 		const name = a['name'] !== undefined ? { name: a['name'] } : {};
-		const size = SHIP_SIZES[a['class'] ?? ''];
-		if (size === undefined) {
+		if (!SHIP_CLASSES.includes(a['class'] ?? '')) {
 			// drones
 			return { kind: 'ship' };
 		}
@@ -170,10 +164,6 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 			const ownerless = { ship: { ...base, ...name, x: 0, z: 0 }, zone, x: 0, z: 0 };
 			this.ownerless.push(ownerless);
 			return { kind: 'ship', ownerless };
-		}
-		if (owner && EmpireExtractor.HOSTILES.includes(owner)) {
-			const counts = (this.hostileShips[owner] ??= {});
-			(counts[sector] ??= [0, 0, 0, 0])[size]++;
 		}
 		return { kind: 'ship' };
 	}

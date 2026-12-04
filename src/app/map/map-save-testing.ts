@@ -14,6 +14,8 @@ export class MapSaveTesting {
 
 	readonly active = signal<SavegameSummary | null>(null);
 	readonly activeId = signal<string | null>(null);
+	/** what the store reports for the save (`reload-needed`: it can't be updated without loading it again) */
+	status: string = 'ok';
 
 	static station(extra: Partial<SaveStation> = {}): SaveStation {
 		return {
@@ -36,7 +38,7 @@ export class MapSaveTesting {
 				...MAP_PROVIDERS,
 				{
 					provide: SavegameStore,
-					useValue: { active: this.active, activeId: this.activeId, status: () => 'ok' },
+					useValue: { active: this.active, activeId: this.activeId, status: () => this.status },
 				},
 			],
 		});
@@ -46,8 +48,8 @@ export class MapSaveTesting {
 	 * Activates a save with the given map data (undefined: a save without map data) and waits for the layer to
 	 * load what it draws the save with.
 	 */
-	async load(map: Partial<SaveMap> | undefined) {
-		const data = map ? { map: { sectors: [], stations: [], playerShips: {}, ...map } } : {};
+	async load(map: Partial<SaveMap> | undefined, extra: Record<string, unknown> = {}) {
+		const data = { ...(map ? { map: { sectors: [], stations: [], playerShips: {}, ...map } } : {}), ...extra };
 		this.active.set({ id: 'x', data } as unknown as SavegameSummary);
 		this.activeId.set('x');
 		TestBed.inject(MapSaveLayer).stations();
