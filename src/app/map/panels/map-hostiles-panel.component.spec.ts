@@ -18,7 +18,7 @@ describe('MapHostilesPanelComponent', () => {
 				sectors: [{ id: MapSaveTesting.A, owner: 'argon', contested: false, known: true }],
 				stations: [MapSaveTesting.station({ owner: 'xenon', macro: 'station_xen_defence_base_01' })],
 			},
-			hostiles ? { hostiles } : {}
+			hostiles ? { forces: hostiles } : {}
 		);
 		const fixture = TestBed.createComponent(MapHostilesPanelComponent);
 		await fixture.whenStable();

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { SaveHostiles, SaveHostileShip, SaveHostileStation } from '../savegame/hostiles/save-hostiles-model';
+import type { SaveForces, SaveForceShip, SaveForceStation } from '../savegame/forces/save-forces-model';
 import type { SaveSector } from '../savegame/map/save-map-model';
 import { HostileShips } from './hostile-ships';
 import { lookups } from './hostile-test-lookups';
 import { HostileStations } from './hostile-stations';
 import { HostileSummary } from './hostile-summary';
 
-const ship = (id: string, extra: Partial<SaveHostileShip> = {}): SaveHostileShip => ({
+const ship = (id: string, extra: Partial<SaveForceShip> = {}): SaveForceShip => ({
 	id,
 	code: 'ABC-123',
 	faction: 'xenon',
@@ -16,7 +16,7 @@ const ship = (id: string, extra: Partial<SaveHostileShip> = {}): SaveHostileShip
 	...extra,
 });
 
-const station = (id: string, extra: Partial<SaveHostileStation> = {}): SaveHostileStation => ({
+const station = (id: string, extra: Partial<SaveForceStation> = {}): SaveForceStation => ({
 	id,
 	code: id,
 	faction: 'xenon',
@@ -31,9 +31,9 @@ const station = (id: string, extra: Partial<SaveHostileStation> = {}): SaveHosti
 
 const sector = (id: string, known: boolean): SaveSector => ({ id, owner: 'xenon', contested: false, known });
 
-const empty: SaveHostiles = { ships: [], stations: [], jobs: [] };
+const empty: SaveForces = { ships: [], stations: [], jobs: [] };
 
-const summarise = (h: SaveHostiles, hidden = 0) => {
+const summarise = (h: SaveForces, hidden = 0) => {
 	const ships = HostileShips.rows(h.ships, lookups);
 	const stations = HostileStations.rows(h.stations, [], lookups);
 	return HostileSummary.build({ hostiles: h, hidden }, ships, stations);
@@ -41,7 +41,7 @@ const summarise = (h: SaveHostiles, hidden = 0) => {
 
 describe('HostileSummary', () => {
 	it('keeps only the chosen faction', () => {
-		const h: SaveHostiles = {
+		const h: SaveForces = {
 			ships: [ship('[0x1]'), ship('[0x2]', { faction: 'khaak' })],
 			stations: [station('S1'), station('S2', { faction: 'khaak' })],
 			jobs: [
@@ -57,7 +57,7 @@ describe('HostileSummary', () => {
 	});
 
 	it('leaves out ships and stations in undiscovered sectors and undiscovered stations, counting them as hidden', () => {
-		const h: SaveHostiles = {
+		const h: SaveForces = {
 			ships: [ship('[0x1]'), ship('[0x2]')],
 			stations: [
 				station('S1'),
@@ -78,7 +78,7 @@ describe('HostileSummary', () => {
 	});
 
 	it('counts fleets as commanders with at least one listed subordinate, stations included', () => {
-		const h: SaveHostiles = {
+		const h: SaveForces = {
 			ships: [
 				ship('[0x1]'),
 				ship('[0x2]', { commander: '[0x1]' }),
@@ -95,7 +95,7 @@ describe('HostileSummary', () => {
 
 	it('gives the four most common default orders', () => {
 		const orders = ['A', 'A', 'A', 'B', 'B', 'C', 'D', 'E'];
-		const h: SaveHostiles = {
+		const h: SaveForces = {
 			ships: orders.map((o, i) => ship(`[0x${i}]`, { defaultOrder: o })),
 			stations: [],
 			jobs: [],

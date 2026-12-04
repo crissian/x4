@@ -1,12 +1,12 @@
 /** The Xenon and Kha'ak forces in the save: their ships in sectors, their stations and the jobs that spawn their ships. */
-export interface SaveHostiles {
-	ships: SaveHostileShip[];
-	stations: SaveHostileStation[];
-	jobs: SaveHostileJob[];
+export interface SaveForces {
+	ships: SaveForceShip[];
+	stations: SaveForceStation[];
+	jobs: SaveForceJob[];
 }
 
 /** A Xenon or Kha'ak ship in a sector (wrecks, drones and ships waiting in jobs are not). */
-export interface SaveHostileShip {
+export interface SaveForceShip {
 	id: string;
 	code: string;
 	faction: string;
@@ -26,7 +26,7 @@ export interface SaveHostileShip {
 }
 
 /** A Xenon or Kha'ak station in a sector. */
-export interface SaveHostileStation {
+export interface SaveForceStation {
 	/** component id, which ships name as their commander */
 	id: string;
 	/** joins to `SaveMap.stations` (by `code`) for modules, kind and trade offers */
@@ -40,11 +40,11 @@ export interface SaveHostileStation {
 	/** ware -> amount held, from `storage` module `cargo/ware` (same elements as player stations) */
 	stock: Record<string, number>;
 	/** ship builds at this shipyard or wharf (`buildtasks/inprogress` then `buildtasks/queue`), oldest first */
-	builds: SaveHostileBuild[];
+	builds: SaveForceBuild[];
 }
 
 /** A ship build queued at a hostile shipyard or wharf. */
-export interface SaveHostileBuild {
+export interface SaveForceBuild {
 	/** the ship macro being built: the macro of the job ship the build's `component` names */
 	macro: string;
 	/** `building` = under `buildtasks/inprogress`, `waiting` = under `buildtasks/queue` */
@@ -54,7 +54,7 @@ export interface SaveHostileBuild {
 }
 
 /** A job that spawns Xenon or Kha'ak ships. */
-export interface SaveHostileJob {
+export interface SaveForceJob {
 	id: string;
 	/** owner of its waiting ships; for a job with none, from the id (`xenon_…`, `khaak_…`, `masstraffic_xenon_…`) */
 	faction: string;

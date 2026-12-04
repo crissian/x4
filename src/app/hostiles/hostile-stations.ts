@@ -1,11 +1,11 @@
-import type { SaveHostileJob, SaveHostileStation } from '../savegame/hostiles/save-hostiles-model';
+import type { SaveForceJob, SaveForceStation } from '../savegame/forces/save-forces-model';
 import type { SaveStation } from '../savegame/map/save-map-model';
 import type { HostileJobRow, HostileLookups, HostileStationRow } from './hostile-forces-model';
 
 /** Builds the station and job rows of the Hostile Forces page. */
 export class HostileStations {
 	static rows(
-		own: readonly SaveHostileStation[],
+		own: readonly SaveForceStation[],
 		map: readonly SaveStation[],
 		lookups: HostileLookups
 	): HostileStationRow[] {
@@ -46,7 +46,7 @@ export class HostileStations {
 		);
 	}
 
-	static jobs(jobs: readonly SaveHostileJob[], lookups: HostileLookups): HostileJobRow[] {
+	static jobs(jobs: readonly SaveForceJob[], lookups: HostileLookups): HostileJobRow[] {
 		return jobs
 			.map((j) => ({
 				id: j.id,
@@ -58,7 +58,7 @@ export class HostileStations {
 	}
 
 	private static stock(
-		station: SaveHostileStation,
+		station: SaveForceStation,
 		mapped: SaveStation,
 		lookups: HostileLookups
 	): HostileStationRow['stock'] {
@@ -73,7 +73,7 @@ export class HostileStations {
 			.sort((a, b) => a.name.localeCompare(b.name));
 	}
 
-	private static builds(station: SaveHostileStation, lookups: HostileLookups): HostileStationRow['builds'] {
+	private static builds(station: SaveForceStation, lookups: HostileLookups): HostileStationRow['builds'] {
 		const groups = new Map<string, { name: string; count: number; waiting: number; missing: Set<string> }>();
 		for (const build of station.builds) {
 			let group = groups.get(build.macro);

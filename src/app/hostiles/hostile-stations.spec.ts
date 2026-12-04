@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { SaveHostileStation } from '../savegame/hostiles/save-hostiles-model';
+import type { SaveForceStation } from '../savegame/forces/save-forces-model';
 import type { SaveStation } from '../savegame/map/save-map-model';
 import { HostileStations } from './hostile-stations';
 import { lookups } from './hostile-test-lookups';
 
-const own = (code: string, extra: Partial<SaveHostileStation> = {}): SaveHostileStation => ({
+const own = (code: string, extra: Partial<SaveForceStation> = {}): SaveForceStation => ({
 	id: `[id-${code}]`,
 	code,
 	faction: 'xenon',

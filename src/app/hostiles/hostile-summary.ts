@@ -1,4 +1,4 @@
-import type { SaveHostiles } from '../savegame/hostiles/save-hostiles-model';
+import type { SaveForces } from '../savegame/forces/save-forces-model';
 import type { SaveSector } from '../savegame/map/save-map-model';
 import type {
 	HostileFaction,
@@ -12,7 +12,7 @@ import type {
 export class HostileSummary {
 	/** The chosen faction's hostiles; `discoveredOnly` drops what the player has not found, counted in `hidden`. Jobs are kept. */
 	static filter(
-		hostiles: SaveHostiles,
+		hostiles: SaveForces,
 		faction: HostileFaction,
 		sectors: readonly SaveSector[],
 		discoveredOnly: boolean

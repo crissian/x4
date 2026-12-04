@@ -1,4 +1,4 @@
-import type { SaveHostileShip, SaveHostileStation } from '../hostiles/save-hostiles-model';
+import type { SaveForceShip, SaveForceStation } from '../forces/save-forces-model';
 
 /** The open components the hostiles extractor keeps: every component gets one, so a node's depth tells what an element is directly inside. */
 export interface HostileSectorNode {
@@ -8,19 +8,20 @@ export interface HostileSectorNode {
 export interface HostileShipNode {
 	kind: 'ship';
 	/** the Xenon or Kha'ak ship in a sector */
-	hostile?: SaveHostileShip;
+	hostile?: SaveForceShip;
 }
 export interface HostileStationNode {
 	kind: 'station';
 	/** the Xenon or Kha'ak station in a sector */
-	hostile?: SaveHostileStation;
+	hostile?: SaveForceStation;
 }
 /** a storage module of a hostile station */
 export interface HostileStorageNode {
 	kind: 'storage';
-	station: SaveHostileStation;
+	station: SaveForceStation;
 }
 export interface HostileOtherNode {
 	kind: 'other';
 }
-export type HostileNode = HostileSectorNode | HostileShipNode | HostileStationNode | HostileStorageNode | HostileOtherNode;
+export type HostileNode =
+	HostileSectorNode | HostileShipNode | HostileStationNode | HostileStorageNode | HostileOtherNode;

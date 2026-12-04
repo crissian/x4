@@ -47,7 +47,7 @@ export class HostileForcesStore {
 	readonly save = this.activeSave.save;
 	readonly gameTime = this.activeSave.gameTime;
 	private readonly map = this.activeSave.map;
-	private readonly hostiles = this.activeSave.hostiles;
+	private readonly hostiles = this.activeSave.forces;
 
 	private readonly mapStatus = this.activeSave.statusOf(this.map);
 	private readonly hostilesStatus = this.activeSave.statusOf(this.hostiles);

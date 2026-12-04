@@ -27,36 +27,36 @@ describe('HostileForcesStore', () => {
 	});
 
 	it('starts on Xenon, or on the faction in the query param', () => {
-		expect(create({ map: MAP, hostiles: HOSTILES }).faction()).toBe('xenon');
+		expect(create({ map: MAP, forces: HOSTILES }).faction()).toBe('xenon');
 		TestBed.resetTestingModule();
-		expect(create({ map: MAP, hostiles: HOSTILES }, { faction: 'khaak' }).faction()).toBe('khaak');
+		expect(create({ map: MAP, forces: HOSTILES }, { faction: 'khaak' }).faction()).toBe('khaak');
 		TestBed.resetTestingModule();
-		expect(create({ map: MAP, hostiles: HOSTILES }, { faction: 'argon' }).faction()).toBe('xenon');
+		expect(create({ map: MAP, forces: HOSTILES }, { faction: 'argon' }).faction()).toBe('xenon');
 	});
 
 	it('remembers the faction and the grouping', () => {
-		const first = create({ map: MAP, hostiles: HOSTILES });
+		const first = create({ map: MAP, forces: HOSTILES });
 		first.faction.set('khaak');
 		first.groupBy.set('fleet');
 		TestBed.tick();
 		TestBed.resetTestingModule();
-		const second = create({ map: MAP, hostiles: HOSTILES });
+		const second = create({ map: MAP, forces: HOSTILES });
 		expect(second.faction()).toBe('khaak');
 		expect(second.groupBy()).toBe('fleet');
 	});
 
 	it('shares Discovered only with the map', () => {
 		localStorage.setItem('map-discovered-only', 'true');
-		expect(create({ map: MAP, hostiles: HOSTILES }).discoveredOnly()).toBe(true);
+		expect(create({ map: MAP, forces: HOSTILES }).discoveredOnly()).toBe(true);
 	});
 
 	it('is reload-needed for a save without hostiles data whose file was not kept', () => {
 		expect(create({ map: MAP }, {}, 'reload-needed').status()).toBe('reload-needed');
 		TestBed.resetTestingModule();
-		expect(create({ hostiles: HOSTILES }, {}, 'reload-needed').status()).toBe('reload-needed');
+		expect(create({ forces: HOSTILES }, {}, 'reload-needed').status()).toBe('reload-needed');
 		TestBed.resetTestingModule();
 		expect(create({ map: MAP }, {}, 'updating').status()).toBe('loading');
 		TestBed.resetTestingModule();
-		expect(create({ map: MAP, hostiles: HOSTILES }, {}, 'reload-needed').status()).toBe('ready');
+		expect(create({ map: MAP, forces: HOSTILES }, {}, 'reload-needed').status()).toBe('ready');
 	});
 });

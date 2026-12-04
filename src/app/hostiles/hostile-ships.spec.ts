@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { SaveHostileShip } from '../savegame/hostiles/save-hostiles-model';
+import type { SaveForceShip } from '../savegame/forces/save-forces-model';
 import type { HostileStationRow } from './hostile-forces-model';
 import { HostileShips } from './hostile-ships';
 import { lookups } from './hostile-test-lookups';
 
-const ship = (id: string, extra: Partial<SaveHostileShip> = {}): SaveHostileShip => ({
+const ship = (id: string, extra: Partial<SaveForceShip> = {}): SaveForceShip => ({
 	id,
 	code: 'ABC-123',
 	faction: 'xenon',

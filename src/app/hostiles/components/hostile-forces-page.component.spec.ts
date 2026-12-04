@@ -19,7 +19,7 @@ describe('HostileForcesPageComponent', () => {
 					stations,
 					playerShips: {},
 				},
-				hostiles,
+				forces: hostiles,
 			},
 		} as unknown as SavegameSummary);
 		TestBed.configureTestingModule({

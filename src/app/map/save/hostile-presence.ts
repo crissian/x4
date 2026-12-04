@@ -1,4 +1,4 @@
-import type { SaveHostileShip } from '../../savegame/hostiles/save-hostiles-model';
+import type { SaveForceShip } from '../../savegame/forces/save-forces-model';
 import type { SaveStation } from '../../savegame/map/save-map-model';
 
 /** The factions of the hostile presence layer. */
@@ -26,7 +26,7 @@ export class HostilePresence {
 	 */
 	static build(
 		stations: readonly SaveStation[],
-		ships: readonly SaveHostileShip[],
+		ships: readonly SaveForceShip[],
 		name: (station: SaveStation) => string,
 		include: (station: SaveStation) => boolean = () => true
 	): HostileSector[] {

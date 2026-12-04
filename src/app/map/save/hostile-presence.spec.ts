@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { SaveHostileShip } from '../../savegame/hostiles/save-hostiles-model';
+import type { SaveForceShip } from '../../savegame/forces/save-forces-model';
 import type { SaveStation } from '../../savegame/map/save-map-model';
+import { FORCE_FACTIONS } from '../../savegame/forces/force-factions';
 import { HostilePresence } from './hostile-presence';
 
 describe('HostilePresence', () => {
-	const ship = (faction: string, sector: string, size: number): SaveHostileShip => ({
+	const ship = (faction: string, sector: string, size: number): SaveForceShip => ({
 		id: `[0x${size}]`,
 		code: 'ABC-123',
 		faction,
@@ -22,6 +23,14 @@ describe('HostilePresence', () => {
 		known: true,
 		modules: [],
 		...extra,
+	});
+
+	it("keeps the map's factions inside the read selection", () => {
+		if (FORCE_FACTIONS !== 'all') {
+			for (const faction of HostilePresence.FACTIONS) {
+				expect(FORCE_FACTIONS).toContain(faction);
+			}
+		}
 	});
 
 	it('groups the stations and ships of each faction by sector', () => {

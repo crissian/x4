@@ -1,4 +1,4 @@
-import type { SaveHostileShip } from '../savegame/hostiles/save-hostiles-model';
+import type { SaveForceShip } from '../savegame/forces/save-forces-model';
 import type {
 	HostileGroupBy,
 	HostileLookups,
@@ -9,7 +9,7 @@ import type {
 
 /** Builds and groups the ship rows of the Hostile Forces page. */
 export class HostileShips {
-	static rows(ships: readonly SaveHostileShip[], lookups: HostileLookups): HostileShipRow[] {
+	static rows(ships: readonly SaveForceShip[], lookups: HostileLookups): HostileShipRow[] {
 		return ships.map((s) => {
 			const defaultOrder = s.defaultOrder ? lookups.orderName(s.defaultOrder) : '';
 			return {
