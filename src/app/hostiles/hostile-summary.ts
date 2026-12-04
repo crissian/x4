@@ -2,6 +2,7 @@ import type { SaveHostiles } from '../savegame/hostiles/save-hostiles-model';
 import type { SaveSector } from '../savegame/map/save-map-model';
 import type {
 	HostileFaction,
+	HostileSelection,
 	HostileShipRow,
 	HostileStationRow,
 	HostileSummary as Summary,
@@ -15,7 +16,7 @@ export class HostileSummary {
 		faction: HostileFaction,
 		sectors: readonly SaveSector[],
 		discoveredOnly: boolean
-	): { hostiles: SaveHostiles; hidden: number } {
+	): HostileSelection {
 		const known = new Set(sectors.filter((s) => s.known).map((s) => s.id));
 		const ofFaction = {
 			ships: hostiles.ships.filter((s) => s.faction === faction),
@@ -34,12 +35,7 @@ export class HostileSummary {
 		};
 	}
 
-	static build(
-		filtered: SaveHostiles,
-		ships: HostileShipRow[],
-		stations: HostileStationRow[],
-		hidden: number
-	): Summary {
+	static build(selection: HostileSelection, ships: HostileShipRow[], stations: HostileStationRow[]): Summary {
 		const bySize: [number, number, number, number] = [0, 0, 0, 0];
 		const orders = new Map<string, number>();
 		const subordinates = new Map<string, number>();
@@ -76,10 +72,10 @@ export class HostileSummary {
 			stations: [...types]
 				.map(([type, count]) => ({ type, count }))
 				.sort((a, b) => b.count - a.count || a.type.localeCompare(b.type)),
-			jobsWaiting: filtered.jobs.reduce((sum, j) => sum + j.waiting, 0),
+			jobsWaiting: selection.hostiles.jobs.reduce((sum, j) => sum + j.waiting, 0),
 			builds,
 			buildsWaiting,
-			hidden,
+			hidden: selection.hidden,
 		};
 	}
 }

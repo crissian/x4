@@ -36,7 +36,7 @@ const empty: SaveHostiles = { ships: [], stations: [], jobs: [] };
 const summarise = (h: SaveHostiles, hidden = 0) => {
 	const ships = HostileShips.rows(h.ships, lookups);
 	const stations = HostileStations.rows(h.stations, [], lookups);
-	return HostileSummary.build(h, ships, stations, hidden);
+	return HostileSummary.build({ hostiles: h, hidden }, ships, stations);
 };
 
 describe('HostileSummary', () => {

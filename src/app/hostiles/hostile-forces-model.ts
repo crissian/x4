@@ -1,4 +1,5 @@
 import type { HostileFaction } from '../map/save/hostile-presence';
+import type { SaveHostiles } from '../savegame/hostiles/save-hostiles-model';
 import type { SaveStation } from '../savegame/map/save-map-model';
 import type { StationTypeId } from '../savegame/map/station-type';
 
@@ -6,6 +7,12 @@ export type { HostileFaction };
 
 /** The ship sizes by `HostileShipRow.size`. */
 export const HOSTILE_SIZES = ['Small', 'Medium', 'Large', 'Extra Large'] as const;
+
+/** The hostiles of the chosen faction, and how many ships and stations Discovered only dropped. */
+export interface HostileSelection {
+	hostiles: SaveHostiles;
+	hidden: number;
+}
 
 export type HostileGroupBy = 'sector' | 'order' | 'fleet';
 

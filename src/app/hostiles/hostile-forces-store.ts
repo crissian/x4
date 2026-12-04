@@ -4,7 +4,6 @@ import { ActivatedRoute } from '@angular/router';
 import { LocalStorage } from '../core/services/local-storage';
 import { SaveStationNames } from '../map/save/save-station-names';
 import { ActiveSave, type ActiveSaveStatus } from '../savegame/active-save';
-import type { SaveHostiles } from '../savegame/hostiles/save-hostiles-model';
 import { FleetAssignments } from '../shared/services/data/fleet-assignments-data';
 import { ShipOrders } from '../shared/services/data/ship-orders-data';
 import { ShipListService } from '../shared/services/ship-list.service';
@@ -15,6 +14,7 @@ import type {
 	HostileGroupBy,
 	HostileJobRow,
 	HostileLookups,
+	HostileSelection,
 	HostileShipGroup,
 	HostileShipRow,
 	HostileStationRow,
@@ -76,7 +76,7 @@ export class HostileForcesStore {
 	readonly groupByForm = form(this.groupBy);
 	readonly discoveredOnlyForm = form(this.discoveredOnly);
 
-	private readonly filtered = computed<{ hostiles: SaveHostiles; hidden: number }>(() =>
+	private readonly filtered = computed<HostileSelection>(() =>
 		HostileSummary.filter(
 			this.hostiles() ?? { ships: [], stations: [], jobs: [] },
 			this.faction(),
@@ -97,9 +97,7 @@ export class HostileForcesStore {
 	readonly groups = computed<HostileShipGroup[]>(() =>
 		HostileShips.group(this.ships(), this.groupBy(), this.stations())
 	);
-	readonly summary = computed<Summary>(() =>
-		HostileSummary.build(this.filtered().hostiles, this.ships(), this.stations(), this.filtered().hidden)
-	);
+	readonly summary = computed<Summary>(() => HostileSummary.build(this.filtered(), this.ships(), this.stations()));
 	/** The save has no ships, stations or jobs of either faction. */
 	readonly empty = computed(() => {
 		const data = this.hostiles();
