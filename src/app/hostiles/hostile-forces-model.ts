@@ -4,6 +4,9 @@ import type { StationTypeId } from '../savegame/map/station-type';
 
 export type { HostileFaction };
 
+/** The ship sizes by `HostileShipRow.size`. */
+export const HOSTILE_SIZES = ['Small', 'Medium', 'Large', 'Extra Large'] as const;
+
 export type HostileGroupBy = 'sector' | 'order' | 'fleet';
 
 export interface HostileShipRow {

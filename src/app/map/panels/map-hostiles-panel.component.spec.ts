@@ -2,13 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { LazyValue } from '../../core/lazy-value';
+import type { SavegameStatus } from '../../savegame/savegame-store';
 import { MapSaveTesting } from '../map-save-testing';
 import { MapHostilesPanelComponent } from './map-hostiles-panel.component';
 
 describe('MapHostilesPanelComponent', () => {
 	afterEach(() => localStorage.removeItem('map-hostile-layers'));
 
-	async function panel(hostiles: object | undefined, status = 'ok') {
+	async function panel(hostiles: object | undefined, status: SavegameStatus = 'ok') {
 		const testing = new MapSaveTesting();
 		TestBed.configureTestingModule({ providers: [provideRouter([])] });
 		testing.status = status;

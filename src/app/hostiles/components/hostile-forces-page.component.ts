@@ -8,6 +8,7 @@ import { SavePageComponent } from '../../shared/components/save-page/save-page.c
 import { StatTileComponent } from '../../shared/components/stat-tile.component';
 import { TabItem, TabsComponent } from '../../shared/components/tabs/tabs.component';
 import { StationTypes } from '../../shared/services/station-types';
+import { HOSTILE_SIZES } from '../hostile-forces-model';
 import { HostileForcesStore, type HostileTab } from '../hostile-forces-store';
 import { HostileJobsComponent } from './hostile-jobs.component';
 import { HostileShipsComponent } from './hostile-ships.component';
@@ -43,8 +44,7 @@ export default class HostileForcesPageComponent {
 
 	/** The ship counts by size, e.g. "Large 3 · Small 12". */
 	protected readonly sizeSplit = computed(() =>
-		['Small', 'Medium', 'Large', 'Extra Large']
-			.map((size, i) => ({ size, count: this.store.summary().bySize[i] }))
+		HOSTILE_SIZES.map((size, i) => ({ size, count: this.store.summary().bySize[i] }))
 			.filter((x) => x.count)
 			.map((x) => `${EnumLabels.label(x.size)} ${x.count}`)
 			.join(' · ')

@@ -1,13 +1,10 @@
 import { EnumLabels } from '../../core/enum-labels';
 import { NumberFormats } from '../../core/format/number-formats';
 import type { GridColumn } from '../../shared/components/data-grid/data-grid.component';
-import type { HostileJobRow, HostileShipRow, HostileStationRow } from '../hostile-forces-model';
+import { HOSTILE_SIZES, type HostileJobRow, HostileShipRow, HostileStationRow } from '../hostile-forces-model';
 
 /** The columns of the Hostile Forces page's ship, station and job tables. */
 export class HostileColumns {
-	/** The ship sizes by `HostileShipRow.size`. */
-	private static readonly SIZES = ['Small', 'Medium', 'Large', 'Extra Large'];
-
 	/** How many stocked wares a station row names. */
 	private static readonly STOCK_SHOWN = 4;
 
@@ -20,7 +17,7 @@ export class HostileColumns {
 				key: 'size',
 				caption: $localize`Size`,
 				type: 'number',
-				display: (x) => EnumLabels.label(HostileColumns.SIZES[x.size] ?? ''),
+				display: (x) => EnumLabels.label(HOSTILE_SIZES[x.size] ?? ''),
 				...sort,
 			},
 			{ key: 'sectorName', caption: $localize`Sector`, ...sort },

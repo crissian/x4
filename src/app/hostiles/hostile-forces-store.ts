@@ -98,13 +98,7 @@ export class HostileForcesStore {
 		HostileShips.group(this.ships(), this.groupBy(), this.stations())
 	);
 	readonly summary = computed<Summary>(() =>
-		HostileSummary.build(
-			this.filtered().hostiles,
-			this.ships(),
-			this.stations(),
-			this.filtered().hidden,
-			this.lookups()
-		)
+		HostileSummary.build(this.filtered().hostiles, this.ships(), this.stations(), this.filtered().hidden)
 	);
 	/** The save has no ships, stations or jobs of either faction. */
 	readonly empty = computed(() => {

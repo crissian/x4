@@ -9,21 +9,21 @@ import HostileForcesPageComponent from './hostile-forces-page.component';
 describe('HostileForcesPageComponent', () => {
 	const SECTOR = 'cluster_01_sector001';
 
-	function render(hostiles: unknown) {
+	function render(hostiles: unknown, status = 'ok', stations: unknown[] = []) {
 		const active = signal({
 			id: 'x',
 			info: { saveName: 'Probe', gameTime: 3600 },
 			data: {
 				map: {
 					sectors: [{ id: SECTOR, owner: 'argon', contested: false, known: false }],
-					stations: [],
+					stations,
 					playerShips: {},
 				},
 				hostiles,
 			},
 		} as unknown as SavegameSummary);
 		TestBed.configureTestingModule({
-			providers: [provideRouter([]), { provide: SavegameStore, useValue: { active, status: () => 'ok' } }],
+			providers: [provideRouter([]), { provide: SavegameStore, useValue: { active, status: () => status } }],
 		});
 		const fixture = TestBed.createComponent(HostileForcesPageComponent);
 		fixture.detectChanges();
@@ -49,11 +49,59 @@ describe('HostileForcesPageComponent', () => {
 		});
 		expect(page.textContent).toContain('1 hidden by Discovered only');
 		expect(page.querySelectorAll('app-stat-tile').length).toBe(6);
-		const jobs = [...page.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((x) =>
-			x.textContent?.includes('Jobs')
-		)!;
-		jobs.click();
-		TestBed.tick();
+		const tile = (label: string) =>
+			[...page.querySelectorAll('app-stat-tile')].find((x) => x.textContent?.includes(label))!;
+		expect(tile('Ships').textContent?.trim()).toBe('Ships0');
+		expect(page.querySelectorAll('app-hostile-ships tbody tr').length).toBe(0);
+		const open = (name: string) => {
+			[...page.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+				.find((x) => x.textContent?.includes(name))!
+				.click();
+			TestBed.tick();
+		};
+		open('Stations');
+		expect(page.querySelector('app-hostile-stations tbody')?.textContent).toContain('No data');
+		open('Jobs');
 		expect(page.textContent).toContain('Xenon patrol');
+		expect(page.querySelectorAll('app-hostile-jobs tbody tr').length).toBe(1);
+		expect(page.textContent).toContain('1 hidden by Discovered only');
+	});
+
+	it('shows a dash for a station without stock or builds', () => {
+		const page = render(
+			{
+				ships: [],
+				stations: [
+					{
+						id: 'st1',
+						code: 'ST-1',
+						faction: 'xenon',
+						macro: 'm',
+						sector: SECTOR,
+						known: true,
+						wreck: false,
+						stock: {},
+						builds: [],
+					},
+				],
+				jobs: [],
+			},
+			'ok',
+			[{ code: 'ST-1', macro: 'm', owner: 'xenon', sector: SECTOR, x: 0, z: 0, known: true, modules: [] }]
+		);
+		[...page.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+			.find((x) => x.textContent?.includes('Stations'))!
+			.click();
+		TestBed.tick();
+		const cells = [...page.querySelectorAll('app-hostile-stations tbody tr td')].map((x) => x.textContent?.trim());
+		expect(cells.filter((x) => x === '—').length).toBe(2);
+	});
+
+	it('shows the reload link when the save was read before the hostiles data', () => {
+		const page = render(undefined, 'reload-needed');
+		expect(page.querySelector('a[href="/saves"]')?.textContent).toContain(
+			"Reload this save to see the Xenon and Kha'ak forces"
+		);
+		expect(page.querySelector('app-stat-tile')).toBeNull();
 	});
 });

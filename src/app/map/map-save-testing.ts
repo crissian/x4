@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { LazyValue } from '../core/lazy-value';
 import type { SaveMap, SaveStation } from '../savegame/map/save-map-model';
 import type { SavegameSummary } from '../savegame/savegame-model';
-import { SavegameStore } from '../savegame/savegame-store';
+import { SavegameStore, type SavegameStatus } from '../savegame/savegame-store';
 import { MAP_PROVIDERS } from './map-providers';
 import { MapSaveLayer } from './save/map-save-layer';
 
@@ -15,7 +15,7 @@ export class MapSaveTesting {
 	readonly active = signal<SavegameSummary | null>(null);
 	readonly activeId = signal<string | null>(null);
 	/** what the store reports for the save (`reload-needed`: it can't be updated without loading it again) */
-	status: string = 'ok';
+	status: SavegameStatus = 'ok';
 
 	static station(extra: Partial<SaveStation> = {}): SaveStation {
 		return {

@@ -2,7 +2,6 @@ import type { SaveHostiles } from '../savegame/hostiles/save-hostiles-model';
 import type { SaveSector } from '../savegame/map/save-map-model';
 import type {
 	HostileFaction,
-	HostileLookups,
 	HostileShipRow,
 	HostileStationRow,
 	HostileSummary as Summary,
@@ -39,8 +38,7 @@ export class HostileSummary {
 		filtered: SaveHostiles,
 		ships: HostileShipRow[],
 		stations: HostileStationRow[],
-		hidden: number,
-		_lookups: HostileLookups
+		hidden: number
 	): Summary {
 		const bySize: [number, number, number, number] = [0, 0, 0, 0];
 		const orders = new Map<string, number>();
