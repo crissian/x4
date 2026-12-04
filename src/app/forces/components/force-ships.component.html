@@ -6,30 +6,15 @@
 		<option value="fleet" i18n>Fleet</option>
 	</select>
 </label>
-@for (group of store.groups(); track group.key) {
-	<section class="mt-4">
-		<h3 class="mb-1 flex items-baseline gap-2 font-semibold text-fg-strong">
-			@if (group.sectorName) {
-				{{ group.label }}
-				<app-sector-map-link class="text-sm font-normal" [sector]="group.sector" [name]="group.sectorName" />
-			} @else if (group.sector) {
-				<app-sector-map-link [sector]="group.sector" [name]="group.label" />
-			} @else {
-				{{ group.label }}
-			}
-			<span class="text-xs font-normal text-fg-muted">{{ group.rows.length }}</span>
-		</h3>
-		<app-data-grid
-			[data]="group.rows"
-			[columns]="columns()"
-			[cells]="{ name: nameCell, sectorName: sectorCell }"
-			[trackBy]="trackBy"
-			[features]="false"
-			[compact]="true"
-			storageKey="force-ships"
-		/>
-	</section>
-}
+<app-data-grid
+	class="mt-4 block"
+	[data]="store.shipRows()"
+	[columns]="columns()"
+	[cells]="{ name: nameCell, sectorName: sectorCell }"
+	[trackBy]="trackBy"
+	[compact]="true"
+	storageKey="force-ships"
+/>
 <ng-template #nameCell let-row>
 	<span class="inline-block" [style.padding-left.rem]="row.depth * 1.25">
 		@if (row.depth) {

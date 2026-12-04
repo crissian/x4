@@ -38,6 +38,11 @@ export class ForceShips {
 		}
 	}
 
+	/** The groups' rows in group order; listed by fleet, each row names its fleet. */
+	static flatten(groups: readonly ForceShipGroup[], by: ForceGroupBy): ForceShipRow[] {
+		return groups.flatMap((g) => (by === 'fleet' ? g.rows.map((r) => ({ ...r, fleet: g.label })) : g.rows));
+	}
+
 	private static byName(a: ForceShipRow, b: ForceShipRow): number {
 		return a.name.localeCompare(b.name) || a.id.localeCompare(b.id);
 	}
@@ -115,7 +120,6 @@ export class ForceShips {
 						key: `station:${station.id}`,
 						label: station.name,
 						sector: station.sector,
-						sectorName: station.sectorName,
 						rows: [],
 					};
 					stationGroups.set(station.id, group);
@@ -128,7 +132,6 @@ export class ForceShips {
 					key: root.id,
 					label: root.name,
 					sector: root.sector,
-					sectorName: root.sectorName,
 					rows: out,
 				});
 			} else if (root.commanderId === undefined) {

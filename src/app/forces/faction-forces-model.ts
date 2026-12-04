@@ -26,6 +26,8 @@ export interface ForceShipRow {
 	assignment?: string;
 	job?: string;
 	depth: number;
+	/** the fleet's commanding ship or station, set on the rows listed by fleet */
+	fleet?: string;
 }
 
 export interface ForceShipGroup {
@@ -33,8 +35,6 @@ export interface ForceShipGroup {
 	/** the sector name, the order, or the commanding ship's or station's name */
 	label: string;
 	sector?: string;
-	/** the sector's name, for a fleet or station group whose label is not the sector */
-	sectorName?: string;
 	rows: ForceShipRow[];
 }
 

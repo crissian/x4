@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { SavegameSummary } from '../../savegame/savegame-model';
 import { SavegameStore } from '../../savegame/savegame-store';
 import { ShipListService } from '../../shared/services/ship-list.service';
-import { SectorService } from '../../shared/services/universe.service';
 import FactionForcesPageComponent from './faction-forces-page.component';
 
 describe('FactionForcesPageComponent', () => {
@@ -65,7 +64,7 @@ describe('FactionForcesPageComponent', () => {
 		const tile = (label: string) =>
 			[...page.querySelectorAll('app-stat-tile')].find((x) => x.textContent?.includes(label))!;
 		expect(tile('Ships').textContent?.trim()).toBe('Ships0');
-		expect(page.querySelectorAll('app-force-ships tbody tr').length).toBe(0);
+		expect(page.querySelector('app-force-ships tbody')?.textContent).toContain('No data');
 		const open = (name: string) => {
 			[...page.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
 				.find((x) => x.textContent?.includes(name))!
@@ -110,7 +109,7 @@ describe('FactionForcesPageComponent', () => {
 		expect(cells.filter((x) => x === '—').length).toBe(2);
 	});
 
-	it('heads a fleet with its commander as text and its sector as the link', () => {
+	it('lists a fleet in one table, the commander as text in the fleet column', () => {
 		localStorage.setItem('forces-group-by', JSON.stringify('fleet'));
 		const page = render({
 			ships: [
@@ -120,14 +119,33 @@ describe('FactionForcesPageComponent', () => {
 			stations: [],
 			jobs: [],
 		});
-		const heading = page.querySelector('app-force-ships h3')!;
-		const sectorName = TestBed.inject(SectorService).getEntity(SECTOR)!.name;
 		const shipName = TestBed.inject(ShipListService).getEntity('ship_xen_xl_carrier_01_a')!.name;
-		expect(heading.textContent).toContain(shipName);
-		const sectorLinks = [...heading.querySelectorAll('a[href^="/sectors/"]')];
-		expect(sectorLinks.map((x) => [x.getAttribute('href'), x.textContent?.trim()])).toEqual([
-			[`/sectors/${SECTOR}`, sectorName],
-		]);
+		expect(page.querySelectorAll('app-force-ships app-data-grid').length).toBe(1);
+		expect(page.querySelector('app-force-ships h3')).toBeNull();
+		const headers = [...page.querySelectorAll('app-force-ships thead th')].map((x) => x.textContent?.trim());
+		expect(headers[0]).toBe('Fleet');
+		const rows = [...page.querySelectorAll('app-force-ships tbody tr')];
+		expect(rows.length).toBe(2);
+		for (const row of rows) {
+			const cell = row.querySelector('td')!;
+			expect(cell.textContent?.trim()).toBe(shipName);
+			expect(cell.querySelector('a')).toBeNull();
+		}
+	});
+
+	it('pages the ships in one grid instead of showing every row', () => {
+		const ships = Array.from({ length: 60 }, (_, i) => ({
+			id: `s${i}`,
+			code: `C${i}`,
+			faction: 'xenon',
+			macro: 'm',
+			size: 1,
+			sector: SECTOR,
+		}));
+		const page = render({ ships, stations: [], jobs: [] });
+		expect(page.querySelectorAll('app-force-ships app-data-grid').length).toBe(1);
+		expect(page.querySelector('app-force-ships select[class~="input"]')).not.toBeNull();
+		expect(page.querySelectorAll('app-force-ships tbody tr').length).toBeLessThan(60);
 	});
 
 	it('shows the other faction in the tiles and tables when the picker changes', () => {

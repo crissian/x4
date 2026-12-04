@@ -55,11 +55,7 @@ describe('ForceShips', () => {
 		expect(groups.length).toBe(1);
 		expect(groups[0].rows.map((r) => r.id)).toEqual(['[0x1]', '[0x2]', '[0x4]', '[0x3]']);
 		expect(groups[0].rows.map((r) => r.depth)).toEqual([0, 1, 2, 1]);
-		expect([groups[0].label, groups[0].sector, groups[0].sectorName]).toEqual([
-			'name:xen_s',
-			'sec_a',
-			'name:sec_a',
-		]);
+		expect([groups[0].label, groups[0].sector]).toEqual(['name:xen_s', 'sec_a']);
 	});
 
 	it('puts station-commanded ships under the station', () => {
@@ -70,7 +66,6 @@ describe('ForceShips', () => {
 		expect(groups.length).toBe(1);
 		expect(groups[0].label).toBe('Hub');
 		expect(groups[0].sector).toBe('sec_b');
-		expect(groups[0].sectorName).toBe('name:sec_b');
 		expect(groups[0].rows.map((r) => r.id)).toEqual(['[0x1]']);
 	});
 
@@ -150,5 +145,36 @@ describe('ForceShips', () => {
 		expect(groups.length).toBe(1);
 		expect(groups[0].label).toBe('SY');
 		expect(groups[0].rows.map((r) => r.depth)).toEqual([0, 1, 1]);
+	});
+
+	describe('flatten', () => {
+		const rows = ForceShips.rows(
+			[
+				ship('[0x1]', { sector: 'sec_b', order: 'A' }),
+				ship('[0x2]', { sector: 'sec_a', order: 'B' }),
+				ship('[0x3]', { sector: 'sec_a', order: 'B', size: 2 }),
+				ship('[0x4]', { sector: 'sec_a', commander: '[0x1]', order: 'B' }),
+			],
+			lookups
+		);
+
+		it('keeps the sector and order group order, without a fleet label', () => {
+			for (const by of ['sector', 'order'] as const) {
+				const groups = ForceShips.group(rows, by, []);
+				const flat = ForceShips.flatten(groups, by);
+				expect(flat.map((r) => r.id)).toEqual(groups.flatMap((g) => g.rows.map((r) => r.id)));
+				expect(flat.every((r) => r.fleet === undefined)).toBe(true);
+			}
+		});
+
+		it('lists a fleet with its commander first and each row naming the fleet', () => {
+			const flat = ForceShips.flatten(ForceShips.group(rows, 'fleet', []), 'fleet');
+			expect(flat.map((r) => [r.id, r.depth, r.fleet])).toEqual([
+				['[0x1]', 0, 'name:xen_s'],
+				['[0x4]', 1, 'name:xen_s'],
+				['[0x2]', 0, 'No fleet'],
+				['[0x3]', 0, 'No fleet'],
+			]);
+		});
 	});
 });

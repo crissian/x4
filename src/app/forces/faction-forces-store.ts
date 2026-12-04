@@ -121,6 +121,8 @@ export class FactionForcesStore {
 	);
 	readonly jobs = computed<ForceJobRow[]>(() => ForceStations.jobs(this.filtered().forces.jobs, this.lookups()));
 	readonly groups = computed<ForceShipGroup[]>(() => ForceShips.group(this.ships(), this.groupBy(), this.stations()));
+	/** The ships in group order, one list for the table. */
+	readonly shipRows = computed<ForceShipRow[]>(() => ForceShips.flatten(this.groups(), this.groupBy()));
 	readonly summary = computed<Summary>(() => ForceSummary.build(this.filtered(), this.ships(), this.stations()));
 	/** The save has no ships, stations or jobs of any faction. */
 	readonly empty = computed(() => {

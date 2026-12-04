@@ -8,10 +8,14 @@ export class ForceColumns {
 	/** How many stocked wares a station row names. */
 	private static readonly STOCK_SHOWN = 4;
 
-	/** `sortable` is false for the fleet grouping, which keeps the fleet order. */
-	static ships(sortable: boolean): GridColumn<ForceShipRow>[] {
+	/** `sortable` is false and `fleet` true for the fleet grouping, which keeps the fleet order. */
+	static ships(sortable: boolean, fleet = false): GridColumn<ForceShipRow>[] {
 		const sort = sortable ? {} : { sortable: false };
+		const fleetColumn: GridColumn<ForceShipRow>[] = fleet
+			? [{ key: 'fleet', caption: $localize`Fleet`, value: (x) => x.fleet ?? '', ...sort }]
+			: [];
 		return [
+			...fleetColumn,
 			{ key: 'name', caption: $localize`Name`, hideable: false, ...sort },
 			{
 				key: 'size',
