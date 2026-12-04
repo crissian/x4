@@ -196,7 +196,7 @@ git commit -m "Record the save layout of hostile jobs, cargo and build queues"
 
 ```ts
 export interface SaveHostileShip { id: string; code: string; faction: string; macro: string; size: number; sector: string; defaultOrder?: string; order?: string; commander?: string; assignment?: string; job?: string }
-export interface SaveHostileBuild { macro: string; state?: 'building' | 'waiting' }
+export interface SaveHostileBuild { macro: string; state?: 'building' | 'waiting'; missing: string[] }
 export interface SaveHostileStation { id: string; code: string; faction: string; macro: string; sector: string; known: boolean; wreck: boolean; stock: Record<string, number>; builds: SaveHostileBuild[] }
 export interface SaveHostileJob { id: string; faction: string; waiting: number; ship?: string }
 export interface SaveHostiles { ships: SaveHostileShip[]; stations: SaveHostileStation[]; jobs: SaveHostileJob[] }
@@ -206,6 +206,8 @@ export interface SaveHostiles { ships: SaveHostileShip[]; stations: SaveHostileS
 - `static readonly KEY = 'hostiles'`, `static readonly FACTIONS = ['xenon', 'khaak']`.
 - `done()` turns true when `universe` closes at `path.length === 2`, as in `EmpireExtractor`.
 - `known` is `knownto="player"`. `wreck` is `state="wreck"`.
+- Ships with `state="wreck"` are left out of `ships` entirely.
+- Layout comes from the spec's "Save layout (probe)" section: job faction = waiting ships' `owner`, else the id prefix; ship `job` = child `<source class="job" job>`; builds = `station/buildtasks/inprogress/build` (`building`) then `queue/build` (`waiting`), `type="buildship"` only, `macro` resolved from the job waiting ship whose id is the build's `component` (jobs precede stations in the file), `missing` = `resources/insufficient/ware@ware`.
 - Stock sums the `cargo/ware` amounts over all storage components of the station (same shape as `EmpireExtractor.addWare`).
 - Build queue and jobs use the paths recorded in Task 1.
 - Jobs aggregate by job id and faction. `waiting` is the number of hostile ship components under that job.
@@ -219,11 +221,11 @@ export interface SaveHostiles { ships: SaveHostileShip[]; stations: SaveHostileS
        - `{ id:'[0x1]', faction:'xenon', macro:'ship_xen_xl_destroyer_01_a', size:3, sector:'cluster_01_sector001', defaultOrder:'Patrol', … }`
        - `{ id:'[0x4]', size:0, commander:'[0x1]', assignment:'attack', defaultOrder:'Escort', order:'Attack', … }`
   2. `links a ship commanded by a Xenon station`. Expected: `commander` equals the station id.
-  3. `leaves out drones, other factions, player ships and ships waiting in jobs`. Uses an `xs` drone, an `argon` ship and a `player` ship in the sector, and a Xenon ship under `jobs`. Expected: `ships` holds only the one Xenon `ship_m`.
+  3. `leaves out drones, wrecks, other factions, player ships and ships waiting in jobs`. Add a Xenon `ship_s` with `state="wreck"` to the sector. Uses an `xs` drone, an `argon` ship and a `player` ship in the sector, and a Xenon ship under `jobs`. Expected: `ships` holds only the one Xenon `ship_m`.
   4. `counts the Kha'ak too`. Expected: one `khaak` ship with `size: 1`.
   5. `reads a Xenon shipyard's stock over all its storage modules and its build queue`. Expected:
      - `stock: { ore: 1500, silicon: 200 }` (ore in two storages: 1000 + 500);
-     - `builds` in queue order, with `state` where the probe found it.
+     - `builds`: one `inprogress` build then two `queue` builds, each `component` naming a job waiting ship → `[{macro:'ship_xen_xl_destroyer_01_a', state:'building', missing:[]}, {macro:…, state:'waiting', missing:['energycells']}, …]`; a `type="restock"` build is ignored.
   6. `marks wrecked and undiscovered stations`. Expected:
      - `{ wreck: true }` for `state="wreck"`;
      - `{ known: false }` without `knownto`.
@@ -302,7 +304,7 @@ export type HostileFaction = 'xenon' | 'khaak'; // re-export from map/save/hosti
 export type HostileGroupBy = 'sector' | 'order' | 'fleet';
 export interface HostileShipRow { id: string; name: string; macro: string; size: number; sector: string; sectorName: string; order: string; defaultOrder: string; commanderId?: string; assignment?: string; job?: string; depth: number }
 export interface HostileShipGroup { key: string; label: string; sector?: string; rows: HostileShipRow[] }
-export interface HostileStationRow { id: string; code: string; name: string; type: StationTypeId; sector: string; sectorName: string; stock: { ware: string; name: string; amount: number }[]; builds: { name: string; count: number; waiting: number }[] }
+export interface HostileStationRow { id: string; code: string; name: string; type: StationTypeId; sector: string; sectorName: string; stock: { ware: string; name: string; amount: number }[]; builds: { name: string; count: number; waiting: number; missing: string[] }[] }
 export interface HostileJobRow { id: string; name: string; ship?: string; waiting: number }
 export interface HostileSummary { ships: number; bySize: [number, number, number, number]; fleets: number; topOrders: { name: string; count: number }[]; stations: { type: StationTypeId; count: number }[]; jobsWaiting: number; builds: number; buildsWaiting: number; hidden: number }
 export interface HostileLookups { shipName(macro: string): string; sectorName(id: string): string; orderName(id: string): string; assignmentName(id: string): string; stationName(station: SaveStation): string; stationType(station: SaveStation): StationTypeId; wareName(id: string): string; jobName(id: string): string }
@@ -339,7 +341,7 @@ export interface HostileLookups { shipName(macro: string): string; sectorName(id
   - It holds every ware in `stock`, plus every ware the map station buys (an `offers` entry with `sell: false`) that is missing, with amount 0.
   - It is sorted by name.
   - An empty list is rendered by the component as "—".
-- **Builds** are grouped by `macro` into `{ name, count, waiting }`.
+- **Builds** are grouped by `macro` into `{ name, count, waiting, missing }`; `missing` is the union of ware names the group's builds lack, sorted.
 
 - [ ] **Step 1: Write the failing tests.** Use plain fixture objects. Lookups return `name:<id>`; `stationType` returns `'shipyard'` for a code starting `SY`, else `'defence'`.
   - **`hostile-ships.spec.ts`**
@@ -354,7 +356,7 @@ export interface HostileLookups { shipName(macro: string): string; sectorName(id
     - `joins stock to the map station and lists the bought wares it lacks with 0`. Review Focus 4: stock `{ ore: 10 }`, map offers buy `ore` and `silicon` → `[{ore,10},{silicon,0}]`.
     - `gives an empty stock for a station that holds and buys nothing`
     - `lists shipyards first and leaves wrecks out`
-    - `counts queued builds by ship with how many wait`
+    - `counts queued builds by ship with how many wait and which wares they lack`
     - `sorts jobs by waiting ships, most first`
   - **`hostile-summary.spec.ts`**
     - `keeps only the chosen faction`
@@ -412,11 +414,11 @@ export interface HostileLookups { shipName(macro: string): string; sectorName(id
    - Orders: `topOrders` as "Patrol 42 · Mining 31";
    - Stations: by type, as "Shipyard 2 · Wharf 3 · Defence 11";
    - Jobs waiting;
-   - Builds queued: detail "N waiting", only when the probe kept `state`.
+   - Builds queued: detail "N waiting".
 5. When `summary.hidden > 0`, a muted note: "{{hidden}} hidden by Discovered only".
 6. `app-tabs` with Ships, Stations and Jobs:
    - **Ships:** a group-by select, then one table per group: name, size, sector (`app-sector-map-link`), order, assignment, job if present. The `depth` gives the indent. Within a group, the columns sort like the Empire ships table: reuse `app-data-grid` and its column definitions pattern (`empire-columns.ts`). For the fleet grouping, keep the fleet order and turn sorting off.
-   - **Stations:** name, sector (`app-sector-map-link`), stock as "Ore 1,500 · Silicon 0" or "—", builds as "Xenon K ×2 (1 waiting)".
+   - **Stations:** name, sector (`app-sector-map-link`), stock as "Ore 1,500 · Silicon 0" or "—", builds as "Xenon K ×2 (1 waiting · lacks Energy Cells)" — the lacks part only when `missing` is non-empty.
    - **Jobs:** job, ship, waiting.
 7. When `store.empty()`, the empty text replaces items 3–6.
 

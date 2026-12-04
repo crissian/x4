@@ -102,6 +102,8 @@ interface SaveHostileBuild {
 	macro: string;
 	/** `building` = under `buildtasks/inprogress`, `waiting` = under `buildtasks/queue` */
 	state?: 'building' | 'waiting';
+	/** ware ids under the build's `resources/insufficient`: what it waits for; empty when nothing is missing */
+	missing: string[];
 }
 interface SaveHostileJob {
 	id: string;
@@ -117,6 +119,9 @@ interface SaveHostileJob {
 **Shared parsing.** Parsing of orders (default order plus first queued order) and of commander and subordinate
 groups moves out of `EmpireExtractor` into a small helper. Candidates: extend `fleet-links.ts`, or add an
 `order-reader.ts` next to it. Both extractors use the helper, so the logic is not duplicated.
+
+**Wrecked ships are not forces.** Ship components with `state="wreck"` are left out of `ships` (and so out
+of the map layer's counts, which today include them: 34 of 161 Xenon ships in save A). *(probe ruling)*
 
 **Only ships inside a sector count.** This matches today's rule: drones, and ships held in `jobs`, are not
 counted as ships.
