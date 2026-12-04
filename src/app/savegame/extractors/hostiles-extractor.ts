@@ -9,9 +9,8 @@ import type {
 	SaveHostileStation,
 	SaveHostiles,
 } from '../hostiles/save-hostiles-model';
-import { FleetLinks } from './fleet-links';
+import { FleetReader, type FleetOwner } from './fleet-reader';
 import type { HostileNode, HostileSectorNode } from './hostiles-nodes';
-import { OrderReader } from './ship-order-reader';
 import { SavePosition } from './save-position';
 
 /** ship class -> size index */
@@ -43,15 +42,14 @@ export class HostilesExtractor implements XmlExtractor<SaveHostiles> {
 	private readonly jobShips = new Map<string, string>();
 	/** build -> the component id of the job ship it builds */
 	private readonly buildShips = new Map<SaveHostileBuild, string>();
-	private readonly fleets = new FleetLinks<SaveHostileShip>();
-	/** the ship whose `connection connection="commander"` is open, with that element's depth */
-	private commanderOf: { ship: SaveHostileShip; depth: number } | undefined;
+	private readonly fleets = new FleetReader<SaveHostileShip>((path, up) => this.fleetOwner(path, up));
 	/** the open ship `build` of a hostile station, with that element's depth */
 	private openBuild: { build: SaveHostileBuild; depth: number } | undefined;
 	private finished = false;
 	private readonly stack = new ElementStack<HostileNode>((_name, path, attrs) => this.select(path, attrs));
 
 	open(name: string, path: readonly string[], attrs: () => XmlAttributes): void {
+		this.fleets.open(name, path, attrs);
 		switch (name) {
 			case 'component':
 				this.stack.open(name, path, attrs);
@@ -69,40 +67,6 @@ export class HostilesExtractor implements XmlExtractor<SaveHostiles> {
 				}
 				break;
 			}
-			case 'subordinate': {
-				const ship = this.hostileShip(path, 1);
-				if (ship) {
-					this.fleets.setGroup(ship, attrs()['group']);
-				}
-				break;
-			}
-			case 'group': {
-				const commander = path[path.length - 2] === 'subordinates' ? this.hostileId(path, 2) : undefined;
-				if (commander) {
-					const a = attrs();
-					// sic: the save spells it with a double m
-					this.fleets.addGroup(commander, a['index'], a['assignmment'] ?? a['assignment']);
-				}
-				break;
-			}
-			case 'order': {
-				const ship = path[path.length - 2] === 'orders' ? this.hostileShip(path, 2) : undefined;
-				if (ship) {
-					OrderReader.add(ship, attrs());
-				}
-				break;
-			}
-			case 'connection':
-				if (path[path.length - 2] === 'connections') {
-					this.openConnection(path, attrs());
-				}
-				break;
-			case 'connected':
-				if (this.commanderOf?.depth === path.length - 1) {
-					this.fleets.setCommander(this.commanderOf.ship, attrs()['connection']);
-					this.commanderOf = undefined;
-				}
-				break;
 			case 'build':
 				this.openStationBuild(path, attrs());
 				break;
@@ -113,10 +77,9 @@ export class HostilesExtractor implements XmlExtractor<SaveHostiles> {
 	}
 
 	close(name: string, path: readonly string[]): void {
+		this.fleets.close(name, path);
 		if (name === 'component') {
 			this.stack.close(name, path);
-		} else if (name === 'connection' && this.commanderOf?.depth === path.length) {
-			this.commanderOf = undefined;
 		} else if (name === 'build' && this.openBuild?.depth === path.length) {
 			this.openBuild = undefined;
 		} else if (name === 'universe' && path.length === 2) {
@@ -220,20 +183,6 @@ export class HostilesExtractor implements XmlExtractor<SaveHostiles> {
 		job?.macros.push(macro);
 	}
 
-	/** `component/connections/connection` of a hostile ship or station: its fleet links. */
-	private openConnection(path: readonly string[], a: XmlAttributes): void {
-		const kind = a['connection'];
-		if (kind === 'subordinates') {
-			const id = this.hostileId(path, 2);
-			if (id) {
-				this.fleets.addSubordinates(id, a['id']);
-			}
-		} else if (kind === 'commander') {
-			const ship = this.hostileShip(path, 2);
-			this.commanderOf = ship ? { ship, depth: path.length } : undefined;
-		}
-	}
-
 	/** `station/buildtasks/inprogress/build` (building) or `station/buildtasks/queue/build` (waiting) */
 	private openStationBuild(path: readonly string[], a: XmlAttributes): void {
 		const list = path[path.length - 2];
@@ -292,9 +241,10 @@ export class HostilesExtractor implements XmlExtractor<SaveHostiles> {
 		return node?.kind === 'station' ? node.hostile : undefined;
 	}
 
-	/** The component id of the hostile ship or station `up` levels above. */
-	private hostileId(path: readonly string[], up: number): string | undefined {
-		return (this.hostileShip(path, up) ?? this.hostileStation(path, up))?.id;
+	/** The hostile ship `up` levels above, and the component id of the hostile ship or station there. */
+	private fleetOwner(path: readonly string[], up: number): FleetOwner<SaveHostileShip> {
+		const ship = this.hostileShip(path, up);
+		return { ship, id: (ship ?? this.hostileStation(path, up))?.id };
 	}
 
 	/** The job if it is a hostile faction's: by its waiting ships' owner, else by its id prefix. */

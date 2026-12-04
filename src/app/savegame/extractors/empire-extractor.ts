@@ -10,8 +10,7 @@ import type {
 	SectorShipCounts,
 } from '../empire/save-empire-model';
 import type { EmpireNode, SectorNode, ShipNode } from './empire-nodes';
-import { FleetLinks } from './fleet-links';
-import { OrderReader } from './ship-order-reader';
+import { FleetReader, type FleetOwner } from './fleet-reader';
 import { SavePosition, type SaveZoneNode } from './save-position';
 import { StationBuild } from './station-build';
 
@@ -35,13 +34,12 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 	private readonly builds: StationBuild[] = [];
 	private readonly ownerless: ShipNode['ownerless'][] = [];
 	private readonly hostileShips: Record<string, SectorShipCounts> = {};
-	private readonly fleets = new FleetLinks<SaveFleetShip>();
-	/** the ship whose `connection connection="commander"` is open, with that element's depth */
-	private commanderOf: { ship: SaveFleetShip; depth: number } | undefined;
+	private readonly fleets = new FleetReader<SaveFleetShip>((path, up) => this.fleetOwner(path, up));
 	private finished = false;
 	private readonly stack = new ElementStack<EmpireNode>((_name, path, attrs) => this.select(path, attrs));
 
 	open(name: string, path: readonly string[], attrs: () => XmlAttributes): void {
+		this.fleets.open(name, path, attrs);
 		switch (name) {
 			case 'component':
 				this.stack.open(name, path, attrs);
@@ -66,40 +64,6 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 				}
 				break;
 			}
-			case 'subordinate': {
-				const ship = this.ownShip(path, 1);
-				if (ship) {
-					this.fleets.setGroup(ship, attrs()['group']);
-				}
-				break;
-			}
-			case 'group': {
-				const commander = path[path.length - 2] === 'subordinates' ? this.ownId(path, 2) : undefined;
-				if (commander) {
-					const a = attrs();
-					// sic: the save spells it with a double m
-					this.fleets.addGroup(commander, a['index'], a['assignmment'] ?? a['assignment']);
-				}
-				break;
-			}
-			case 'order': {
-				const ship = path[path.length - 2] === 'orders' ? this.ownShip(path, 2) : undefined;
-				if (ship) {
-					OrderReader.add(ship, attrs());
-				}
-				break;
-			}
-			case 'connection':
-				if (path[path.length - 2] === 'connections') {
-					this.openConnection(path, attrs());
-				}
-				break;
-			case 'connected':
-				if (this.commanderOf?.depth === path.length - 1) {
-					this.fleets.setCommander(this.commanderOf.ship, attrs()['connection']);
-					this.commanderOf = undefined;
-				}
-				break;
 			case 'entry': {
 				const station =
 					path[path.length - 2] === 'sequence' && path[path.length - 3] === 'construction'
@@ -129,10 +93,9 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 	}
 
 	close(name: string, path: readonly string[]): void {
+		this.fleets.close(name, path);
 		if (name === 'component') {
 			this.stack.close(name, path);
-		} else if (name === 'connection' && this.commanderOf?.depth === path.length) {
-			this.commanderOf = undefined;
 		} else if (name === 'universe' && path.length === 2) {
 			this.finished = true;
 		}
@@ -227,20 +190,6 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 		return node?.kind === 'station' ? node.build : undefined;
 	}
 
-	/** `component/connections/connection` of a player ship or station: its fleet links. */
-	private openConnection(path: readonly string[], a: XmlAttributes): void {
-		const kind = a['connection'];
-		if (kind === 'subordinates') {
-			const id = this.ownId(path, 2);
-			if (id) {
-				this.fleets.addSubordinates(id, a['id']);
-			}
-		} else if (kind === 'commander') {
-			const ship = this.ownShip(path, 2);
-			this.commanderOf = ship ? { ship, depth: path.length } : undefined;
-		}
-	}
-
 	private setPosition(owner: EmpireNode | undefined, a: XmlAttributes): void {
 		if (owner?.kind === 'zone') {
 			owner.x = SavePosition.num(a['x']);
@@ -266,9 +215,10 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 		return node?.kind === 'station' ? node.own : undefined;
 	}
 
-	/** The component id of the player ship or station `up` levels above. */
-	private ownId(path: readonly string[], up: number): string | undefined {
-		return (this.ownShip(path, up) ?? this.ownStation(path, up))?.id;
+	/** The player ship `up` levels above, and the component id of the player ship or station there. */
+	private fleetOwner(path: readonly string[], up: number): FleetOwner<SaveFleetShip> {
+		const ship = this.ownShip(path, up);
+		return { ship, id: (ship ?? this.ownStation(path, up))?.id };
 	}
 
 	private static addWare(station: SaveOwnStation, a: XmlAttributes): void {
