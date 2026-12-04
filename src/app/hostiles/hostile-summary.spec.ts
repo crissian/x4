@@ -59,7 +59,11 @@ describe('HostileSummary', () => {
 	it('leaves out ships and stations in undiscovered sectors and undiscovered stations, counting them as hidden', () => {
 		const h: SaveHostiles = {
 			ships: [ship('[0x1]'), ship('[0x2]')],
-			stations: [station('S1'), station('S2', { sector: 'sec_b', known: false })],
+			stations: [
+				station('S1'),
+				station('S2', { sector: 'sec_b', known: false }),
+				station('W1', { sector: 'sec_b', wreck: true }),
+			],
 			jobs: [{ id: 'j1', faction: 'xenon', waiting: 1 }],
 		};
 		const r = HostileSummary.filter(h, 'xenon', [sector('sec_a', false), sector('sec_b', false)], true);
@@ -69,7 +73,7 @@ describe('HostileSummary', () => {
 		expect(r.hostiles.jobs.length).toBe(1);
 		const k = HostileSummary.filter(h, 'xenon', [sector('sec_a', true), sector('sec_b', true)], true);
 		expect(k.hostiles.ships.length).toBe(2);
-		expect(k.hostiles.stations.map((s) => s.id)).toEqual(['S1']);
+		expect(k.hostiles.stations.map((s) => s.id)).toEqual(['S1', 'W1']);
 		expect(k.hidden).toBe(1);
 	});
 

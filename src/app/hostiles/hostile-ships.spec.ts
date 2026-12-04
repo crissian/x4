@@ -114,4 +114,33 @@ describe('HostileShips', () => {
 			['name:A', 1],
 		]);
 	});
+
+	it('keeps every ship of a commander cycle once, under "Unknown commander"', () => {
+		const rows = HostileShips.rows(
+			[
+				ship('[0x1]', { commander: '[0x2]' }),
+				ship('[0x2]', { commander: '[0x1]' }),
+				ship('[0x3]', { commander: '[0x1]' }),
+			],
+			lookups
+		);
+		const groups = HostileShips.group(rows, 'fleet', []);
+		expect(groups.map((g) => g.label)).toEqual(['Unknown commander']);
+		expect(groups[0].rows.map((r) => r.id).sort()).toEqual(['[0x1]', '[0x2]', '[0x3]']);
+	});
+
+	it('lets a station head its group, with the subordinates of its ships below them', () => {
+		const rows = HostileShips.rows(
+			[
+				ship('[0x1]', { commander: '[0x50]' }),
+				ship('[0x2]', { commander: '[0x1]' }),
+				ship('[0x3]', { commander: '[0x1]' }),
+			],
+			lookups
+		);
+		const groups = HostileShips.group(rows, 'fleet', [stationRow('[0x50]', { name: 'SY' })]);
+		expect(groups.length).toBe(1);
+		expect(groups[0].label).toBe('SY');
+		expect(groups[0].rows.map((r) => r.depth)).toEqual([0, 1, 1]);
+	});
 });

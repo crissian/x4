@@ -28,9 +28,10 @@ export class HostileSummary {
 		}
 		const ships = ofFaction.ships.filter((s) => known.has(s.sector));
 		const stations = ofFaction.stations.filter((s) => s.known && known.has(s.sector));
+		const dropped = ofFaction.stations.filter((s) => !stations.includes(s));
 		return {
 			hostiles: { ships, stations, jobs: ofFaction.jobs },
-			hidden: ofFaction.ships.length - ships.length + ofFaction.stations.length - stations.length,
+			hidden: ofFaction.ships.length - ships.length + dropped.filter((s) => !s.wreck).length,
 		};
 	}
 

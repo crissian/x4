@@ -98,6 +98,7 @@ export class HostileShips {
 			list.sort(HostileShips.byName);
 		}
 
+		const rootIds = new Set(roots.map((r) => r.id));
 		const visited = new Set<string>();
 		const walk = (row: HostileShipRow, depth: number, out: HostileShipRow[]): void => {
 			if (visited.has(row.id)) {
@@ -115,27 +116,27 @@ export class HostileShips {
 		const unknown: HostileShipRow[] = [];
 		const lone: HostileShipRow[] = [];
 		for (const root of [...roots].sort(HostileShips.byName)) {
-			if (children.has(root.id)) {
-				const out: HostileShipRow[] = [];
-				walk(root, 0, out);
-				fleets.push({ key: root.id, label: root.name, sector: root.sector, rows: out });
-			} else if (root.commanderId === undefined) {
-				lone.push(root);
-			} else if (stationById.has(root.commanderId)) {
+			if (root.commanderId !== undefined && stationById.has(root.commanderId)) {
 				const station = stationById.get(root.commanderId)!;
 				let group = stationGroups.get(station.id);
 				if (!group) {
 					group = { key: `station:${station.id}`, label: station.name, sector: station.sector, rows: [] };
 					stationGroups.set(station.id, group);
 				}
-				group.rows.push({ ...root, depth: 0 });
+				walk(root, 0, group.rows);
+			} else if (children.has(root.id)) {
+				const out: HostileShipRow[] = [];
+				walk(root, 0, out);
+				fleets.push({ key: root.id, label: root.name, sector: root.sector, rows: out });
+			} else if (root.commanderId === undefined) {
+				lone.push(root);
 			} else {
 				unknown.push(root);
 			}
 		}
 		// ships in a commander cycle have no root: keep them rather than drop them
 		for (const row of rows) {
-			if (!visited.has(row.id) && !roots.includes(row)) {
+			if (!visited.has(row.id) && !rootIds.has(row.id)) {
 				const out: HostileShipRow[] = [];
 				walk(row, 0, out);
 				unknown.push(...out);
