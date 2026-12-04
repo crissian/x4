@@ -4,12 +4,12 @@ import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SavegameSummary } from '../../savegame/savegame-model';
 import { SavegameStore } from '../../savegame/savegame-store';
-import HostileForcesPageComponent from './hostile-forces-page.component';
+import FactionForcesPageComponent from './faction-forces-page.component';
 
-describe('HostileForcesPageComponent', () => {
+describe('FactionForcesPageComponent', () => {
 	const SECTOR = 'cluster_01_sector001';
 
-	function render(hostiles: unknown, status = 'ok', stations: unknown[] = []) {
+	function render(forces: unknown, status = 'ok', stations: unknown[] = []) {
 		const active = signal({
 			id: 'x',
 			info: { saveName: 'Probe', gameTime: 3600 },
@@ -19,13 +19,13 @@ describe('HostileForcesPageComponent', () => {
 					stations,
 					playerShips: {},
 				},
-				forces: hostiles,
+				forces,
 			},
 		} as unknown as SavegameSummary);
 		TestBed.configureTestingModule({
 			providers: [provideRouter([]), { provide: SavegameStore, useValue: { active, status: () => status } }],
 		});
-		const fixture = TestBed.createComponent(HostileForcesPageComponent);
+		const fixture = TestBed.createComponent(FactionForcesPageComponent);
 		fixture.detectChanges();
 		return fixture.nativeElement as HTMLElement;
 	}
@@ -34,10 +34,21 @@ describe('HostileForcesPageComponent', () => {
 		localStorage.clear();
 	});
 
-	it("shows the empty text for a save without Xenon or Kha'ak", () => {
+	it('shows the empty text for a save without faction forces', () => {
 		const page = render({ ships: [], stations: [], jobs: [] });
-		expect(page.textContent).toContain("No Xenon or Kha'ak ships or stations in this save.");
+		expect(page.textContent).toContain('No faction ships or stations in this save.');
 		expect(page.querySelector('app-stat-tile')).toBeNull();
+	});
+
+	it('offers the factions of the save in a picker', () => {
+		const page = render({
+			ships: [{ id: 's1', code: 'A', faction: 'khaak', macro: 'm', size: 1, sector: SECTOR }],
+			stations: [],
+			jobs: [{ id: 'xenon_patrol', faction: 'xenon', waiting: 3 }],
+		});
+		const options = [...page.querySelectorAll<HTMLOptionElement>('select option')].map((x) => x.value);
+		expect(options).toContain('khaak');
+		expect(options).toContain('xenon');
 	});
 
 	it('shows the hidden note and the jobs when Discovered only hides everything', () => {
@@ -52,7 +63,7 @@ describe('HostileForcesPageComponent', () => {
 		const tile = (label: string) =>
 			[...page.querySelectorAll('app-stat-tile')].find((x) => x.textContent?.includes(label))!;
 		expect(tile('Ships').textContent?.trim()).toBe('Ships0');
-		expect(page.querySelectorAll('app-hostile-ships tbody tr').length).toBe(0);
+		expect(page.querySelectorAll('app-force-ships tbody tr').length).toBe(0);
 		const open = (name: string) => {
 			[...page.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
 				.find((x) => x.textContent?.includes(name))!
@@ -60,10 +71,10 @@ describe('HostileForcesPageComponent', () => {
 			TestBed.tick();
 		};
 		open('Stations');
-		expect(page.querySelector('app-hostile-stations tbody')?.textContent).toContain('No data');
+		expect(page.querySelector('app-force-stations tbody')?.textContent).toContain('No data');
 		open('Jobs');
 		expect(page.textContent).toContain('Xenon patrol');
-		expect(page.querySelectorAll('app-hostile-jobs tbody tr').length).toBe(1);
+		expect(page.querySelectorAll('app-force-jobs tbody tr').length).toBe(1);
 		expect(page.textContent).toContain('1 hidden by Discovered only');
 	});
 
@@ -93,14 +104,14 @@ describe('HostileForcesPageComponent', () => {
 			.find((x) => x.textContent?.includes('Stations'))!
 			.click();
 		TestBed.tick();
-		const cells = [...page.querySelectorAll('app-hostile-stations tbody tr td')].map((x) => x.textContent?.trim());
+		const cells = [...page.querySelectorAll('app-force-stations tbody tr td')].map((x) => x.textContent?.trim());
 		expect(cells.filter((x) => x === '—').length).toBe(2);
 	});
 
-	it('shows the reload link when the save was read before the hostiles data', () => {
+	it('shows the reload link when the save was read before the forces data', () => {
 		const page = render(undefined, 'reload-needed');
 		expect(page.querySelector('a[href="/saves"]')?.textContent).toContain(
-			"Reload this save to see the Xenon and Kha'ak forces"
+			'Reload this save to see the faction forces'
 		);
 		expect(page.querySelector('app-stat-tile')).toBeNull();
 	});

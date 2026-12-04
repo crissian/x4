@@ -184,7 +184,7 @@ export const appRoutes: Routes = [
 		title: `${BASE_TITLE} - ${$localize`Empire`}`,
 	},
 	{
-		path: 'hostiles',
+		path: 'forces',
 		loadComponent: () =>
 			GameText.withTexts(
 				[
@@ -196,9 +196,9 @@ export const appRoutes: Routes = [
 					'ship-orders',
 					'fleet-assignments',
 				],
-				() => import('./hostiles/components/hostile-forces-page.component')
+				() => import('./forces/components/faction-forces-page.component')
 			),
-		title: `${BASE_TITLE} - ${$localize`Hostile Forces`}`,
+		title: `${BASE_TITLE} - ${$localize`Faction Forces`}`,
 	},
 	{
 		path: 'saves',

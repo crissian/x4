@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { SaveForces, SaveForceShip, SaveForceStation } from '../savegame/forces/save-forces-model';
 import type { SaveSector } from '../savegame/map/save-map-model';
-import { HostileShips } from './hostile-ships';
-import { lookups } from './hostile-test-lookups';
-import { HostileStations } from './hostile-stations';
-import { HostileSummary } from './hostile-summary';
+import { ForceShips } from './force-ships';
+import { lookups } from './force-test-lookups';
+import { ForceStations } from './force-stations';
+import { ForceSummary } from './force-summary';
 
 const ship = (id: string, extra: Partial<SaveForceShip> = {}): SaveForceShip => ({
 	id,
@@ -34,12 +34,12 @@ const sector = (id: string, known: boolean): SaveSector => ({ id, owner: 'xenon'
 const empty: SaveForces = { ships: [], stations: [], jobs: [] };
 
 const summarise = (h: SaveForces, hidden = 0) => {
-	const ships = HostileShips.rows(h.ships, lookups);
-	const stations = HostileStations.rows(h.stations, [], lookups);
-	return HostileSummary.build({ hostiles: h, hidden }, ships, stations);
+	const ships = ForceShips.rows(h.ships, lookups);
+	const stations = ForceStations.rows(h.stations, [], lookups);
+	return ForceSummary.build({ forces: h, hidden }, ships, stations);
 };
 
-describe('HostileSummary', () => {
+describe('ForceSummary', () => {
 	it('keeps only the chosen faction', () => {
 		const h: SaveForces = {
 			ships: [ship('[0x1]'), ship('[0x2]', { faction: 'khaak' })],
@@ -49,10 +49,10 @@ describe('HostileSummary', () => {
 				{ id: 'j2', faction: 'khaak', waiting: 1 },
 			],
 		};
-		const r = HostileSummary.filter(h, 'xenon', [sector('sec_a', true)], false);
-		expect(r.hostiles.ships.map((s) => s.id)).toEqual(['[0x1]']);
-		expect(r.hostiles.stations.map((s) => s.id)).toEqual(['S1']);
-		expect(r.hostiles.jobs.map((j) => j.id)).toEqual(['j1']);
+		const r = ForceSummary.filter(h, 'xenon', [sector('sec_a', true)], false);
+		expect(r.forces.ships.map((s) => s.id)).toEqual(['[0x1]']);
+		expect(r.forces.stations.map((s) => s.id)).toEqual(['S1']);
+		expect(r.forces.jobs.map((j) => j.id)).toEqual(['j1']);
 		expect(r.hidden).toBe(0);
 	});
 
@@ -66,14 +66,14 @@ describe('HostileSummary', () => {
 			],
 			jobs: [{ id: 'j1', faction: 'xenon', waiting: 1 }],
 		};
-		const r = HostileSummary.filter(h, 'xenon', [sector('sec_a', false), sector('sec_b', false)], true);
-		expect(r.hostiles.ships).toEqual([]);
-		expect(r.hostiles.stations).toEqual([]);
+		const r = ForceSummary.filter(h, 'xenon', [sector('sec_a', false), sector('sec_b', false)], true);
+		expect(r.forces.ships).toEqual([]);
+		expect(r.forces.stations).toEqual([]);
 		expect(r.hidden).toBe(4);
-		expect(r.hostiles.jobs.length).toBe(1);
-		const k = HostileSummary.filter(h, 'xenon', [sector('sec_a', true), sector('sec_b', true)], true);
-		expect(k.hostiles.ships.length).toBe(2);
-		expect(k.hostiles.stations.map((s) => s.id)).toEqual(['S1', 'W1']);
+		expect(r.forces.jobs.length).toBe(1);
+		const k = ForceSummary.filter(h, 'xenon', [sector('sec_a', true), sector('sec_b', true)], true);
+		expect(k.forces.ships.length).toBe(2);
+		expect(k.forces.stations.map((s) => s.id)).toEqual(['S1', 'W1']);
 		expect(k.hidden).toBe(1);
 	});
 
@@ -108,7 +108,7 @@ describe('HostileSummary', () => {
 		]);
 	});
 
-	it('is all zero for a save without hostiles', () => {
+	it('is all zero for a save without forces', () => {
 		expect(summarise(empty)).toEqual({
 			ships: 0,
 			bySize: [0, 0, 0, 0],

@@ -1,7 +1,7 @@
-import type { HostileLookups } from './hostile-forces-model';
+import type { ForceLookups } from './faction-forces-model';
 
 /** Test lookups: names are `name:<id>`; a station whose code starts `SY` is a shipyard, else a defence station. */
-export const lookups: HostileLookups = {
+export const lookups: ForceLookups = {
 	shipName: (m) => `name:${m}`,
 	sectorName: (id) => `name:${id}`,
 	orderName: (id) => `name:${id}`,

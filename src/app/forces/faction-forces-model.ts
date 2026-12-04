@@ -1,22 +1,19 @@
-import type { HostileFaction } from '../map/save/hostile-presence';
 import type { SaveForces } from '../savegame/forces/save-forces-model';
 import type { SaveStation } from '../savegame/map/save-map-model';
 import type { StationTypeId } from '../savegame/map/station-type';
 
-export type { HostileFaction };
+/** The ship sizes by `ForceShipRow.size`. */
+export const FORCE_SIZES = ['Small', 'Medium', 'Large', 'Extra Large'] as const;
 
-/** The ship sizes by `HostileShipRow.size`. */
-export const HOSTILE_SIZES = ['Small', 'Medium', 'Large', 'Extra Large'] as const;
-
-/** The hostiles of the chosen faction, and how many ships and stations Discovered only dropped. */
-export interface HostileSelection {
-	hostiles: SaveForces;
+/** The forces of the chosen faction, and how many ships and stations Discovered only dropped. */
+export interface ForceSelection {
+	forces: SaveForces;
 	hidden: number;
 }
 
-export type HostileGroupBy = 'sector' | 'order' | 'fleet';
+export type ForceGroupBy = 'sector' | 'order' | 'fleet';
 
-export interface HostileShipRow {
+export interface ForceShipRow {
 	id: string;
 	name: string;
 	macro: string;
@@ -31,14 +28,14 @@ export interface HostileShipRow {
 	depth: number;
 }
 
-export interface HostileShipGroup {
+export interface ForceShipGroup {
 	key: string;
 	label: string;
 	sector?: string;
-	rows: HostileShipRow[];
+	rows: ForceShipRow[];
 }
 
-export interface HostileStationRow {
+export interface ForceStationRow {
 	id: string;
 	code: string;
 	name: string;
@@ -49,14 +46,14 @@ export interface HostileStationRow {
 	builds: { name: string; count: number; waiting: number; missing: string[] }[];
 }
 
-export interface HostileJobRow {
+export interface ForceJobRow {
 	id: string;
 	name: string;
 	ship?: string;
 	waiting: number;
 }
 
-export interface HostileSummary {
+export interface ForceSummary {
 	ships: number;
 	bySize: [number, number, number, number];
 	fleets: number;
@@ -68,7 +65,7 @@ export interface HostileSummary {
 	hidden: number;
 }
 
-export interface HostileLookups {
+export interface ForceLookups {
 	shipName(macro: string): string;
 	sectorName(id: string): string;
 	orderName(id: string): string;

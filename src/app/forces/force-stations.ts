@@ -1,16 +1,16 @@
 import type { SaveForceJob, SaveForceStation } from '../savegame/forces/save-forces-model';
 import type { SaveStation } from '../savegame/map/save-map-model';
-import type { HostileJobRow, HostileLookups, HostileStationRow } from './hostile-forces-model';
+import type { ForceJobRow, ForceLookups, ForceStationRow } from './faction-forces-model';
 
-/** Builds the station and job rows of the Hostile Forces page. */
-export class HostileStations {
+/** Builds the station and job rows of the Faction Forces page. */
+export class ForceStations {
 	static rows(
 		own: readonly SaveForceStation[],
 		map: readonly SaveStation[],
-		lookups: HostileLookups
-	): HostileStationRow[] {
+		lookups: ForceLookups
+	): ForceStationRow[] {
 		const byCode = new Map(map.map((s) => [s.code, s]));
-		const rows: HostileStationRow[] = [];
+		const rows: ForceStationRow[] = [];
 		for (const station of own) {
 			if (station.wreck) {
 				continue;
@@ -32,11 +32,11 @@ export class HostileStations {
 				type: lookups.stationType(mapped),
 				sector: station.sector,
 				sectorName: lookups.sectorName(station.sector),
-				stock: HostileStations.stock(station, mapped, lookups),
-				builds: HostileStations.builds(station, lookups),
+				stock: ForceStations.stock(station, mapped, lookups),
+				builds: ForceStations.builds(station, lookups),
 			});
 		}
-		const rank = (r: HostileStationRow) => (r.type === 'shipyard' ? 0 : r.type === 'wharf' ? 1 : 2);
+		const rank = (r: ForceStationRow) => (r.type === 'shipyard' ? 0 : r.type === 'wharf' ? 1 : 2);
 		return rows.sort(
 			(a, b) =>
 				rank(a) - rank(b) ||
@@ -46,7 +46,7 @@ export class HostileStations {
 		);
 	}
 
-	static jobs(jobs: readonly SaveForceJob[], lookups: HostileLookups): HostileJobRow[] {
+	static jobs(jobs: readonly SaveForceJob[], lookups: ForceLookups): ForceJobRow[] {
 		return jobs
 			.map((j) => ({
 				id: j.id,
@@ -60,8 +60,8 @@ export class HostileStations {
 	private static stock(
 		station: SaveForceStation,
 		mapped: SaveStation,
-		lookups: HostileLookups
-	): HostileStationRow['stock'] {
+		lookups: ForceLookups
+	): ForceStationRow['stock'] {
 		const amounts = new Map(Object.entries(station.stock));
 		for (const offer of mapped.offers ?? []) {
 			if (!offer.sell && !amounts.has(offer.ware)) {
@@ -73,7 +73,7 @@ export class HostileStations {
 			.sort((a, b) => a.name.localeCompare(b.name));
 	}
 
-	private static builds(station: SaveForceStation, lookups: HostileLookups): HostileStationRow['builds'] {
+	private static builds(station: SaveForceStation, lookups: ForceLookups): ForceStationRow['builds'] {
 		const groups = new Map<string, { name: string; count: number; waiting: number; missing: Set<string> }>();
 		for (const build of station.builds) {
 			let group = groups.get(build.macro);

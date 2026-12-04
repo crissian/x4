@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { SaveForceShip } from '../savegame/forces/save-forces-model';
-import type { HostileStationRow } from './hostile-forces-model';
-import { HostileShips } from './hostile-ships';
-import { lookups } from './hostile-test-lookups';
+import type { ForceStationRow } from './faction-forces-model';
+import { ForceShips } from './force-ships';
+import { lookups } from './force-test-lookups';
 
 const ship = (id: string, extra: Partial<SaveForceShip> = {}): SaveForceShip => ({
 	id,
@@ -14,7 +14,7 @@ const ship = (id: string, extra: Partial<SaveForceShip> = {}): SaveForceShip => 
 	...extra,
 });
 
-const stationRow = (id: string, extra: Partial<HostileStationRow> = {}): HostileStationRow => ({
+const stationRow = (id: string, extra: Partial<ForceStationRow> = {}): ForceStationRow => ({
 	id,
 	code: 'DEF-1',
 	name: 'name:DEF-1',
@@ -26,9 +26,9 @@ const stationRow = (id: string, extra: Partial<HostileStationRow> = {}): Hostile
 	...extra,
 });
 
-describe('HostileShips', () => {
+describe('ForceShips', () => {
 	it('names the order: the queued one, else the default one', () => {
-		const rows = HostileShips.rows(
+		const rows = ForceShips.rows(
 			[
 				ship('[0x1]', { order: 'Attack', defaultOrder: 'Patrol' }),
 				ship('[0x2]', { defaultOrder: 'Patrol' }),
@@ -42,7 +42,7 @@ describe('HostileShips', () => {
 	});
 
 	it('groups a fleet: the commander first, then its subordinates by depth', () => {
-		const rows = HostileShips.rows(
+		const rows = ForceShips.rows(
 			[
 				ship('[0x4]', { commander: '[0x2]' }),
 				ship('[0x3]', { commander: '[0x1]' }),
@@ -51,15 +51,15 @@ describe('HostileShips', () => {
 			],
 			lookups
 		);
-		const groups = HostileShips.group(rows, 'fleet', []);
+		const groups = ForceShips.group(rows, 'fleet', []);
 		expect(groups.length).toBe(1);
 		expect(groups[0].rows.map((r) => r.id)).toEqual(['[0x1]', '[0x2]', '[0x4]', '[0x3]']);
 		expect(groups[0].rows.map((r) => r.depth)).toEqual([0, 1, 2, 1]);
 	});
 
 	it('puts station-commanded ships under the station', () => {
-		const rows = HostileShips.rows([ship('[0x1]', { commander: '[0x50]' })], lookups);
-		const groups = HostileShips.group(rows, 'fleet', [stationRow('[0x50]', { name: 'Hub', sector: 'sec_b' })]);
+		const rows = ForceShips.rows([ship('[0x1]', { commander: '[0x50]' })], lookups);
+		const groups = ForceShips.group(rows, 'fleet', [stationRow('[0x50]', { name: 'Hub', sector: 'sec_b' })]);
 		expect(groups.length).toBe(1);
 		expect(groups[0].label).toBe('Hub');
 		expect(groups[0].sector).toBe('sec_b');
@@ -67,14 +67,14 @@ describe('HostileShips', () => {
 	});
 
 	it('puts ships whose commander is missing under "Unknown commander", never dropping them', () => {
-		const rows = HostileShips.rows([ship('[0x1]', { commander: '[0x99]' })], lookups);
-		const groups = HostileShips.group(rows, 'fleet', []);
+		const rows = ForceShips.rows([ship('[0x1]', { commander: '[0x99]' })], lookups);
+		const groups = ForceShips.group(rows, 'fleet', []);
 		expect(groups.map((g) => g.label)).toEqual(['Unknown commander']);
 		expect(groups[0].rows.length).toBe(1);
 	});
 
 	it('puts lone ships under "No fleet", last', () => {
-		const rows = HostileShips.rows(
+		const rows = ForceShips.rows(
 			[
 				ship('[0x1]'),
 				ship('[0x2]', { commander: '[0x3]' }),
@@ -83,13 +83,13 @@ describe('HostileShips', () => {
 			],
 			lookups
 		);
-		const groups = HostileShips.group(rows, 'fleet', []);
+		const groups = ForceShips.group(rows, 'fleet', []);
 		expect(groups.map((g) => g.label)).toEqual(['name:xen_s', 'Unknown commander', 'No fleet']);
 		expect(groups[2].rows.map((r) => r.id)).toEqual(['[0x1]']);
 	});
 
 	it('groups by sector by sector name, largest ships first', () => {
-		const rows = HostileShips.rows(
+		const rows = ForceShips.rows(
 			[
 				ship('[0x1]', { sector: 'sec_b', size: 3 }),
 				ship('[0x2]', { sector: 'sec_a', size: 0 }),
@@ -97,18 +97,18 @@ describe('HostileShips', () => {
 			],
 			lookups
 		);
-		const groups = HostileShips.group(rows, 'sector', []);
+		const groups = ForceShips.group(rows, 'sector', []);
 		expect(groups.map((g) => g.label)).toEqual(['name:sec_a', 'name:sec_b']);
 		expect(groups[0].sector).toBe('sec_a');
 		expect(groups[0].rows.map((r) => r.id)).toEqual(['[0x3]', '[0x2]']);
 	});
 
 	it('groups by order, the largest group first', () => {
-		const rows = HostileShips.rows(
+		const rows = ForceShips.rows(
 			[ship('[0x1]', { order: 'A' }), ship('[0x2]', { order: 'B' }), ship('[0x3]', { order: 'B' })],
 			lookups
 		);
-		const groups = HostileShips.group(rows, 'order', []);
+		const groups = ForceShips.group(rows, 'order', []);
 		expect(groups.map((g) => [g.label, g.rows.length])).toEqual([
 			['name:B', 2],
 			['name:A', 1],
@@ -116,7 +116,7 @@ describe('HostileShips', () => {
 	});
 
 	it('keeps every ship of a commander cycle once, under "Unknown commander"', () => {
-		const rows = HostileShips.rows(
+		const rows = ForceShips.rows(
 			[
 				ship('[0x1]', { commander: '[0x2]' }),
 				ship('[0x2]', { commander: '[0x1]' }),
@@ -124,13 +124,13 @@ describe('HostileShips', () => {
 			],
 			lookups
 		);
-		const groups = HostileShips.group(rows, 'fleet', []);
+		const groups = ForceShips.group(rows, 'fleet', []);
 		expect(groups.map((g) => g.label)).toEqual(['Unknown commander']);
 		expect(groups[0].rows.map((r) => r.id).sort()).toEqual(['[0x1]', '[0x2]', '[0x3]']);
 	});
 
 	it('lets a station head its group, with the subordinates of its ships below them', () => {
-		const rows = HostileShips.rows(
+		const rows = ForceShips.rows(
 			[
 				ship('[0x1]', { commander: '[0x50]' }),
 				ship('[0x2]', { commander: '[0x1]' }),
@@ -138,7 +138,7 @@ describe('HostileShips', () => {
 			],
 			lookups
 		);
-		const groups = HostileShips.group(rows, 'fleet', [stationRow('[0x50]', { name: 'SY' })]);
+		const groups = ForceShips.group(rows, 'fleet', [stationRow('[0x50]', { name: 'SY' })]);
 		expect(groups.length).toBe(1);
 		expect(groups[0].label).toBe('SY');
 		expect(groups[0].rows.map((r) => r.depth)).toEqual([0, 1, 1]);

@@ -1,6 +1,6 @@
 <label class="text-sm">
 	<ng-container i18n>Group by</ng-container>
-	<select id="hostiles-group-by" class="input ml-2 w-auto" [formField]="groupForm">
+	<select id="forces-group-by" class="input ml-2 w-auto" [formField]="groupForm">
 		<option value="sector" i18n>Sector</option>
 		<option value="order" i18n>Order</option>
 		<option value="fleet" i18n>Fleet</option>
@@ -23,7 +23,7 @@
 			[trackBy]="trackBy"
 			[features]="false"
 			[compact]="true"
-			storageKey="hostile-ships"
+			storageKey="force-ships"
 		/>
 	</section>
 }

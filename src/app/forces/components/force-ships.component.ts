@@ -2,20 +2,20 @@ import { Component, computed, inject } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
 import { DataGridComponent } from '../../shared/components/data-grid/data-grid.component';
 import { SectorMapLinkComponent } from '../../shared/components/sector-map-link.component';
-import type { HostileShipRow } from '../hostile-forces-model';
-import { HostileForcesStore } from '../hostile-forces-store';
-import { HostileColumns } from './hostile-columns';
+import type { ForceShipRow } from '../faction-forces-model';
+import { FactionForcesStore } from '../faction-forces-store';
+import { ForceColumns } from './force-columns';
 
 /** The chosen faction's ships, one table per group (sector, order or fleet). */
 @Component({
-	selector: 'app-hostile-ships',
+	selector: 'app-force-ships',
 	imports: [DataGridComponent, FormField, SectorMapLinkComponent],
-	templateUrl: './hostile-ships.component.html',
+	templateUrl: './force-ships.component.html',
 })
-export class HostileShipsComponent {
-	protected readonly store = inject(HostileForcesStore);
+export class ForceShipsComponent {
+	protected readonly store = inject(FactionForcesStore);
 	protected readonly groupForm = this.store.groupByForm;
-	protected readonly trackBy = (row: HostileShipRow) => row.id;
+	protected readonly trackBy = (row: ForceShipRow) => row.id;
 	/** Fleets keep their order, so their tables do not sort. */
-	protected readonly columns = computed(() => HostileColumns.ships(this.store.groupBy() !== 'fleet'));
+	protected readonly columns = computed(() => ForceColumns.ships(this.store.groupBy() !== 'fleet'));
 }

@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ActiveSave } from '../../savegame/active-save';
+import { FORCE_FACTIONS } from '../../savegame/forces/force-factions';
 import { FactionDiplomacyComponent } from '../../diplomacy/components/faction-diplomacy.component';
 import { DetailComponent, DetailPageComponent } from '../../shared/components/detail-page.component';
 import { EntityDetailPage } from '../../shared/components/entity-detail-page';
@@ -24,8 +25,11 @@ import { Faction, License } from '../../shared/services/model/model';
 export class FactionDetailComponent extends EntityDetailPage<Faction> {
 	protected readonly service = inject(FactionService);
 	protected readonly save = inject(ActiveSave).save;
-	/** The factions whose forces the Hostile Forces page shows. */
-	protected readonly hostile = new Set(['xenon', 'khaak']);
+
+	/** Whether the Faction Forces page shows this faction: the save reader collects its forces. */
+	protected hasForces(id: string): boolean {
+		return FORCE_FACTIONS === 'all' ? id !== 'player' : FORCE_FACTIONS.includes(id);
+	}
 
 	protected readonly licenseColumns: GridColumn<License>[] = [
 		{ key: 'name', caption: $localize`Name` },

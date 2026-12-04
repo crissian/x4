@@ -1,15 +1,9 @@
 import type { SaveForceShip } from '../savegame/forces/save-forces-model';
-import type {
-	HostileGroupBy,
-	HostileLookups,
-	HostileShipGroup,
-	HostileShipRow,
-	HostileStationRow,
-} from './hostile-forces-model';
+import type { ForceGroupBy, ForceLookups, ForceShipGroup, ForceShipRow, ForceStationRow } from './faction-forces-model';
 
-/** Builds and groups the ship rows of the Hostile Forces page. */
-export class HostileShips {
-	static rows(ships: readonly SaveForceShip[], lookups: HostileLookups): HostileShipRow[] {
+/** Builds and groups the ship rows of the Faction Forces page. */
+export class ForceShips {
+	static rows(ships: readonly SaveForceShip[], lookups: ForceLookups): ForceShipRow[] {
 		return ships.map((s) => {
 			const defaultOrder = s.defaultOrder ? lookups.orderName(s.defaultOrder) : '';
 			return {
@@ -30,26 +24,26 @@ export class HostileShips {
 	}
 
 	static group(
-		rows: readonly HostileShipRow[],
-		by: HostileGroupBy,
-		stations: readonly HostileStationRow[]
-	): HostileShipGroup[] {
+		rows: readonly ForceShipRow[],
+		by: ForceGroupBy,
+		stations: readonly ForceStationRow[]
+	): ForceShipGroup[] {
 		switch (by) {
 			case 'sector':
-				return HostileShips.bySector(rows);
+				return ForceShips.bySector(rows);
 			case 'order':
-				return HostileShips.byOrder(rows);
+				return ForceShips.byOrder(rows);
 			default:
-				return HostileShips.byFleet(rows, stations);
+				return ForceShips.byFleet(rows, stations);
 		}
 	}
 
-	private static byName(a: HostileShipRow, b: HostileShipRow): number {
+	private static byName(a: ForceShipRow, b: ForceShipRow): number {
 		return a.name.localeCompare(b.name) || a.id.localeCompare(b.id);
 	}
 
-	private static bySector(rows: readonly HostileShipRow[]): HostileShipGroup[] {
-		const groups = new Map<string, HostileShipGroup>();
+	private static bySector(rows: readonly ForceShipRow[]): ForceShipGroup[] {
+		const groups = new Map<string, ForceShipGroup>();
 		for (const row of rows) {
 			let group = groups.get(row.sector);
 			if (!group) {
@@ -59,13 +53,13 @@ export class HostileShips {
 			group.rows.push(row);
 		}
 		for (const group of groups.values()) {
-			group.rows.sort((a, b) => b.size - a.size || HostileShips.byName(a, b));
+			group.rows.sort((a, b) => b.size - a.size || ForceShips.byName(a, b));
 		}
 		return [...groups.values()].sort((a, b) => a.label.localeCompare(b.label) || a.key.localeCompare(b.key));
 	}
 
-	private static byOrder(rows: readonly HostileShipRow[]): HostileShipGroup[] {
-		const groups = new Map<string, HostileShipGroup>();
+	private static byOrder(rows: readonly ForceShipRow[]): ForceShipGroup[] {
+		const groups = new Map<string, ForceShipGroup>();
 		for (const row of rows) {
 			let group = groups.get(row.order);
 			if (!group) {
@@ -77,14 +71,11 @@ export class HostileShips {
 		return [...groups.values()].sort((a, b) => b.rows.length - a.rows.length || a.label.localeCompare(b.label));
 	}
 
-	private static byFleet(
-		rows: readonly HostileShipRow[],
-		stations: readonly HostileStationRow[]
-	): HostileShipGroup[] {
+	private static byFleet(rows: readonly ForceShipRow[], stations: readonly ForceStationRow[]): ForceShipGroup[] {
 		const byId = new Map(rows.map((r) => [r.id, r]));
 		const stationById = new Map(stations.map((s) => [s.id, s]));
-		const children = new Map<string, HostileShipRow[]>();
-		const roots: HostileShipRow[] = [];
+		const children = new Map<string, ForceShipRow[]>();
+		const roots: ForceShipRow[] = [];
 		for (const row of rows) {
 			if (row.commanderId !== undefined && byId.has(row.commanderId)) {
 				const list = children.get(row.commanderId) ?? [];
@@ -95,12 +86,12 @@ export class HostileShips {
 			}
 		}
 		for (const list of children.values()) {
-			list.sort(HostileShips.byName);
+			list.sort(ForceShips.byName);
 		}
 
 		const rootIds = new Set(roots.map((r) => r.id));
 		const visited = new Set<string>();
-		const walk = (row: HostileShipRow, depth: number, out: HostileShipRow[]): void => {
+		const walk = (row: ForceShipRow, depth: number, out: ForceShipRow[]): void => {
 			if (visited.has(row.id)) {
 				return;
 			}
@@ -111,11 +102,11 @@ export class HostileShips {
 			}
 		};
 
-		const fleets: HostileShipGroup[] = [];
-		const stationGroups = new Map<string, HostileShipGroup>();
-		const unknown: HostileShipRow[] = [];
-		const lone: HostileShipRow[] = [];
-		for (const root of [...roots].sort(HostileShips.byName)) {
+		const fleets: ForceShipGroup[] = [];
+		const stationGroups = new Map<string, ForceShipGroup>();
+		const unknown: ForceShipRow[] = [];
+		const lone: ForceShipRow[] = [];
+		for (const root of [...roots].sort(ForceShips.byName)) {
 			if (root.commanderId !== undefined && stationById.has(root.commanderId)) {
 				const station = stationById.get(root.commanderId)!;
 				let group = stationGroups.get(station.id);
@@ -125,7 +116,7 @@ export class HostileShips {
 				}
 				walk(root, 0, group.rows);
 			} else if (children.has(root.id)) {
-				const out: HostileShipRow[] = [];
+				const out: ForceShipRow[] = [];
 				walk(root, 0, out);
 				fleets.push({ key: root.id, label: root.name, sector: root.sector, rows: out });
 			} else if (root.commanderId === undefined) {
@@ -137,7 +128,7 @@ export class HostileShips {
 		// ships in a commander cycle have no root: keep them rather than drop them
 		for (const row of rows) {
 			if (!visited.has(row.id) && !rootIds.has(row.id)) {
-				const out: HostileShipRow[] = [];
+				const out: ForceShipRow[] = [];
 				walk(row, 0, out);
 				unknown.push(...out);
 			}
@@ -147,14 +138,14 @@ export class HostileShips {
 		if (unknown.length) {
 			result.push({
 				key: 'unknown',
-				label: $localize`:@@hostiles.unknownCommander:Unknown commander`,
+				label: $localize`:@@forces.unknownCommander:Unknown commander`,
 				rows: unknown.map((r) => ({ ...r, depth: 0 })),
 			});
 		}
 		if (lone.length) {
 			result.push({
 				key: 'none',
-				label: $localize`:@@hostiles.noFleet:No fleet`,
+				label: $localize`:@@forces.noFleet:No fleet`,
 				rows: lone.map((r) => ({ ...r, depth: 0 })),
 			});
 		}

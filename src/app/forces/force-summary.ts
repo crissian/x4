@@ -1,41 +1,35 @@
 import type { SaveForces } from '../savegame/forces/save-forces-model';
 import type { SaveSector } from '../savegame/map/save-map-model';
-import type {
-	HostileFaction,
-	HostileSelection,
-	HostileShipRow,
-	HostileStationRow,
-	HostileSummary as Summary,
-} from './hostile-forces-model';
+import type { ForceSelection, ForceShipRow, ForceStationRow, ForceSummary as Summary } from './faction-forces-model';
 
-/** Filters the hostiles of the page and sums them up. */
-export class HostileSummary {
-	/** The chosen faction's hostiles; `discoveredOnly` drops what the player has not found, counted in `hidden`. Jobs are kept. */
+/** Filters the forces of the page and sums them up. */
+export class ForceSummary {
+	/** The chosen faction's forces; `discoveredOnly` drops what the player has not found, counted in `hidden`. Jobs are kept. */
 	static filter(
-		hostiles: SaveForces,
-		faction: HostileFaction,
+		forces: SaveForces,
+		faction: string,
 		sectors: readonly SaveSector[],
 		discoveredOnly: boolean
-	): HostileSelection {
+	): ForceSelection {
 		const known = new Set(sectors.filter((s) => s.known).map((s) => s.id));
 		const ofFaction = {
-			ships: hostiles.ships.filter((s) => s.faction === faction),
-			stations: hostiles.stations.filter((s) => s.faction === faction),
-			jobs: hostiles.jobs.filter((j) => j.faction === faction),
+			ships: forces.ships.filter((s) => s.faction === faction),
+			stations: forces.stations.filter((s) => s.faction === faction),
+			jobs: forces.jobs.filter((j) => j.faction === faction),
 		};
 		if (!discoveredOnly) {
-			return { hostiles: ofFaction, hidden: 0 };
+			return { forces: ofFaction, hidden: 0 };
 		}
 		const ships = ofFaction.ships.filter((s) => known.has(s.sector));
 		const stations = ofFaction.stations.filter((s) => s.known && known.has(s.sector));
 		const dropped = ofFaction.stations.filter((s) => !stations.includes(s));
 		return {
-			hostiles: { ships, stations, jobs: ofFaction.jobs },
+			forces: { ships, stations, jobs: ofFaction.jobs },
 			hidden: ofFaction.ships.length - ships.length + dropped.filter((s) => !s.wreck).length,
 		};
 	}
 
-	static build(selection: HostileSelection, ships: HostileShipRow[], stations: HostileStationRow[]): Summary {
+	static build(selection: ForceSelection, ships: ForceShipRow[], stations: ForceStationRow[]): Summary {
 		const bySize: [number, number, number, number] = [0, 0, 0, 0];
 		const orders = new Map<string, number>();
 		const subordinates = new Map<string, number>();
@@ -51,7 +45,7 @@ export class HostileSummary {
 			}
 		}
 		const commanders = new Set([...ships.map((s) => s.id), ...stations.map((s) => s.id)]);
-		const types = new Map<HostileStationRow['type'], number>();
+		const types = new Map<ForceStationRow['type'], number>();
 		let builds = 0;
 		let buildsWaiting = 0;
 		for (const station of stations) {
@@ -72,7 +66,7 @@ export class HostileSummary {
 			stations: [...types]
 				.map(([type, count]) => ({ type, count }))
 				.sort((a, b) => b.count - a.count || a.type.localeCompare(b.type)),
-			jobsWaiting: selection.hostiles.jobs.reduce((sum, j) => sum + j.waiting, 0),
+			jobsWaiting: selection.forces.jobs.reduce((sum, j) => sum + j.waiting, 0),
 			builds,
 			buildsWaiting,
 			hidden: selection.hidden,

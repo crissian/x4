@@ -8,43 +8,43 @@ import { SavePageComponent } from '../../shared/components/save-page/save-page.c
 import { StatTileComponent } from '../../shared/components/stat-tile.component';
 import { TabItem, TabsComponent } from '../../shared/components/tabs/tabs.component';
 import { StationTypes } from '../../shared/services/station-types';
-import { HOSTILE_SIZES } from '../hostile-forces-model';
-import { HostileForcesStore, type HostileTab } from '../hostile-forces-store';
-import { HostileJobsComponent } from './hostile-jobs.component';
-import { HostileShipsComponent } from './hostile-ships.component';
-import { HostileStationsComponent } from './hostile-stations.component';
+import { FORCE_SIZES } from '../faction-forces-model';
+import { FactionForcesStore, type ForceTab } from '../faction-forces-store';
+import { ForceJobsComponent } from './force-jobs.component';
+import { ForceShipsComponent } from './force-ships.component';
+import { ForceStationsComponent } from './force-stations.component';
 
-/** The Xenon and Kha'ak ships, stations and jobs of the active save: summary tiles, then tabs. */
+/** The ships, stations and jobs of one faction in the active save: a faction picker, summary tiles, then tabs. */
 @Component({
 	imports: [
 		FormField,
-		HostileJobsComponent,
-		HostileShipsComponent,
-		HostileStationsComponent,
+		ForceJobsComponent,
+		ForceShipsComponent,
+		ForceStationsComponent,
 		LucideMap,
 		RouterLink,
 		SavePageComponent,
 		StatTileComponent,
 		TabsComponent,
 	],
-	templateUrl: './hostile-forces-page.component.html',
-	providers: [HostileForcesStore],
+	templateUrl: './faction-forces-page.component.html',
+	providers: [FactionForcesStore],
 })
-export default class HostileForcesPageComponent {
-	protected readonly store = inject(HostileForcesStore);
+export default class FactionForcesPageComponent {
+	protected readonly store = inject(FactionForcesStore);
 	protected readonly whole = NumberFormats.whole;
 	protected readonly factionForm = this.store.factionForm;
 	protected readonly discoveredForm = this.store.discoveredOnlyForm;
 
-	protected readonly tabs = computed<TabItem<HostileTab>[]>(() => [
-		{ id: 'ships', label: $localize`:hostiles tab:Ships`, count: this.store.ships().length },
-		{ id: 'stations', label: $localize`:hostiles tab:Stations`, count: this.store.stations().length },
-		{ id: 'jobs', label: $localize`:hostiles tab:Jobs`, count: this.store.jobs().length },
+	protected readonly tabs = computed<TabItem<ForceTab>[]>(() => [
+		{ id: 'ships', label: $localize`:forces tab:Ships`, count: this.store.ships().length },
+		{ id: 'stations', label: $localize`:forces tab:Stations`, count: this.store.stations().length },
+		{ id: 'jobs', label: $localize`:forces tab:Jobs`, count: this.store.jobs().length },
 	]);
 
 	/** The ship counts by size, e.g. "Large 3 · Small 12". */
 	protected readonly sizeSplit = computed(() =>
-		HOSTILE_SIZES.map((size, i) => ({ size, count: this.store.summary().bySize[i] }))
+		FORCE_SIZES.map((size, i) => ({ size, count: this.store.summary().bySize[i] }))
 			.filter((x) => x.count)
 			.map((x) => `${EnumLabels.label(x.size)} ${x.count}`)
 			.join(' · ')

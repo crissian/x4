@@ -1,15 +1,15 @@
 import { EnumLabels } from '../../core/enum-labels';
 import { NumberFormats } from '../../core/format/number-formats';
 import type { GridColumn } from '../../shared/components/data-grid/data-grid.component';
-import { HOSTILE_SIZES, type HostileJobRow, HostileShipRow, HostileStationRow } from '../hostile-forces-model';
+import { FORCE_SIZES, type ForceJobRow, ForceShipRow, ForceStationRow } from '../faction-forces-model';
 
-/** The columns of the Hostile Forces page's ship, station and job tables. */
-export class HostileColumns {
+/** The columns of the Faction Forces page's ship, station and job tables. */
+export class ForceColumns {
 	/** How many stocked wares a station row names. */
 	private static readonly STOCK_SHOWN = 4;
 
 	/** `sortable` is false for the fleet grouping, which keeps the fleet order. */
-	static ships(sortable: boolean): GridColumn<HostileShipRow>[] {
+	static ships(sortable: boolean): GridColumn<ForceShipRow>[] {
 		const sort = sortable ? {} : { sortable: false };
 		return [
 			{ key: 'name', caption: $localize`Name`, hideable: false, ...sort },
@@ -17,7 +17,7 @@ export class HostileColumns {
 				key: 'size',
 				caption: $localize`Size`,
 				type: 'number',
-				display: (x) => EnumLabels.label(HOSTILE_SIZES[x.size] ?? ''),
+				display: (x) => EnumLabels.label(FORCE_SIZES[x.size] ?? ''),
 				...sort,
 			},
 			{ key: 'sectorName', caption: $localize`Sector`, ...sort },
@@ -27,7 +27,7 @@ export class HostileColumns {
 		];
 	}
 
-	static stations(): GridColumn<HostileStationRow>[] {
+	static stations(): GridColumn<ForceStationRow>[] {
 		return [
 			{ key: 'name', caption: $localize`Name`, hideable: false },
 			{ key: 'sectorName', caption: $localize`Sector` },
@@ -35,18 +35,18 @@ export class HostileColumns {
 				key: 'stock',
 				caption: $localize`Stock`,
 				sortable: false,
-				value: (x) => HostileColumns.stock(x),
+				value: (x) => ForceColumns.stock(x),
 			},
 			{
 				key: 'builds',
 				caption: $localize`Builds`,
 				sortable: false,
-				value: (x) => HostileColumns.builds(x),
+				value: (x) => ForceColumns.builds(x),
 			},
 		];
 	}
 
-	static jobs(): GridColumn<HostileJobRow>[] {
+	static jobs(): GridColumn<ForceJobRow>[] {
 		return [
 			{ key: 'name', caption: $localize`Job`, hideable: false },
 			{ key: 'ship', caption: $localize`Ship`, value: (x) => x.ship ?? '' },
@@ -55,20 +55,20 @@ export class HostileColumns {
 	}
 
 	/** The stocked wares, e.g. "Ore 1,500 · Silicon 0", or a dash. */
-	static stock(row: HostileStationRow): string {
+	static stock(row: ForceStationRow): string {
 		if (!row.stock.length) {
 			return '—';
 		}
 		const shown = row.stock
-			.slice(0, HostileColumns.STOCK_SHOWN)
+			.slice(0, ForceColumns.STOCK_SHOWN)
 			.map((x) => `${x.name} ${NumberFormats.whole(x.amount)}`)
 			.join(' · ');
-		const more = row.stock.length - HostileColumns.STOCK_SHOWN;
+		const more = row.stock.length - ForceColumns.STOCK_SHOWN;
 		return more > 0 ? $localize`${shown}:wares: +${more}:count: more` : shown;
 	}
 
 	/** The queued builds, e.g. "Xenon K ×2 (1 waiting · lacks Energy Cells)", or a dash. */
-	static builds(row: HostileStationRow): string {
+	static builds(row: ForceStationRow): string {
 		if (!row.builds.length) {
 			return '—';
 		}

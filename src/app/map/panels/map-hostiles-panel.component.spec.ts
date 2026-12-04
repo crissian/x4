@@ -34,9 +34,9 @@ describe('MapHostilesPanelComponent', () => {
 		expect(element.textContent).toContain('Defence Platform');
 	});
 
-	it('links to the Hostile Forces page', async () => {
+	it('links to the Faction Forces page', async () => {
 		const element = await panel({ ships: [], stations: [], jobs: [] });
-		const link = element.querySelector<HTMLAnchorElement>('a[href$="/hostiles"]');
+		const link = element.querySelector<HTMLAnchorElement>('a[href$="/forces"]');
 		expect(link?.textContent?.trim()).toBe('Details');
 		expect(element.textContent).not.toContain('Reload this save');
 	});

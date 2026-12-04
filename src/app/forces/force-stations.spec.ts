@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { SaveForceStation } from '../savegame/forces/save-forces-model';
 import type { SaveStation } from '../savegame/map/save-map-model';
-import { HostileStations } from './hostile-stations';
-import { lookups } from './hostile-test-lookups';
+import { ForceStations } from './force-stations';
+import { lookups } from './force-test-lookups';
 
 const own = (code: string, extra: Partial<SaveForceStation> = {}): SaveForceStation => ({
 	id: `[id-${code}]`,
@@ -29,9 +29,9 @@ const mapStation = (code: string, extra: Partial<SaveStation> = {}): SaveStation
 	...extra,
 });
 
-describe('HostileStations', () => {
+describe('ForceStations', () => {
 	it('joins stock to the map station and lists the bought wares it lacks with 0', () => {
-		const rows = HostileStations.rows(
+		const rows = ForceStations.rows(
 			[own('DEF-1', { stock: { ore: 10 } })],
 			[
 				mapStation('DEF-1', {
@@ -52,12 +52,12 @@ describe('HostileStations', () => {
 	});
 
 	it('gives an empty stock for a station that holds and buys nothing', () => {
-		const rows = HostileStations.rows([own('DEF-1')], [mapStation('DEF-1')], lookups);
+		const rows = ForceStations.rows([own('DEF-1')], [mapStation('DEF-1')], lookups);
 		expect(rows[0].stock).toEqual([]);
 	});
 
 	it('lists shipyards first and leaves wrecks out', () => {
-		const rows = HostileStations.rows(
+		const rows = ForceStations.rows(
 			[
 				own('DEF-2'),
 				own('SY-1', { sector: 'sec_b' }),
@@ -71,7 +71,7 @@ describe('HostileStations', () => {
 	});
 
 	it('counts queued builds by ship with how many wait and which wares they lack', () => {
-		const rows = HostileStations.rows(
+		const rows = ForceStations.rows(
 			[
 				own('SY-1', {
 					builds: [
@@ -92,7 +92,7 @@ describe('HostileStations', () => {
 	});
 
 	it('sorts jobs by waiting ships, most first', () => {
-		const rows = HostileStations.jobs(
+		const rows = ForceStations.jobs(
 			[
 				{ id: 'j1', faction: 'xenon', waiting: 1 },
 				{ id: 'j2', faction: 'xenon', waiting: 5, ship: 'xen_s' },
