@@ -10,12 +10,22 @@ describe('FactionForcesStore', () => {
 	const MAP = { sectors: [], stations: [], playerShips: {} };
 	const FORCES = { ships: [], stations: [], jobs: [] };
 
-	function create(data: Record<string, unknown>, query: Record<string, string> = {}, status: SavegameStatus = 'ok') {
-		const active = signal({ id: 'x', info: { saveName: 'S', gameTime: 0 }, data } as unknown as SavegameSummary);
+	const saveOf = (data: Record<string, unknown>, id = 'x') =>
+		({ id, info: { saveName: 'S', gameTime: 0 }, data }) as unknown as SavegameSummary;
+	let active = signal(saveOf({}));
+	let status = signal<SavegameStatus>('ok');
+
+	function create(
+		data: Record<string, unknown>,
+		query: Record<string, string> = {},
+		saveStatus: SavegameStatus = 'ok'
+	) {
+		active = signal(saveOf(data));
+		status = signal(saveStatus);
 		TestBed.configureTestingModule({
 			providers: [
 				FactionForcesStore,
-				{ provide: SavegameStore, useValue: { active, status: () => status } },
+				{ provide: SavegameStore, useValue: { active, status } },
 				{ provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } },
 			],
 		});
@@ -69,6 +79,53 @@ describe('FactionForcesStore', () => {
 		const second = create({ map: MAP, forces: PRESENT });
 		expect(second.faction()).toBe('khaak');
 		expect(second.groupBy()).toBe('fleet');
+	});
+
+	it('keeps a remembered faction that the save does not have', () => {
+		localStorage.setItem('forces-faction', JSON.stringify('teladi'));
+		const store = create({ map: MAP, forces: PRESENT });
+		TestBed.tick();
+		expect(store.faction()).toBe('xenon');
+		expect(localStorage.getItem('forces-faction')).toBe('"teladi"');
+		store.faction.set('khaak');
+		TestBed.tick();
+		expect(localStorage.getItem('forces-faction')).toBe('"khaak"');
+		store.faction.set('xenon');
+		TestBed.tick();
+		expect(localStorage.getItem('forces-faction')).toBe('"xenon"');
+	});
+
+	it('does not remember a requested faction before the save shows it is present', () => {
+		localStorage.setItem('forces-faction', JSON.stringify('khaak'));
+		const store = create({}, { faction: 'teladi' });
+		TestBed.tick();
+		expect(store.faction()).toBe('teladi');
+		expect(localStorage.getItem('forces-faction')).toBe('"khaak"');
+	});
+
+	it('falls back when the active save switches to one without the chosen faction', () => {
+		const store = create({ map: MAP, forces: PRESENT });
+		store.faction.set('argon');
+		expect(store.faction()).toBe('argon');
+		active.set(saveOf({ map: MAP, forces: { ships: [PRESENT.ships[1]], stations: [], jobs: [] } }, 'y'));
+		expect(store.faction()).toBe('khaak');
+		expect(store.ships().map((x) => x.id)).toEqual(['s2']);
+	});
+
+	it('is reload-needed when the active save switches to one read before forces', () => {
+		const store = create({ map: MAP, forces: PRESENT });
+		expect(store.status()).toBe('ready');
+		status.set('reload-needed');
+		active.set(saveOf({ map: MAP }, 'old'));
+		expect(store.status()).toBe('reload-needed');
+	});
+
+	it('selects the requested faction once the data arrives', () => {
+		const store = create({}, { faction: 'khaak' });
+		expect(store.faction()).toBe('khaak');
+		active.set(saveOf({ map: MAP, forces: PRESENT }, 'y'));
+		expect(store.faction()).toBe('khaak');
+		expect(store.ships().map((x) => x.id)).toEqual(['s2']);
 	});
 
 	it('shares Discovered only with the map', () => {

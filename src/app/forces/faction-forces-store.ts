@@ -30,7 +30,7 @@ const DEFAULT_FACTION = 'xenon';
 const GROUPINGS: readonly ForceGroupBy[] = ['sector', 'order', 'fleet'];
 
 /**
- * State of the Faction Forces page: the Xenon or Kha'ak ships, stations and jobs of the active save, the chosen
+ * State of the Faction Forces page: the ships, stations and jobs of the factions in the active save, the chosen
  * faction and grouping (remembered), the Discovered only choice (shared with the map) and the summary. Provided by the page.
  */
 @Injectable()
@@ -70,6 +70,8 @@ export class FactionForcesStore {
 			.map((id) => ({ id, name: this.factionService.getEntity(id)?.name ?? id }))
 			.sort((a, b) => a.name.localeCompare(b.name));
 	});
+	/** The faction the choice last fell back to, which is not remembered over the user's choice. */
+	private fallback: string | undefined;
 	/**
 	 * The chosen faction, remembered. One that the save does not have falls back to Xenon, else to the first
 	 * faction present; while there is no data the choice is kept as it is.
@@ -82,10 +84,12 @@ export class FactionForcesStore {
 				LocalStorage.read<string>('forces-faction', DEFAULT_FACTION, (x) =>
 					typeof x === 'string' && x ? x : undefined
 				);
+			this.fallback = undefined;
 			if (!present.length || present.some((x) => x.id === wanted)) {
 				return wanted;
 			}
-			return present.some((x) => x.id === DEFAULT_FACTION) ? DEFAULT_FACTION : present[0].id;
+			this.fallback = present.some((x) => x.id === DEFAULT_FACTION) ? DEFAULT_FACTION : present[0].id;
+			return this.fallback;
 		},
 	});
 	readonly groupBy: WritableSignal<ForceGroupBy> = LocalStorage.persistedSignal<ForceGroupBy>(
@@ -118,7 +122,7 @@ export class FactionForcesStore {
 	readonly jobs = computed<ForceJobRow[]>(() => ForceStations.jobs(this.filtered().forces.jobs, this.lookups()));
 	readonly groups = computed<ForceShipGroup[]>(() => ForceShips.group(this.ships(), this.groupBy(), this.stations()));
 	readonly summary = computed<Summary>(() => ForceSummary.build(this.filtered(), this.ships(), this.stations()));
-	/** The save has no ships, stations or jobs of either faction. */
+	/** The save has no ships, stations or jobs of any faction. */
 	readonly empty = computed(() => {
 		const data = this.forces();
 		return !data || (!data.ships.length && !data.stations.length && !data.jobs.length);
@@ -139,7 +143,17 @@ export class FactionForcesStore {
 	});
 
 	constructor() {
-		effect(() => LocalStorage.write('forces-faction', this.faction()));
+		// remember only a choice of a faction this save has, not a fallback
+		effect(() => {
+			const faction = this.faction();
+			if (faction === this.fallback) {
+				return;
+			}
+			this.fallback = undefined;
+			if (this.factions().some((x) => x.id === faction)) {
+				LocalStorage.write('forces-faction', faction);
+			}
+		});
 		const requested = inject(ActivatedRoute).snapshot.queryParamMap.get('faction');
 		const present = this.factions();
 		if (requested && (!present.length || present.some((x) => x.id === requested))) {
