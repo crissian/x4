@@ -1,18 +1,24 @@
 import type { SaveFleetShip } from '../empire/save-empire-model';
 
+/** A ship that can have a commander and an assignment. */
+export interface FleetMember {
+	commander?: string;
+	assignment?: string;
+}
+
 /**
  * Links subordinate ships to their commanders while the save streams. A commander's `connections/connection
  * connection="subordinates"` has an id that the subordinate's `connection connection="commander"` names in its
  * `<connected connection>`; the commander's `subordinates/group` elements give each group's assignment and the
  * subordinate's `<subordinate group>` its group.
  */
-export class FleetLinks {
+export class FleetLinks<T extends FleetMember = SaveFleetShip> {
 	/** subordinates connection id -> component id of the commander */
 	private readonly commanders = new Map<string, string>();
 	/** component id of the commander -> assignment by group index */
 	private readonly groups = new Map<string, Record<string, string>>();
 	/** ship -> the commander connection id it names, and its group */
-	private readonly links = new Map<SaveFleetShip, { connection?: string; group?: string }>();
+	private readonly links = new Map<T, { connection?: string; group?: string }>();
 
 	/** `connection connection="subordinates"` of a commander */
 	addSubordinates(commander: string, connection: string | undefined): void {
@@ -31,14 +37,14 @@ export class FleetLinks {
 	}
 
 	/** `connection connection="commander"/connected` of a subordinate */
-	setCommander(ship: SaveFleetShip, connection: string | undefined): void {
+	setCommander(ship: T, connection: string | undefined): void {
 		if (connection) {
 			this.links.set(ship, { ...this.links.get(ship), connection });
 		}
 	}
 
 	/** `<subordinate group>` of a subordinate */
-	setGroup(ship: SaveFleetShip, group: string | undefined): void {
+	setGroup(ship: T, group: string | undefined): void {
 		if (group) {
 			this.links.set(ship, { ...this.links.get(ship), group });
 		}

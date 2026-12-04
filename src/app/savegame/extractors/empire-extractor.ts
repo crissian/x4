@@ -11,6 +11,7 @@ import type {
 } from '../empire/save-empire-model';
 import type { EmpireNode, SectorNode, ShipNode } from './empire-nodes';
 import { FleetLinks } from './fleet-links';
+import { OrderReader } from './ship-order-reader';
 import { SavePosition, type SaveZoneNode } from './save-position';
 import { StationBuild } from './station-build';
 
@@ -34,7 +35,7 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 	private readonly builds: StationBuild[] = [];
 	private readonly ownerless: ShipNode['ownerless'][] = [];
 	private readonly hostileShips: Record<string, SectorShipCounts> = {};
-	private readonly fleets = new FleetLinks();
+	private readonly fleets = new FleetLinks<SaveFleetShip>();
 	/** the ship whose `connection connection="commander"` is open, with that element's depth */
 	private commanderOf: { ship: SaveFleetShip; depth: number } | undefined;
 	private finished = false;
@@ -84,7 +85,7 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 			case 'order': {
 				const ship = path[path.length - 2] === 'orders' ? this.ownShip(path, 2) : undefined;
 				if (ship) {
-					this.addOrder(ship, attrs());
+					OrderReader.add(ship, attrs());
 				}
 				break;
 			}
@@ -224,19 +225,6 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 	private stationBuild(): StationBuild | undefined {
 		const node = this.stack.nearest((n) => n.kind === 'station' || n.kind === 'ship')?.value;
 		return node?.kind === 'station' ? node.build : undefined;
-	}
-
-	/** The default order, and the first order queued after it. */
-	private addOrder(ship: SaveFleetShip, a: XmlAttributes): void {
-		const order = a['order'];
-		if (!order) {
-			return;
-		}
-		if (a['default'] === '1') {
-			ship.defaultOrder ??= order;
-		} else {
-			ship.order ??= order;
-		}
 	}
 
 	/** `component/connections/connection` of a player ship or station: its fleet links. */
