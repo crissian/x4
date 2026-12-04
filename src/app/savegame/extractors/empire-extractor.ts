@@ -2,12 +2,7 @@ import { MacroId } from '../../core/macro-id';
 import { ElementStack } from '../../core/xml/element-stack';
 import { XmlExtractor } from '../../core/xml/xml-extractor';
 import { XmlAttributes } from '../../core/xml/xml-stream-scanner';
-import type {
-	SaveEmpire,
-	SaveFleetShip,
-	SaveOwnStation,
-	SaveOwnerlessShip,
-} from '../empire/save-empire-model';
+import type { SaveEmpire, SaveFleetShip, SaveOwnStation, SaveOwnerlessShip } from '../empire/save-empire-model';
 import type { EmpireNode, SectorNode, ShipNode } from './empire-nodes';
 import { FleetReader, type FleetOwner } from './fleet-reader';
 import { SavePosition, type SaveZoneNode } from './save-position';
@@ -18,8 +13,8 @@ const SHIP_CLASSES = ['ship_s', 'ship_m', 'ship_l', 'ship_xl'];
 
 /**
  * Reads what the player owns beyond the map data: their ships with fleets and orders, their stations' money,
- * storage and built modules, the ownerless ships they can claim. Only components
- * inside a sector count (ships waiting in `jobs` don't).
+ * storage and built modules, and the ownerless ships they can claim. Only components inside a sector count (ships
+ * waiting in `jobs` don't).
  */
 export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 	/** The key of the extracted data in the save's data. */
