@@ -55,7 +55,7 @@ describe('ForceShips', () => {
 		expect(groups.length).toBe(1);
 		expect(groups[0].rows.map((r) => r.id)).toEqual(['[0x1]', '[0x2]', '[0x4]', '[0x3]']);
 		expect(groups[0].rows.map((r) => r.depth)).toEqual([0, 1, 2, 1]);
-		expect([groups[0].label, groups[0].sector]).toEqual(['name:xen_s', 'sec_a']);
+		expect([groups[0].label, groups[0].sector]).toEqual(['name:xen_s (ABC-123)', 'sec_a']);
 	});
 
 	it('puts station-commanded ships under the station', () => {
@@ -64,7 +64,7 @@ describe('ForceShips', () => {
 			stationRow('[0x50]', { name: 'Hub', sector: 'sec_b', sectorName: 'name:sec_b' }),
 		]);
 		expect(groups.length).toBe(1);
-		expect(groups[0].label).toBe('Hub');
+		expect(groups[0].label).toBe('Hub (DEF-1)');
 		expect(groups[0].sector).toBe('sec_b');
 		expect(groups[0].rows.map((r) => r.id)).toEqual(['[0x1]']);
 	});
@@ -87,7 +87,7 @@ describe('ForceShips', () => {
 			lookups
 		);
 		const groups = ForceShips.group(rows, 'fleet', []);
-		expect(groups.map((g) => g.label)).toEqual(['name:xen_s', 'Unknown commander', 'No fleet']);
+		expect(groups.map((g) => g.label)).toEqual(['name:xen_s (ABC-123)', 'Unknown commander', 'No fleet']);
 		expect(groups[2].rows.map((r) => r.id)).toEqual(['[0x1]']);
 	});
 
@@ -143,8 +143,13 @@ describe('ForceShips', () => {
 		);
 		const groups = ForceShips.group(rows, 'fleet', [stationRow('[0x50]', { name: 'SY' })]);
 		expect(groups.length).toBe(1);
-		expect(groups[0].label).toBe('SY');
+		expect(groups[0].label).toBe('SY (DEF-1)');
 		expect(groups[0].rows.map((r) => r.depth)).toEqual([0, 1, 1]);
+	});
+
+	it('names a fleet by the commander alone when it has no code', () => {
+		const rows = ForceShips.rows([ship('[0x1]', { code: '' }), ship('[0x2]', { commander: '[0x1]' })], lookups);
+		expect(ForceShips.group(rows, 'fleet', [])[0].label).toBe('name:xen_s');
 	});
 
 	describe('flatten', () => {
@@ -170,8 +175,8 @@ describe('ForceShips', () => {
 		it('lists a fleet with its commander first and each row naming the fleet', () => {
 			const flat = ForceShips.flatten(ForceShips.group(rows, 'fleet', []), 'fleet');
 			expect(flat.map((r) => [r.id, r.depth, r.fleet])).toEqual([
-				['[0x1]', 0, 'name:xen_s'],
-				['[0x4]', 1, 'name:xen_s'],
+				['[0x1]', 0, 'name:xen_s (ABC-123)'],
+				['[0x4]', 1, 'name:xen_s (ABC-123)'],
 				['[0x2]', 0, 'No fleet'],
 				['[0x3]', 0, 'No fleet'],
 			]);

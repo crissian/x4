@@ -10,6 +10,7 @@ export class ForceShips {
 				id: s.id,
 				name: lookups.shipName(s.macro),
 				macro: s.macro,
+				code: s.code,
 				size: s.size,
 				sector: s.sector,
 				sectorName: lookups.sectorName(s.sector),
@@ -41,6 +42,11 @@ export class ForceShips {
 	/** The groups' rows in group order; listed by fleet, each row names its fleet. */
 	static flatten(groups: readonly ForceShipGroup[], by: ForceGroupBy): ForceShipRow[] {
 		return groups.flatMap((g) => (by === 'fleet' ? g.rows.map((r) => ({ ...r, fleet: g.label })) : g.rows));
+	}
+
+	/** The name and in-game code as X4 shows them, e.g. "H (ABC-123)"; the name alone without a code. */
+	private static named(name: string, code: string): string {
+		return code ? `${name} (${code})` : name;
 	}
 
 	private static byName(a: ForceShipRow, b: ForceShipRow): number {
@@ -118,7 +124,7 @@ export class ForceShips {
 				if (!group) {
 					group = {
 						key: `station:${station.id}`,
-						label: station.name,
+						label: ForceShips.named(station.name, station.code),
 						sector: station.sector,
 						rows: [],
 					};
@@ -130,7 +136,7 @@ export class ForceShips {
 				walk(root, 0, out);
 				fleets.push({
 					key: root.id,
-					label: root.name,
+					label: ForceShips.named(root.name, root.code),
 					sector: root.sector,
 					rows: out,
 				});

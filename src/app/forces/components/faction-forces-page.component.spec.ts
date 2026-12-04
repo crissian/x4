@@ -128,7 +128,7 @@ describe('FactionForcesPageComponent', () => {
 		expect(rows.length).toBe(2);
 		for (const row of rows) {
 			const cell = row.querySelector('td')!;
-			expect(cell.textContent?.trim()).toBe(shipName);
+			expect(cell.textContent?.trim()).toBe(`${shipName} (A)`);
 			expect(cell.querySelector('a')).toBeNull();
 		}
 	});

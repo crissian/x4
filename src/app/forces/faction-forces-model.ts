@@ -17,6 +17,8 @@ export interface ForceShipRow {
 	id: string;
 	name: string;
 	macro: string;
+	/** the in-game code, e.g. ABC-123 */
+	code: string;
 	size: number;
 	sector: string;
 	sectorName: string;
