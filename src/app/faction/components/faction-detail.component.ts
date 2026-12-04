@@ -24,11 +24,16 @@ import { Faction, License } from '../../shared/services/model/model';
 })
 export class FactionDetailComponent extends EntityDetailPage<Faction> {
 	protected readonly service = inject(FactionService);
-	protected readonly save = inject(ActiveSave).save;
+	private readonly activeSave = inject(ActiveSave);
+	protected readonly save = this.activeSave.save;
 
-	/** Whether the Faction Forces page shows this faction: the save reader collects its forces. */
+	/** Whether the Faction Forces page shows this faction: the save reader collects its forces and the save has some. */
 	protected hasForces(id: string): boolean {
-		return FORCE_FACTIONS === 'all' ? id !== 'player' : FORCE_FACTIONS.includes(id);
+		const selected = FORCE_FACTIONS === 'all' ? id !== 'player' : FORCE_FACTIONS.includes(id);
+		const forces = this.activeSave.forces();
+		return (
+			selected && !!forces && [...forces.ships, ...forces.stations, ...forces.jobs].some((x) => x.faction === id)
+		);
 	}
 
 	protected readonly licenseColumns: GridColumn<License>[] = [

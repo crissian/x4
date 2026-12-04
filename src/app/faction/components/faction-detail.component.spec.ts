@@ -7,11 +7,15 @@ import { SavegameStore } from '../../savegame/savegame-store';
 import { FactionDetailComponent } from './faction-detail.component';
 
 describe('FactionDetailComponent', () => {
-	function render(id: string, withSave = true) {
+	const FORCES = {
+		ships: [{ id: 's1', code: 'A', faction: 'xenon', macro: 'm', size: 1, sector: 'sec' }],
+		stations: [],
+		jobs: [{ id: 'argon_patrol', faction: 'argon', waiting: 1 }],
+	};
+
+	function render(id: string, data: Record<string, unknown> | null = { forces: FORCES }) {
 		const active = signal(
-			withSave
-				? ({ id: 'x', info: { saveName: 'S', gameTime: 0 }, data: {} } as unknown as SavegameSummary)
-				: undefined
+			data ? ({ id: 'x', info: { saveName: 'S', gameTime: 0 }, data } as unknown as SavegameSummary) : undefined
 		);
 		TestBed.configureTestingModule({
 			providers: [provideRouter([]), { provide: SavegameStore, useValue: { active, status: () => 'ok' } }],
@@ -31,6 +35,12 @@ describe('FactionDetailComponent', () => {
 	it('hides the link for a faction outside the selection, and without a save', () => {
 		expect(render('argon').querySelector('a[href*="/forces"]')).toBeNull();
 		TestBed.resetTestingModule();
-		expect(render('xenon', false).querySelector('a[href*="/forces"]')).toBeNull();
+		expect(render('xenon', null).querySelector('a[href*="/forces"]')).toBeNull();
+	});
+
+	it('hides the link for a selected faction that the save has no forces of', () => {
+		expect(render('khaak').querySelector('a[href*="/forces"]')).toBeNull();
+		TestBed.resetTestingModule();
+		expect(render('xenon', {}).querySelector('a[href*="/forces"]')).toBeNull();
 	});
 });
