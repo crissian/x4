@@ -1,6 +1,7 @@
 // Dev only: node-side check of the savegame reader. Run: npx -y tsx scripts/check-savegame.mts <save.xml.gz>...
 import { openAsBlob } from 'node:fs';
 import { SavegameReader } from '../src/app/savegame/read-savegame';
+import { SaveForces } from '../src/app/savegame/forces/save-forces-model';
 import { SaveMap, SaveRelations } from '../src/app/savegame/map/save-map-model';
 import { Economy } from '../src/app/economy/economy';
 import { WareClasses } from '../src/app/economy/ware-classes';
@@ -40,6 +41,10 @@ class CheckSavegame {
 				CheckSavegame.printRoutes(map, relations);
 				CheckSavegame.printEconomy(map);
 			}
+			const forces = data['forces'] as SaveForces | undefined;
+			if (forces) {
+				CheckSavegame.printForces(forces);
+			}
 			if (relations) {
 				const hostile = Object.entries(relations)
 					.filter(([, value]) => value <= -0.01)
@@ -50,6 +55,23 @@ class CheckSavegame {
 			console.log(path);
 			console.log(`  ERROR ${error instanceof Error ? error.message : error}`);
 		}
+	}
+
+	/** One line per faction with ships, stations or jobs in the forces data. */
+	private static printForces(forces: SaveForces): void {
+		const factions = [
+			...new Set([...forces.ships, ...forces.stations, ...forces.jobs].map((x) => x.faction)),
+		].sort();
+		const parts = factions.map((faction) => {
+			const stations = forces.stations.filter((x) => x.faction === faction);
+			const waiting = forces.jobs.filter((x) => x.faction === faction).reduce((sum, x) => sum + x.waiting, 0);
+			const builds = stations.reduce((sum, x) => sum + x.builds.length, 0);
+			return (
+				`${faction} ${forces.ships.filter((x) => x.faction === faction).length} ships / ` +
+				`${stations.length} stations / ${waiting} jobs waiting / ${builds} builds`
+			);
+		});
+		console.log(`  forces: ${parts.join('; ') || '(none)'}`);
 	}
 
 	private static printMap(map: SaveMap): void {
