@@ -43,6 +43,8 @@ can be added easily. This section overrides the rest of the document wherever th
   - A job with no waiting ships takes the faction from its id: strip a leading `masstraffic_`, then take the
     text before the first `_`.
   - Either way, the job is kept only if that faction is selected.
+  - A job with no waiting ships is kept only when that faction owns a read ship or station (final review: id
+    prefixes like `dummy`, `hab` or `court` are not factions).
 - **Renames.** None of these names has been released, so the schema stays 10.
 
   | Old | New |

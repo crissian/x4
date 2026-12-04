@@ -240,7 +240,7 @@ describe('ForcesExtractor', () => {
 		]);
 	});
 
-	it('counts the ships waiting in each hostile job', async () => {
+	it('counts the ships waiting in each job', async () => {
 		const jobs =
 			ForcesRunner.job('xenon_fighter_patrol', [
 				ForcesRunner.jobShip('[0x80]', 'ship_xen_s_fighter_01_a'),
@@ -255,14 +255,17 @@ describe('ForcesExtractor', () => {
 			]) +
 			ForcesRunner.job('masstraffic_xenon_miners', []) +
 			ForcesRunner.job('argon_patrol', []);
-		const hostiles = await ForcesRunner.read(ForcesRunner.save('', jobs));
+		const xenon = ForcesRunner.component(
+			'class="ship_m" macro="ship_xen_m_corvette_01_a_macro" owner="xenon" id="[0x60]"'
+		);
+		const hostiles = await ForcesRunner.read(ForcesRunner.save(ForcesRunner.sector(sector, xenon), jobs));
 
 		expect(hostiles.jobs).toEqual([
 			{ id: 'xenon_fighter_patrol', faction: 'xenon', waiting: 3, ship: 'ship_xen_s_fighter_02_a' },
 			{ id: 'xenon_miner', faction: 'xenon', waiting: 1, ship: 'ship_xen_m_miner_01_a' },
 			{ id: 'masstraffic_xenon_miners', faction: 'xenon', waiting: 0 },
 		]);
-		expect(hostiles.ships).toEqual([]);
+		expect(hostiles.ships.map((x) => x.id)).toEqual(['[0x60]']);
 	});
 
 	it('reads only the selected factions', async () => {
@@ -293,13 +296,31 @@ describe('ForcesExtractor', () => {
 			ForcesRunner.job('argon_patrol_x', []) +
 			ForcesRunner.job('masstraffic_xenon_y', []) +
 			ForcesRunner.job('player_thing', []);
-		const xml = ForcesRunner.save('', jobs);
+		const ships =
+			ForcesRunner.component('class="ship_m" macro="ship_xen_m_corvette_01_a_macro" owner="xenon" id="[0x60]"') +
+			ForcesRunner.component('class="ship_s" macro="ship_arg_s_fighter_01_a_macro" owner="argon" id="[0x62]"');
+		const xml = ForcesRunner.save(ForcesRunner.sector(sector, ships), jobs);
 
 		expect((await ForcesRunner.read(xml, 'all')).jobs.map((x) => [x.id, x.faction])).toEqual([
 			['argon_patrol_x', 'argon'],
 			['masstraffic_xenon_y', 'xenon'],
 		]);
 		expect((await ForcesRunner.read(xml)).jobs.map((x) => x.id)).toEqual(['masstraffic_xenon_y']);
+	});
+
+	it('keeps an idle job only when its faction owns a read ship or station', async () => {
+		const ships = ForcesRunner.component(
+			'class="ship_m" macro="ship_xen_m_corvette_01_a_macro" owner="xenon" id="[0x60]"'
+		);
+		const jobs =
+			ForcesRunner.job('dummy_job', []) +
+			ForcesRunner.job('masstraffic_hab_x', []) +
+			ForcesRunner.job('xenon_idle_patrol', []);
+		const xml = ForcesRunner.save(ForcesRunner.sector(sector, ships), jobs);
+
+		expect((await ForcesRunner.read(xml, 'all')).jobs.map((x) => [x.id, x.faction])).toEqual([
+			['xenon_idle_patrol', 'xenon'],
+		]);
 	});
 
 	it("takes the faction of a job whose waiting ships have no owner from the job's id", async () => {

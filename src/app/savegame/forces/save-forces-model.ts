@@ -1,11 +1,11 @@
-/** The Xenon and Kha'ak forces in the save: their ships in sectors, their stations and the jobs that spawn their ships. */
+/** The forces of the selected factions in the save: their ships in sectors, their stations and the jobs that spawn their ships. */
 export interface SaveForces {
 	ships: SaveForceShip[];
 	stations: SaveForceStation[];
 	jobs: SaveForceJob[];
 }
 
-/** A Xenon or Kha'ak ship in a sector (wrecks, drones and ships waiting in jobs are not). */
+/** A selected faction's ship in a sector (wrecks, drones and ships waiting in jobs are not). */
 export interface SaveForceShip {
 	id: string;
 	code: string;
@@ -25,7 +25,7 @@ export interface SaveForceShip {
 	job?: string;
 }
 
-/** A Xenon or Kha'ak station in a sector. */
+/** A selected faction's station in a sector. */
 export interface SaveForceStation {
 	/** component id, which ships name as their commander */
 	id: string;
@@ -43,7 +43,7 @@ export interface SaveForceStation {
 	builds: SaveForceBuild[];
 }
 
-/** A ship build queued at a hostile shipyard or wharf. */
+/** A ship build queued at a selected faction's shipyard or wharf. */
 export interface SaveForceBuild {
 	/** the ship macro being built: the macro of the job ship the build's `component` names */
 	macro: string;
@@ -53,10 +53,10 @@ export interface SaveForceBuild {
 	missing: string[];
 }
 
-/** A job that spawns Xenon or Kha'ak ships. */
+/** A job that spawns a selected faction's ships. */
 export interface SaveForceJob {
 	id: string;
-	/** owner of its waiting ships; for a job with none, from the id (`xenon_…`, `khaak_…`, `masstraffic_xenon_…`) */
+	/** owner of its waiting ships; for a job with none, from the id (`xenon_…`, `argon_…`, `masstraffic_xenon_…`), kept only when that faction has ships or stations */
 	faction: string;
 	/** ship components under `job/waiting/ship` */
 	waiting: number;

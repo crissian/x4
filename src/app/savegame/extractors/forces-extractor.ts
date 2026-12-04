@@ -69,10 +69,10 @@ export class ForcesExtractor implements XmlExtractor<SaveForces> {
 				break;
 			}
 			case 'build':
-				this.openStationBuild(path, attrs());
+				this.openStationBuild(path, attrs);
 				break;
 			case 'ware':
-				this.openWare(path, attrs());
+				this.openWare(path, attrs);
 				break;
 		}
 	}
@@ -97,12 +97,14 @@ export class ForcesExtractor implements XmlExtractor<SaveForces> {
 		for (const station of this.stations) {
 			station.builds = this.resolveBuilds(station.builds);
 		}
+		// an idle job's faction is only a guess from its id, so it needs ships or stations of that faction
+		const owners = new Set([...this.ships, ...this.stations].map((x) => x.faction));
 		return {
 			ships: this.ships,
 			stations: this.stations,
 			jobs: this.jobs.flatMap((x) => {
 				const job = this.toJob(x);
-				return job ? [job] : [];
+				return job && (job.waiting > 0 || owners.has(job.faction)) ? [job] : [];
 			}),
 		};
 	}
@@ -187,13 +189,17 @@ export class ForcesExtractor implements XmlExtractor<SaveForces> {
 	}
 
 	/** `station/buildtasks/inprogress/build` (building) or `station/buildtasks/queue/build` (waiting) */
-	private openStationBuild(path: readonly string[], a: XmlAttributes): void {
+	private openStationBuild(path: readonly string[], attrs: () => XmlAttributes): void {
 		const list = path[path.length - 2];
 		if (path[path.length - 3] !== 'buildtasks' || (list !== 'inprogress' && list !== 'queue')) {
 			return;
 		}
 		const station = this.forceStation(path, 3);
-		if (!station || a['type'] !== 'buildship' || !a['component']) {
+		if (!station) {
+			return;
+		}
+		const a = attrs();
+		if (a['type'] !== 'buildship' || !a['component']) {
 			return;
 		}
 		const build: SaveForceBuild = { macro: '', state: list === 'inprogress' ? 'building' : 'waiting', missing: [] };
@@ -203,15 +209,17 @@ export class ForcesExtractor implements XmlExtractor<SaveForces> {
 	}
 
 	/** `build/resources/insufficient/ware` of an open build, or `storage/cargo/ware` of a selected faction's station */
-	private openWare(path: readonly string[], a: XmlAttributes): void {
+	private openWare(path: readonly string[], attrs: () => XmlAttributes): void {
 		if (this.openBuild && path.length === this.openBuild.depth + 3 && path[path.length - 2] === 'insufficient') {
-			if (a['ware']) {
-				this.openBuild.build.missing.push(a['ware']);
+			const ware = attrs()['ware'];
+			if (ware) {
+				this.openBuild.build.missing.push(ware);
 			}
 			return;
 		}
 		const storage = path[path.length - 2] === 'cargo' ? this.ancestor(path, 2) : undefined;
 		if (storage?.kind === 'storage') {
+			const a = attrs();
 			const ware = a['ware'];
 			const amount = SavePosition.num(a['amount']);
 			if (ware && amount > 0) {

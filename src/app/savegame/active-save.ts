@@ -55,7 +55,7 @@ export class ActiveSave {
 	readonly log = this.data<SaveLog>(LogExtractor.KEY);
 	/** The data vaults; undefined for a save read before they were. */
 	readonly vaults = this.data<SaveVaults>(VaultsExtractor.KEY);
-	/** Fleets, station accounts, ownerless ships and hostile ship counts; undefined for a save read before them. */
+	/** Fleets, station accounts and ownerless ships; undefined for a save read before them. */
 	readonly empire = this.data<SaveEmpire>(EmpireExtractor.KEY);
 	/** The ships, stations, build queues and jobs of the selected factions (FORCE_FACTIONS); undefined for a save read before them. */
 	readonly forces = this.data<SaveForces>(ForcesExtractor.KEY);
