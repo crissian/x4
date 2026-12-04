@@ -11,7 +11,7 @@ import type {
 	SaveForces,
 } from '../forces/save-forces-model';
 import { FleetReader, type FleetOwner } from './fleet-reader';
-import type { HostileNode, HostileSectorNode } from './forces-nodes';
+import type { ForceNode, ForceSectorNode } from './forces-nodes';
 import { SavePosition } from './save-position';
 
 /** ship class -> size index */
@@ -44,10 +44,10 @@ export class ForcesExtractor implements XmlExtractor<SaveForces> {
 	/** build -> the component id of the job ship it builds */
 	private readonly buildShips = new Map<SaveForceBuild, string>();
 	private readonly fleets = new FleetReader<SaveForceShip>((path, up) => this.fleetOwner(path, up));
-	/** the open ship `build` of a hostile station, with that element's depth */
+	/** the open ship `build` of a selected faction's station, with that element's depth */
 	private openBuild: { build: SaveForceBuild; depth: number } | undefined;
 	private finished = false;
-	private readonly stack = new ElementStack<HostileNode>((_name, path, attrs) => this.select(path, attrs));
+	private readonly stack = new ElementStack<ForceNode>((_name, path, attrs) => this.select(path, attrs));
 
 	open(name: string, path: readonly string[], attrs: () => XmlAttributes): void {
 		this.fleets.open(name, path, attrs);
@@ -61,7 +61,7 @@ export class ForcesExtractor implements XmlExtractor<SaveForces> {
 				}
 				break;
 			case 'source': {
-				const ship = this.hostileShip(path, 1);
+				const ship = this.forceShip(path, 1);
 				const a = ship ? attrs() : undefined;
 				if (ship && a?.['class'] === 'job' && a['job']) {
 					ship.job = a['job'];
@@ -108,7 +108,7 @@ export class ForcesExtractor implements XmlExtractor<SaveForces> {
 	}
 
 	/** Every component gets a node, so a node's depth tells whether an element is directly inside it. */
-	private select(path: readonly string[], attrs: () => XmlAttributes): HostileNode {
+	private select(path: readonly string[], attrs: () => XmlAttributes): ForceNode {
 		if (path[2] === 'jobs') {
 			// jobs/job/waiting/ship/component: a ship the job still wants, not in a sector
 			if (path.length === 7 && path[4] === 'waiting' && path[5] === 'ship') {
@@ -121,20 +121,20 @@ export class ForcesExtractor implements XmlExtractor<SaveForces> {
 		if (cls === 'sector') {
 			return { kind: 'sector', id: MacroId.of(a['macro'] ?? '') };
 		}
-		const sector = this.stack.nearest((n) => n.kind === 'sector')?.value as HostileSectorNode | undefined;
+		const sector = this.stack.nearest((n) => n.kind === 'sector')?.value as ForceSectorNode | undefined;
 		const owner = a['owner'] ?? '';
-		const hostile = sector !== undefined && this.selects(owner);
+		const selected = sector !== undefined && this.selects(owner);
 		if (cls.startsWith('ship_')) {
-			return { kind: 'ship', hostile: hostile ? this.readShip(a, owner, sector.id) : undefined };
+			return { kind: 'ship', force: selected ? this.readShip(a, owner, sector.id) : undefined };
 		}
 		if (cls === 'station') {
-			return { kind: 'station', hostile: hostile ? this.readStation(a, owner, sector.id) : undefined };
+			return { kind: 'station', force: selected ? this.readStation(a, owner, sector.id) : undefined };
 		}
 		if (cls === 'storage') {
 			// station/connections/connection/component class="storage"
 			const station = this.ancestor(path, 3);
-			if (station?.kind === 'station' && station.hostile) {
-				return { kind: 'storage', station: station.hostile };
+			if (station?.kind === 'station' && station.force) {
+				return { kind: 'storage', station: station.force };
 			}
 		}
 		return { kind: 'other' };
@@ -180,7 +180,9 @@ export class ForcesExtractor implements XmlExtractor<SaveForces> {
 		if (a['id']) {
 			this.jobShips.set(a['id'], macro);
 		}
-		job?.owners.push(a['owner'] ?? '');
+		if (a['owner']) {
+			job?.owners.push(a['owner']);
+		}
 		job?.macros.push(macro);
 	}
 
@@ -190,7 +192,7 @@ export class ForcesExtractor implements XmlExtractor<SaveForces> {
 		if (path[path.length - 3] !== 'buildtasks' || (list !== 'inprogress' && list !== 'queue')) {
 			return;
 		}
-		const station = this.hostileStation(path, 3);
+		const station = this.forceStation(path, 3);
 		if (!station || a['type'] !== 'buildship' || !a['component']) {
 			return;
 		}
@@ -200,7 +202,7 @@ export class ForcesExtractor implements XmlExtractor<SaveForces> {
 		this.openBuild = { build, depth: path.length };
 	}
 
-	/** `build/resources/insufficient/ware` of an open build, or `storage/cargo/ware` of a hostile station */
+	/** `build/resources/insufficient/ware` of an open build, or `storage/cargo/ware` of a selected faction's station */
 	private openWare(path: readonly string[], a: XmlAttributes): void {
 		if (this.openBuild && path.length === this.openBuild.depth + 3 && path[path.length - 2] === 'insufficient') {
 			if (a['ware']) {
@@ -228,24 +230,24 @@ export class ForcesExtractor implements XmlExtractor<SaveForces> {
 	}
 
 	/** The component that is `up` levels above the current element. */
-	private ancestor(path: readonly string[], up: number): HostileNode | undefined {
+	private ancestor(path: readonly string[], up: number): ForceNode | undefined {
 		return this.stack.nearest((_n, depth) => depth === path.length - up)?.value;
 	}
 
-	private hostileShip(path: readonly string[], up: number): SaveForceShip | undefined {
+	private forceShip(path: readonly string[], up: number): SaveForceShip | undefined {
 		const node = this.ancestor(path, up);
-		return node?.kind === 'ship' ? node.hostile : undefined;
+		return node?.kind === 'ship' ? node.force : undefined;
 	}
 
-	private hostileStation(path: readonly string[], up: number): SaveForceStation | undefined {
+	private forceStation(path: readonly string[], up: number): SaveForceStation | undefined {
 		const node = this.ancestor(path, up);
-		return node?.kind === 'station' ? node.hostile : undefined;
+		return node?.kind === 'station' ? node.force : undefined;
 	}
 
-	/** The hostile ship `up` levels above, and the component id of the hostile ship or station there. */
+	/** The selected faction's ship `up` levels above, and the component id of the ship or station there. */
 	private fleetOwner(path: readonly string[], up: number): FleetOwner<SaveForceShip> {
-		const ship = this.hostileShip(path, up);
-		return { ship, id: (ship ?? this.hostileStation(path, up))?.id };
+		const ship = this.forceShip(path, up);
+		return { ship, id: (ship ?? this.forceStation(path, up))?.id };
 	}
 
 	/** Whether the owner's forces are read: any owner but `player` for `'all'`, else the listed ones. */
@@ -258,7 +260,7 @@ export class ForcesExtractor implements XmlExtractor<SaveForces> {
 
 	/** The job if it is a selected faction's: by its waiting ships' owner, else by its id (`masstraffic_` stripped, up to the first `_`). */
 	private toJob({ id, owners, macros }: JobEntry): SaveForceJob | undefined {
-		const faction = ForcesExtractor.mostCommon(owners) ?? ForcesExtractor.factionOfJobId(id);
+		const faction = ForcesExtractor.mostCommon(owners) || ForcesExtractor.factionOfJobId(id);
 		if (!faction || !this.selects(faction)) {
 			return undefined;
 		}

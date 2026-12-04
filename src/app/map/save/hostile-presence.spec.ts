@@ -33,6 +33,11 @@ describe('HostilePresence', () => {
 		}
 	});
 
+	it('ignores the ships of factions outside its own list', () => {
+		const sectors = HostilePresence.build([], [ship('argon', 's1', 0), ship('teladi', 's2', 1)], (x) => x.macro);
+		expect(sectors).toEqual([]);
+	});
+
 	it('groups the stations and ships of each faction by sector', () => {
 		const sectors = HostilePresence.build(
 			[

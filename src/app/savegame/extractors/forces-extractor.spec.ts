@@ -302,6 +302,15 @@ describe('ForcesExtractor', () => {
 		expect((await ForcesRunner.read(xml)).jobs.map((x) => x.id)).toEqual(['masstraffic_xenon_y']);
 	});
 
+	it("takes the faction of a job whose waiting ships have no owner from the job's id", async () => {
+		const ownerless = ForcesRunner.jobShip('[0x70]', 'xen_s_fighter', '');
+		const xml = ForcesRunner.save('', ForcesRunner.job('masstraffic_xenon_z', [ownerless]));
+
+		expect((await ForcesRunner.read(xml)).jobs.map((x) => [x.id, x.faction, x.waiting])).toEqual([
+			['masstraffic_xenon_z', 'xenon', 1],
+		]);
+	});
+
 	it('keeps the stock of a station without cargo empty', async () => {
 		const station = ForcesRunner.component(
 			'class="station" macro="landmarks_kha_nest_01_macro" code="KST-090" owner="khaak" knownto="player" id="[0x90]"',
