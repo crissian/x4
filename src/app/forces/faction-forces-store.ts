@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { LocalStorage } from '../core/services/local-storage';
 import { SaveStationNames } from '../map/save/save-station-names';
 import { ActiveSave, type ActiveSaveStatus } from '../savegame/active-save';
+import { ForceStrength, type SectorStrength } from '../savegame/forces/force-strength';
 import { FleetAssignments } from '../shared/services/data/fleet-assignments-data';
 import { ShipOrders } from '../shared/services/data/ship-orders-data';
 import { FactionService } from '../shared/services/faction.service';
@@ -106,13 +107,23 @@ export class FactionForcesStore {
 	readonly groupByForm = form(this.groupBy);
 	readonly discoveredOnlyForm = form(this.discoveredOnly);
 
-	private readonly filtered = computed<ForceSelection>(() =>
-		ForceSummary.filter(
-			this.forces() ?? { ships: [], stations: [], jobs: [] },
-			this.faction(),
-			this.map()?.sectors ?? [],
-			this.discoveredOnly()
-		)
+	/** The sector the page is narrowed to (`?sector=`, set by the page, not remembered). */
+	readonly sector = signal<string | undefined>(undefined);
+	readonly sectorName: Signal<string | undefined> = computed(() => {
+		const id = this.sector();
+		return id ? (this.sectorService.getEntity(id)?.name ?? id) : undefined;
+	});
+
+	/** The faction's forces everywhere, for the strength map. */
+	private readonly galaxy = computed<ForceSelection>(() => this.select(undefined));
+	/** The faction's forces in the sector, if there is one; jobs are never narrowed. */
+	private readonly filtered = computed<ForceSelection>(() => {
+		const sector = this.sector();
+		return sector ? this.select(sector) : this.galaxy();
+	});
+	/** The strength of the faction in each sector, not narrowed by the sector. */
+	readonly strength: Signal<Map<string, SectorStrength>> = computed(() =>
+		ForceStrength.bySector(this.galaxy().forces.ships, this.galaxy().forces.stations)
 	);
 
 	readonly ships = computed<ForceShipRow[]>(() => ForceShips.rows(this.filtered().forces.ships, this.lookups()));
@@ -161,6 +172,16 @@ export class FactionForcesStore {
 		if (requested && (!present.length || present.some((x) => x.id === requested))) {
 			this.faction.set(requested);
 		}
+	}
+
+	private select(sector: string | undefined): ForceSelection {
+		return ForceSummary.filter(
+			this.forces() ?? { ships: [], stations: [], jobs: [] },
+			this.faction(),
+			this.map()?.sectors ?? [],
+			this.discoveredOnly(),
+			sector
+		);
 	}
 
 	/** A readable name of a job from its id: "xenon_fighter_escort_s_patrol" gives "Xenon fighter escort s patrol". */

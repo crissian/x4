@@ -142,4 +142,53 @@ describe('FactionForcesStore', () => {
 		TestBed.resetTestingModule();
 		expect(create({ map: MAP, forces: FORCES }, {}, 'reload-needed').status()).toBe('ready');
 	});
+
+	describe('sector', () => {
+		const AT = (id: string, faction: string, sector: string) => ({
+			id,
+			code: id,
+			faction,
+			macro: 'm',
+			size: 1,
+			sector,
+		});
+		const SECTORED = {
+			ships: [AT('s1', 'xenon', 'sec_a'), AT('s2', 'xenon', 'sec_a'), AT('s3', 'xenon', 'sec_b')],
+			stations: [],
+			jobs: [{ id: 'xenon_patrol', faction: 'xenon', waiting: 2 }],
+		};
+
+		it('strength stays galaxy-wide while the tables narrow to the sector', () => {
+			const store = create({ map: MAP, forces: SECTORED });
+			expect(store.ships().length).toBe(3);
+			store.sector.set('sec_b');
+			TestBed.tick();
+			expect(store.ships().map((x) => x.id)).toEqual(['s3']);
+			expect(store.shipRows().length).toBe(1);
+			expect(store.groups().length).toBe(1);
+			expect(store.summary().ships).toBe(1);
+			expect(store.jobs().length).toBe(1);
+			expect([...store.strength().keys()].sort()).toEqual(['sec_a', 'sec_b']);
+			expect(store.strength().get('sec_a')?.strength).toBe(6);
+		});
+
+		it('a sector with nothing of the faction gives empty tables', () => {
+			const store = create({ map: MAP, forces: SECTORED });
+			store.sector.set('sec_z');
+			TestBed.tick();
+			expect(store.ships()).toEqual([]);
+			expect(store.stations()).toEqual([]);
+			expect(store.summary().ships).toBe(0);
+			expect(store.summary().hidden).toBe(0);
+			expect(store.strength().size).toBe(2);
+		});
+
+		it('names the sector, if there is one', () => {
+			const store = create({ map: MAP, forces: SECTORED });
+			expect(store.sectorName()).toBeUndefined();
+			store.sector.set('cluster_01_sector001');
+			expect(store.sectorName()).toBeTruthy();
+			expect(store.sectorName()).not.toBe('cluster_01_sector001');
+		});
+	});
 });

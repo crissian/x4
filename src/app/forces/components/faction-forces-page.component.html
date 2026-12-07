@@ -58,6 +58,36 @@
 			@if (summary.hidden > 0) {
 				<p class="mt-2 text-sm text-fg-muted" i18n>{{ summary.hidden }} hidden by Discovered only</p>
 			}
+			<div class="mt-3 max-w-sm">
+				<app-heat-map
+					palette="positive"
+					[values]="values()"
+					[scale]="scale()"
+					[centre]="store.sector()"
+					[format]="format"
+					lowLabel="Weak"
+					i18n-lowLabel
+					highLabel="Strong"
+					i18n-highLabel
+					[mapLabel]="mapLabel()"
+					(sectorClick)="narrowTo($event)"
+				/>
+				@if (store.sectorName(); as name) {
+					<button
+						type="button"
+						data-sector-chip
+						class="mt-2 rounded-full border border-line-strong px-2 py-0.5 text-sm"
+						title="Show every sector"
+						i18n-title
+						(click)="narrowTo(null)"
+						i18n
+					>
+						× {{ name }}
+					</button>
+				} @else {
+					<p class="mt-1 text-sm text-fg-muted" i18n>Click a sector to narrow the page to it.</p>
+				}
+			</div>
 			<app-tabs class="mt-4 block" label="Faction Forces" i18n-label [tabs]="tabs()" [(selected)]="store.tab">
 				@if (store.tab() === 'ships') {
 					<app-force-ships />

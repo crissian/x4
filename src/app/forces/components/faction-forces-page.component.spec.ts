@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { Router, provideRouter } from '@angular/router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SavegameSummary } from '../../savegame/savegame-model';
 import { SavegameStore } from '../../savegame/savegame-store';
 import { ShipListService } from '../../shared/services/ship-list.service';
@@ -10,7 +10,7 @@ import FactionForcesPageComponent from './faction-forces-page.component';
 describe('FactionForcesPageComponent', () => {
 	const SECTOR = 'cluster_01_sector001';
 
-	function render(forces: unknown, status = 'ok', stations: unknown[] = []) {
+	function render(forces: unknown, status = 'ok', stations: unknown[] = [], sector?: string) {
 		const active = signal({
 			id: 'x',
 			info: { saveName: 'Probe', gameTime: 3600 },
@@ -27,6 +27,7 @@ describe('FactionForcesPageComponent', () => {
 			providers: [provideRouter([]), { provide: SavegameStore, useValue: { active, status: () => status } }],
 		});
 		const fixture = TestBed.createComponent(FactionForcesPageComponent);
+		fixture.componentRef.setInput('sector', sector);
 		fixture.detectChanges();
 		return fixture.nativeElement as HTMLElement;
 	}
@@ -206,5 +207,60 @@ describe('FactionForcesPageComponent', () => {
 		const href = page.querySelector<HTMLAnchorElement>('a[href^="/map"]')?.getAttribute('href');
 		expect(href).toContain('mode=forces');
 		expect(href).toContain('faction=khaak');
+	});
+
+	describe('strength map', () => {
+		const OTHER = 'cluster_01_sector002';
+		const FORCES = {
+			ships: [
+				{ id: 's1', code: 'A', faction: 'xenon', macro: 'm', size: 1, sector: SECTOR },
+				{ id: 's2', code: 'B', faction: 'xenon', macro: 'm', size: 3, sector: OTHER },
+				{ id: 's3', code: 'C', faction: 'khaak', macro: 'm', size: 0, sector: SECTOR },
+			],
+			stations: [],
+			jobs: [{ id: 'xenon_patrol', faction: 'xenon', waiting: 3 }],
+		};
+		const jobsTab = (page: HTMLElement) =>
+			[...page.querySelectorAll('[role="tab"]')].find((x) => x.textContent?.includes('Jobs'))!.textContent;
+
+		it('shows the strength of the faction above the tabs', () => {
+			const page = render(FORCES);
+			const map = page.querySelector('app-heat-map')!;
+			expect(map.compareDocumentPosition(page.querySelector('app-tabs')!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+			expect(map.querySelector('[role="region"]')?.getAttribute('aria-label')).toContain('Xenon');
+			const cell = (id: string) => map.querySelector(`[data-sector="${id}"]`)?.getAttribute('aria-label');
+			expect(cell(SECTOR)).toContain('strength 3');
+			expect(cell(SECTOR)).toContain('M 1');
+			expect(cell(OTHER)).toContain('strength 30');
+			expect(cell(OTHER)).toContain('XL 1');
+		});
+
+		it('navigates to the sector, keeping the faction, when a sector is clicked', () => {
+			const page = render(FORCES);
+			const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+			page.querySelector(`[data-sector="${OTHER}"]`)!.dispatchEvent(
+				new KeyboardEvent('keydown', { key: 'Enter' })
+			);
+			expect(navigate).toHaveBeenCalledOnce();
+			expect(navigate.mock.calls[0][1]?.queryParams).toEqual({ faction: 'xenon', sector: OTHER });
+		});
+
+		it('narrows the tables to the sector, shows a chip that removes it, and keeps the jobs', () => {
+			const page = render(FORCES, 'ok', [], OTHER);
+			expect(page.querySelectorAll('app-force-ships tbody tr').length).toBe(1);
+			expect(jobsTab(page)).toContain('1');
+			const chip = page.querySelector<HTMLButtonElement>('[data-sector-chip]')!;
+			expect(chip.textContent).toContain('×');
+			expect(page.querySelector('app-heat-map')!.querySelectorAll('[data-sector]').length).toBe(2);
+			const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+			chip.click();
+			expect(navigate.mock.calls[0][1]?.queryParams).toEqual({ faction: 'xenon', sector: null });
+		});
+
+		it('shows no chip and every ship without a sector', () => {
+			const page = render(FORCES);
+			expect(page.querySelector('[data-sector-chip]')).toBeNull();
+			expect(page.querySelectorAll('app-force-ships tbody tr').length).toBe(2);
+		});
 	});
 });

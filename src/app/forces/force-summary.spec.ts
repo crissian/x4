@@ -77,6 +77,28 @@ describe('ForceSummary', () => {
 		expect(k.hidden).toBe(1);
 	});
 
+	it('narrows ships and stations to a sector, not jobs, and does not count them as hidden', () => {
+		const h: SaveForces = {
+			ships: [ship('[0x1]'), ship('[0x2]', { sector: 'sec_b' }), ship('[0x3]', { sector: 'sec_c' })],
+			stations: [
+				station('S1'),
+				station('S2', { sector: 'sec_b' }),
+				station('S3', { sector: 'sec_c', known: false }),
+			],
+			jobs: [{ id: 'j1', faction: 'xenon', waiting: 1 }],
+		};
+		const sectors = [sector('sec_a', true), sector('sec_b', true), sector('sec_c', false)];
+		const r = ForceSummary.filter(h, 'xenon', sectors, false, 'sec_b');
+		expect(r.forces.ships.map((s) => s.id)).toEqual(['[0x2]']);
+		expect(r.forces.stations.map((s) => s.id)).toEqual(['S2']);
+		expect(r.forces.jobs.length).toBe(1);
+		expect(r.hidden).toBe(0);
+		const d = ForceSummary.filter(h, 'xenon', sectors, true, 'sec_a');
+		expect(d.forces.ships.map((s) => s.id)).toEqual(['[0x1]']);
+		expect(d.hidden).toBe(0);
+		expect(ForceSummary.filter(h, 'xenon', sectors, true, 'sec_c').hidden).toBe(2);
+	});
+
 	it('counts fleets as commanders with at least one listed subordinate, stations included', () => {
 		const h: SaveForces = {
 			ships: [

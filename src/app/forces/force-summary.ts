@@ -4,17 +4,21 @@ import type { ForceSelection, ForceShipRow, ForceStationRow, ForceSummary as Sum
 
 /** Filters the forces of the page and sums them up. */
 export class ForceSummary {
-	/** The chosen faction's forces; `discoveredOnly` drops what the player has not found, counted in `hidden`. Jobs are kept. */
+	/**
+	 * The chosen faction's forces; `discoveredOnly` drops what the player has not found, counted in `hidden`. Jobs are kept.
+	 * With a `sector`, the ships and stations elsewhere are dropped, and are not counted as hidden.
+	 */
 	static filter(
 		forces: SaveForces,
 		faction: string,
 		sectors: readonly SaveSector[],
-		discoveredOnly: boolean
+		discoveredOnly: boolean,
+		sector?: string
 	): ForceSelection {
 		const known = new Set(sectors.filter((s) => s.known).map((s) => s.id));
 		const ofFaction = {
-			ships: forces.ships.filter((s) => s.faction === faction),
-			stations: forces.stations.filter((s) => s.faction === faction),
+			ships: forces.ships.filter((s) => s.faction === faction && (!sector || s.sector === sector)),
+			stations: forces.stations.filter((s) => s.faction === faction && (!sector || s.sector === sector)),
 			jobs: forces.jobs.filter((j) => j.faction === faction),
 		};
 		if (!discoveredOnly) {
