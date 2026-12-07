@@ -5,7 +5,7 @@ import type { FactionSelection } from '../forces/force-factions';
 import { ForcesExtractor } from './forces-extractor';
 
 class ForcesRunner {
-	static async read(xml: string, selection?: FactionSelection): Promise<SaveForces> {
+	static async read(xml: string, selection: FactionSelection = ['xenon', 'khaak']): Promise<SaveForces> {
 		const stream = new ReadableStream<string>({
 			start(controller) {
 				controller.enqueue(xml);

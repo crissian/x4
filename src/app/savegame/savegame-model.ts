@@ -1,4 +1,4 @@
-export const SAVEGAME_SCHEMA_VERSION = 10;
+export const SAVEGAME_SCHEMA_VERSION = 11;
 
 export interface SavegameExtension {
 	id: string;
@@ -41,7 +41,7 @@ export type SavegameErrorCode = 'not-a-savegame' | 'invalid-xml' | 'truncated' |
 export class SavegameError extends Error {
 	constructor(
 		readonly code: SavegameErrorCode,
-		message: string,
+		message: string
 	) {
 		super(message);
 		this.name = 'SavegameError';

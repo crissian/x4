@@ -10,7 +10,10 @@ describe('FactionDetailComponent', () => {
 	const FORCES = {
 		ships: [{ id: 's1', code: 'A', faction: 'xenon', macro: 'm', size: 1, sector: 'sec' }],
 		stations: [],
-		jobs: [{ id: 'argon_patrol', faction: 'argon', waiting: 1 }],
+		jobs: [
+			{ id: 'argon_patrol', faction: 'argon', waiting: 1 },
+			{ id: 'player_patrol', faction: 'player', waiting: 1 },
+		],
 	};
 
 	function render(id: string, data: Record<string, unknown> | null = { forces: FORCES }) {
@@ -32,8 +35,10 @@ describe('FactionDetailComponent', () => {
 		expect(link?.getAttribute('href')).toContain('faction=xenon');
 	});
 
-	it('hides the link for a faction outside the selection, and without a save', () => {
-		expect(render('argon').querySelector('a[href*="/forces"]')).toBeNull();
+	it('links every faction but the player, and hides the link without a save', () => {
+		expect(render('argon').querySelector('a[href*="/forces"]')?.getAttribute('href')).toContain('faction=argon');
+		TestBed.resetTestingModule();
+		expect(render('player').querySelector('a[href*="/forces"]')).toBeNull();
 		TestBed.resetTestingModule();
 		expect(render('xenon', null).querySelector('a[href*="/forces"]')).toBeNull();
 	});
