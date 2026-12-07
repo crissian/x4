@@ -10,6 +10,9 @@
 					<option value="sunlight" i18n>Sunlight</option>
 					<option value="security" i18n>Security</option>
 					<option value="resource" i18n>Resource</option>
+					@if (store.saveActive()) {
+						<option value="forces" i18n>Forces</option>
+					}
 				</select>
 			</label>
 
@@ -22,6 +25,20 @@
 				>
 					@for (ware of store.resourceWares; track ware.id) {
 						<option [value]="ware.id">{{ ware.name }}</option>
+					}
+				</select>
+			} @else if (store.mode() === 'forces' && store.forceFactions().length) {
+				<select
+					class="input w-auto text-sm font-normal"
+					aria-label="Faction"
+					i18n-aria-label
+					#factionSelect
+					(change)="selectFaction(factionSelect.value)"
+				>
+					@for (item of store.forceFactions(); track item.id) {
+						<option [value]="item.id" [selected]="item.id === store.forcesFaction()">
+							{{ item.name }}
+						</option>
 					}
 				</select>
 			}
@@ -43,14 +60,18 @@
 						DLC ({{ store.shownVersionCount() }}/{{ gameVersions.length }})
 					</button>
 					@if (versionsOpen()) {
-						<div class="absolute right-0 z-20 mt-1 w-56 rounded-md border border-line bg-raised p-2 shadow-lg">
+						<div
+							class="absolute right-0 z-20 mt-1 w-56 rounded-md border border-line bg-raised p-2 shadow-lg"
+						>
 							@for (name of gameVersions; track $index) {
 								<label class="flex items-center gap-2 py-0.5">
 									<input type="checkbox" [formField]="store.versionsForm[$index]" />
 									{{ name }}
 								</label>
 							}
-							<button type="button" class="link-button mt-1" (click)="versionsOpen.set(false)" i18n>Close</button>
+							<button type="button" class="link-button mt-1" (click)="versionsOpen.set(false)" i18n>
+								Close
+							</button>
 						</div>
 					}
 				</div>

@@ -27,6 +27,13 @@
 		@if (store.mode() === 'resource') {
 		<dt class="text-slate-400">{{ store.wareName(store.resource()) }}</dt>
 		<dd>{{ store.resourceAmount(sector) | number }}</dd>
+		} @if (store.mode() === 'forces') { @let forces = store.forceStrengthOf(sector);
+		<dt class="text-slate-400" i18n>Strength</dt>
+		<dd>{{ forces?.strength ?? 0 | number }}</dd>
+		<dt class="text-slate-400" i18n>Ships</dt>
+		<dd>{{ shipSizes(forces) || '-' }}</dd>
+		<dt class="text-slate-400" i18n>Stations</dt>
+		<dd>{{ forces?.stations ?? 0 | number }}</dd>
 		}
 	</dl>
 	@if (store.saveActive()) {

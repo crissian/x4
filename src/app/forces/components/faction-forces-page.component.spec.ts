@@ -180,4 +180,31 @@ describe('FactionForcesPageComponent', () => {
 		);
 		expect(page.querySelector('app-stat-tile')).toBeNull();
 	});
+
+	it('links to the galaxy map colored by the chosen faction', () => {
+		localStorage.setItem('forces-faction', JSON.stringify('khaak'));
+		const page = render({
+			ships: [
+				{ id: 's1', code: 'A', faction: 'khaak', macro: 'm', size: 1, sector: SECTOR },
+				{ id: 's2', code: 'B', faction: 'xenon', macro: 'm', size: 1, sector: SECTOR },
+			],
+			stations: [],
+			jobs: [],
+		});
+		const href = page.querySelector<HTMLAnchorElement>('a[href^="/map"]')?.getAttribute('href');
+		expect(href).toContain('mode=forces');
+		expect(href).toContain('faction=khaak');
+	});
+
+	it('links to the galaxy map with the faction it fell back to', () => {
+		localStorage.setItem('forces-faction', JSON.stringify('argon'));
+		const page = render({
+			ships: [{ id: 's1', code: 'A', faction: 'khaak', macro: 'm', size: 1, sector: SECTOR }],
+			stations: [],
+			jobs: [],
+		});
+		const href = page.querySelector<HTMLAnchorElement>('a[href^="/map"]')?.getAttribute('href');
+		expect(href).toContain('mode=forces');
+		expect(href).toContain('faction=khaak');
+	});
 });
