@@ -188,6 +188,40 @@ describe('MapComponent', () => {
 				expect(fixture.debugElement.injector.get(MapStore).forcesFaction()).toBe('khaak');
 			});
 
+			it('opens colored by owner for ?mode=forces without a save', async () => {
+				const { fixture, element } = await setup();
+				fixture.componentRef.setInput('mode', 'forces');
+				await fixture.whenStable();
+				expect((colorBy(element) as HTMLSelectElement).value).toBe('owner');
+				expect(fixture.debugElement.injector.get(MapStore).mode()).toBe('owner');
+				expect(element.querySelector('app-map-legend')!.textContent).not.toContain('strength');
+			});
+
+			it('goes back to coloring by owner when the save is closed in Forces mode', async () => {
+				localStorage.removeItem('map-discovered-only');
+				const active = signal<object | null>({ id: 'x', data });
+				const activeId = signal<string | null>('x');
+				TestBed.configureTestingModule({
+					providers: [
+						provideRouter([]),
+						{ provide: SavegameStore, useValue: { active, activeId, status: () => 'ok' } },
+					],
+				});
+				const fixture = TestBed.createComponent(MapComponent);
+				fixture.componentRef.setInput('mode', 'forces');
+				await fixture.whenStable();
+				await LazyValue.settled();
+				await fixture.whenStable();
+				const element = fixture.nativeElement as HTMLElement;
+				expect((colorBy(element) as HTMLSelectElement).value).toBe('forces');
+
+				active.set(null);
+				activeId.set(null);
+				await fixture.whenStable();
+				expect((colorBy(element) as HTMLSelectElement).value).toBe('owner');
+				expect(fixture.debugElement.injector.get(MapStore).settings().mode).toBe('owner');
+			});
+
 			async function inForces(save: object = data, status: SavegameStatus = 'ok') {
 				const result = await withSave(save, status);
 				const store = result.fixture.debugElement.injector.get(MapStore);

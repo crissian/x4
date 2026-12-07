@@ -86,7 +86,11 @@ export class MapStore {
 		search: '',
 	});
 	readonly settingsForm = form(this.settings);
-	readonly mode = computed(() => this.settings().mode);
+	/** The color mode in use: forces mode needs a save with map data, so it shows owners until one is loaded. */
+	readonly mode = computed(() => {
+		const mode = this.settings().mode;
+		return mode === 'forces' && !this.save.active() ? 'owner' : mode;
+	});
 	readonly resource = computed(() => this.settings().resource);
 
 	/** Content packs shown on the map, indexed by version; stored as the list of shown versions. */
@@ -381,6 +385,13 @@ export class MapStore {
 	});
 
 	constructor() {
+		// forces mode is only offered with a save: without one (none opened, or it was closed) go back to owners;
+		// a save still loading keeps it, so `?mode=forces` works when the save loads after it
+		effect(() => {
+			if (this.settings().mode === 'forces' && !this.save.active() && !this.save.pending()) {
+				untracked(() => this.settings.update((settings) => ({ ...settings, mode: 'owner' })));
+			}
+		});
 		// a picked ship sets the travel speed and drive charge; an own ship also its sector as the start
 		effect(() => {
 			const key = this.routeShip();

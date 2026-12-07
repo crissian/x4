@@ -214,6 +214,14 @@ describe('MapStore', () => {
 		});
 	});
 
+	it('colors by owner in forces mode without a save', () => {
+		const store = setup();
+		store.settings.update((x) => ({ ...x, mode: 'forces' }));
+		expect(store.mode()).toBe('owner');
+		TestBed.tick();
+		expect(store.settings().mode).toBe('owner');
+	});
+
 	it('without a save equals the game-start map', () => {
 		const store = setup();
 		const stations = TestBed.inject(MapStations);
