@@ -48,6 +48,10 @@ export default class MapComponent {
 	readonly to = input<string>();
 	/** A layer to show with its panel, from the `?layer=` query parameter: `vaults`. */
 	readonly layer = input<string>();
+	/** How to color the sectors, from the `?mode=` query parameter: `forces`. */
+	readonly mode = input<string>();
+	/** The faction whose strength forces mode shows, from the `?faction=` query parameter. */
+	readonly faction = input<string>();
 
 	protected readonly gameVersions = GAME_VERSIONS;
 	protected readonly versionsOpen = signal(false);
@@ -91,6 +95,20 @@ export default class MapComponent {
 			}
 		});
 
+		effect(() => {
+			const mode = this.mode();
+			const faction = this.faction();
+			if (mode === 'forces' || faction) {
+				untracked(() =>
+					this.store.settings.update((settings) => ({
+						...settings,
+						...(mode === 'forces' ? { mode } : {}),
+						...(faction ? { faction } : {}),
+					}))
+				);
+			}
+		});
+
 		// picking a sector name in the search box selects it
 		effect(() => {
 			const sector = this.store.sectorByName(this.store.settings().search);
@@ -105,6 +123,10 @@ export default class MapComponent {
 		if (tab === 'mining') {
 			this.store.settings.update((settings) => ({ ...settings, mode: 'resource' }));
 		}
+	}
+
+	protected selectFaction(faction: string) {
+		this.store.settings.update((settings) => ({ ...settings, faction }));
 	}
 
 	protected clearSelection() {

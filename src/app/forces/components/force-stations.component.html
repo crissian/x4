@@ -1,0 +1,9 @@
+<app-data-grid
+	[data]="store.stations()"
+	[columns]="columns"
+	[cells]="{ sectorName: sectorCell }"
+	[trackBy]="trackBy"
+	[compact]="true"
+	storageKey="force-stations"
+/>
+<ng-template #sectorCell let-row><app-sector-map-link [sector]="row.sector" [name]="row.sectorName" /></ng-template>

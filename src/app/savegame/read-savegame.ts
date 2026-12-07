@@ -4,6 +4,7 @@ import { XmlScanError } from '../core/xml/xml-stream-scanner';
 import { BlueprintsExtractor } from './extractors/blueprints-extractor';
 import { DiplomacyExtractor } from './extractors/diplomacy-extractor';
 import { EmpireExtractor } from './extractors/empire-extractor';
+import { ForcesExtractor } from './extractors/forces-extractor';
 import { TerraformingExtractor } from './extractors/terraforming-extractor';
 import { InfoExtractor } from './extractors/info-extractor';
 import { MapExtractor } from './extractors/map-extractor';
@@ -68,11 +69,16 @@ export class SavegameReader {
 			new LogExtractor(),
 			new VaultsExtractor(),
 			new EmpireExtractor(),
+			new ForcesExtractor(),
 			new DiplomacyExtractor(),
 			new TerraformingExtractor(),
 		];
 		try {
-			const opened = await TextStream.open(bytes, { size: options.size, onProgress: options.onProgress, keepGzip: true });
+			const opened = await TextStream.open(bytes, {
+				size: options.size,
+				onProgress: options.onProgress,
+				keepGzip: true,
+			});
 			const results = await XmlExtractorRunner.run(opened.text, extractors, (key, result) => {
 				if (key === InfoExtractor.KEY && result) {
 					options.onInfo?.(result as SavegameInfo);

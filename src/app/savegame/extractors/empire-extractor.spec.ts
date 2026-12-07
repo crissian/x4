@@ -177,10 +177,6 @@ describe('EmpireExtractor', () => {
 				z: -47.5,
 			},
 		]);
-		expect(empire.hostileShips).toEqual({
-			xenon: { cluster_01_sector001: [2, 0, 0, 1] },
-			khaak: { cluster_01_sector001: [0, 1, 0, 0] },
-		});
 		// drones are not ships of the fleet
 		expect(empire.ships).toEqual([]);
 	});

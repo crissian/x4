@@ -49,6 +49,18 @@
 					<span i18n>little</span><span i18n>a lot</span>
 				</div>
 			}
+			@case ('forces') {
+				@if (store.forcesStatus() === 'reload-needed') {
+					<div class="text-slate-400" i18n>Reload this save to see the faction forces</div>
+				} @else if (store.forcesStatus() === 'ready') {
+					<div class="mb-1 font-semibold text-white" i18n>{{ forcesFactionName() }} strength</div>
+					<div class="h-2.5 w-48 rounded-sm" [style.background]="gradients.forces"></div>
+					<div class="flex w-48 justify-between text-slate-400">
+						<span i18n>little</span><span i18n>a lot</span>
+					</div>
+					<div class="mt-1 text-slate-400">{{ weightsLabel }}</div>
+				}
+			}
 		}
 		<div class="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 border-t border-white/10 pt-1.5 text-slate-400">
 			<span i18n><span class="mr-1 inline-block h-0.5 w-4 bg-slate-200 align-middle"></span>Jump gate</span>

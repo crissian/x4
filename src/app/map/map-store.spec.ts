@@ -9,7 +9,7 @@ import { FactionService } from '../shared/services/faction.service';
 import { MAP_PROVIDERS } from './map-providers';
 import { MapSaveTesting } from './map-save-testing';
 import { MapStations } from './map-stations';
-import { MapStore } from './map-store';
+import { MapStore, NEUTRAL } from './map-store';
 import { MapSaveLayer } from './save/map-save-layer';
 
 describe('MapStore', () => {
@@ -113,6 +113,113 @@ describe('MapStore', () => {
 			TestBed.inject(MapSaveLayer).discoveredOnly.set(true);
 			expect(sectorsOf()).toEqual(new Set([known]));
 		});
+
+		describe('in forces mode', () => {
+			const C = 'cluster_27_sector001';
+			const ship = (faction: string, size: number, sector: string, id = `${faction}-${size}-${sector}`) => ({
+				id,
+				code: id,
+				faction,
+				macro: 'm',
+				size,
+				sector,
+			});
+			const ships = (count: number, faction: string, size: number, sector: string) =>
+				Array.from({ length: count }, (_, i) => ship(faction, size, sector, `${faction}-${sector}-${i}`));
+
+			async function loadForces(forces: object, known = { A: true, B: true, C: true }) {
+				const testing = new MapSaveTesting();
+				await testing.load(
+					{
+						sectors: [
+							{ id: A, owner: 'argon', contested: false, known: known.A },
+							{ id: B, owner: 'argon', contested: false, known: known.B },
+							{ id: C, owner: 'argon', contested: false, known: known.C },
+						],
+					},
+					{ forces: { ships: [], stations: [], jobs: [], ...forces } }
+				);
+				const store = TestBed.inject(MapStore);
+				store.settings.update((x) => ({ ...x, mode: 'forces' }));
+				return store;
+			}
+
+			it("shades sectors by the faction's strength in forces mode", async () => {
+				const store = await loadForces({
+					ships: [ship('xenon', 3, A), ...ships(2, 'xenon', 0, B), ship('khaak', 3, C)],
+				});
+				const a = store.fills().get(A)!;
+				const b = store.fills().get(B)!;
+				expect(a.fill).toBe('#ef4444');
+				expect(b.fill).toBe('#ef4444');
+				expect(a.opacity).toBeGreaterThan(b.opacity);
+				// Kha'ak ships do not count for Xenon
+				expect(store.fills().get(C)?.fill).toBe(NEUTRAL);
+				expect(store.forceStrengthOf(store.shapeById.get(A)!.sector)).toEqual({
+					strength: 30,
+					ships: [0, 0, 0, 1],
+					stations: 0,
+				});
+			});
+
+			it('falls back to xenon, then the first faction', async () => {
+				const store = await loadForces({ ships: [ship('xenon', 0, A), ship('argon', 0, B)] });
+				store.settings.update((x) => ({ ...x, faction: 'khaak' }));
+				expect(store.forcesFaction()).toBe('xenon');
+				store.settings.update((x) => ({ ...x, faction: 'argon' }));
+				expect(store.forcesFaction()).toBe('argon');
+				expect(store.forceFactions().map((x) => x.id)).toEqual(['argon', 'xenon']);
+			});
+
+			it('falls back to the first faction by name without xenon', async () => {
+				const store = await loadForces({ ships: [ship('khaak', 0, A), ship('argon', 0, B)] });
+				expect(store.forcesFaction()).toBe('argon');
+				expect(store.fills().get(B)?.fill).toBe('#ef4444');
+				expect(store.fills().get(A)?.fill).toBe(NEUTRAL);
+			});
+
+			it('ignores hidden sectors for the scale', async () => {
+				const store = await loadForces(
+					{ ships: [ship('xenon', 0, A), ...ships(30, 'xenon', 3, C)] },
+					{ A: true, B: true, C: false }
+				);
+				TestBed.inject(MapSaveLayer).discoveredOnly.set(true);
+				expect(store.forceStrength().has(C)).toBe(false);
+				expect(store.fills().get(A)?.opacity).toBeCloseTo(0.95);
+			});
+
+			it('leaves every sector neutral when the faction has no ships', async () => {
+				const store = await loadForces({
+					stations: [
+						{
+							id: 'st',
+							code: 'ST',
+							faction: 'xenon',
+							macro: 'm',
+							sector: A,
+							known: true,
+							wreck: false,
+							stock: {},
+							builds: [],
+						},
+					],
+				});
+				expect(store.forcesFaction()).toBe('xenon');
+				for (const { fill, opacity } of store.fills().values()) {
+					expect(fill).toBe(NEUTRAL);
+					expect(Number.isFinite(opacity)).toBe(true);
+				}
+				expect(store.forceStrengthOf(store.shapeById.get(A)!.sector)?.stations).toBe(1);
+			});
+		});
+	});
+
+	it('colors by owner in forces mode without a save', () => {
+		const store = setup();
+		store.settings.update((x) => ({ ...x, mode: 'forces' }));
+		expect(store.mode()).toBe('owner');
+		TestBed.tick();
+		expect(store.settings().mode).toBe('owner');
 	});
 
 	it('without a save equals the game-start map', () => {

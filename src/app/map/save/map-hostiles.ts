@@ -42,7 +42,10 @@ export class MapHostiles {
 	);
 	readonly layersForm = form(this.layers);
 
-	/** A save with map data is active (ship counts need the empire data too, stations don't). */
+	/** Whether the save has the hostile ship data (reload-needed: it was read before it was extracted). */
+	readonly shipStatus = this.activeSave.statusOf(this.activeSave.forces);
+
+	/** A save with map data is active (ship counts need the hostiles data too, stations don't). */
 	readonly active = computed(() => !!this.activeSave.map());
 
 	/** Every faction presence in the drawn sectors, by sector name, Xenon first. */
@@ -56,7 +59,7 @@ export class MapHostiles {
 		const drawn = this.store.drawnIds();
 		return HostilePresence.build(
 			map.stations,
-			this.activeSave.empire()?.hostileShips ?? {},
+			this.activeSave.forces()?.ships ?? [],
 			(x) => names.get(x.macro) ?? x.macro,
 			(x) => !hide || x.known
 		)

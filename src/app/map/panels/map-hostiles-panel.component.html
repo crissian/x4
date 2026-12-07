@@ -10,6 +10,7 @@
 			<span class="inline-block size-2.5 rounded-full" [style.background]="colors.khaak"></span>
 			<ng-container i18n>Show Kha'ak on map</ng-container>
 		</label>
+		<a routerLink="/forces" class="ml-auto" i18n>Details</a>
 	</div>
 	<table class="table text-sm">
 		<tbody>
@@ -43,8 +44,12 @@
 			}
 		</tbody>
 	</table>
-	<!-- prettier-ignore -->
-	<p class="mt-2 text-xs text-fg-muted" i18n> Stations and ships as of save time; ship counts need a save loaded with this version. </p>
+	@if (hostiles.shipStatus() === 'reload-needed') {
+		<p class="mt-2 text-sm">
+			<a routerLink="/saves" i18n>Reload this save to see Xenon and Kha'ak ships</a>
+		</p>
+	}
+	<p class="mt-2 text-xs text-fg-muted" i18n>Stations and ships as of save time.</p>
 } @else {
 	<p class="text-sm text-fg-muted">
 		<a routerLink="/saves" i18n>Load a save</a>

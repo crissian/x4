@@ -1,0 +1,26 @@
+<label class="text-sm">
+	<ng-container i18n>Group by</ng-container>
+	<select id="forces-group-by" class="input ml-2 w-auto" [formField]="groupForm">
+		<option value="sector" i18n>Sector</option>
+		<option value="order" i18n>Order</option>
+		<option value="fleet" i18n>Fleet</option>
+	</select>
+</label>
+<app-data-grid
+	class="mt-4 block"
+	[data]="store.shipRows()"
+	[columns]="columns()"
+	[cells]="{ name: nameCell, sectorName: sectorCell }"
+	[trackBy]="trackBy"
+	[compact]="true"
+	storageKey="force-ships"
+/>
+<ng-template #nameCell let-row>
+	<span class="inline-block" [style.padding-left.rem]="row.depth * 1.25">
+		@if (row.depth) {
+			<span class="text-fg-muted" aria-hidden="true">↳ </span>
+		}
+		{{ row.name }}
+	</span>
+</ng-template>
+<ng-template #sectorCell let-row><app-sector-map-link [sector]="row.sector" [name]="row.sectorName" /></ng-template>

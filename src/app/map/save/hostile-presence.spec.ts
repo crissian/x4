@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import type { SaveForceShip } from '../../savegame/forces/save-forces-model';
 import type { SaveStation } from '../../savegame/map/save-map-model';
+import { FORCE_FACTIONS } from '../../savegame/forces/force-factions';
 import { HostilePresence } from './hostile-presence';
 
 describe('HostilePresence', () => {
+	const ship = (faction: string, sector: string, size: number): SaveForceShip => ({
+		id: `[0x${size}]`,
+		code: 'ABC-123',
+		faction,
+		macro: 'ship_xen_s_fighter_01_a',
+		size,
+		sector,
+	});
 	const station = (owner: string, macro: string, sector: string, extra: Partial<SaveStation> = {}): SaveStation => ({
 		code: macro,
 		macro,
@@ -13,6 +23,19 @@ describe('HostilePresence', () => {
 		known: true,
 		modules: [],
 		...extra,
+	});
+
+	it("keeps the map's factions inside the read selection", () => {
+		if (FORCE_FACTIONS !== 'all') {
+			for (const faction of HostilePresence.FACTIONS) {
+				expect(FORCE_FACTIONS).toContain(faction);
+			}
+		}
+	});
+
+	it('ignores the ships of factions outside its own list', () => {
+		const sectors = HostilePresence.build([], [ship('argon', 's1', 0), ship('teladi', 's2', 1)], (x) => x.macro);
+		expect(sectors).toEqual([]);
 	});
 
 	it('groups the stations and ships of each faction by sector', () => {
@@ -26,7 +49,12 @@ describe('HostilePresence', () => {
 				station('khaak', 'landmarks_kha_nest_01', 's3', { known: false }),
 				station('argon', 'station_arg_shipyard', 's1'),
 			],
-			{ xenon: { s1: [3, 1, 0, 0], s4: [0, 0, 1, 1] } },
+			[
+				...[0, 0, 0, 1].map((size) => ship('xenon', 's1', size)),
+				ship('xenon', 's4', 2),
+				ship('xenon', 's4', 3),
+				ship('argon', 's1', 0),
+			],
 			(x) => `name of ${x.macro}`,
 			(x) => x.known
 		);

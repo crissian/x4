@@ -2,45 +2,35 @@ import { MacroId } from '../../core/macro-id';
 import { ElementStack } from '../../core/xml/element-stack';
 import { XmlExtractor } from '../../core/xml/xml-extractor';
 import { XmlAttributes } from '../../core/xml/xml-stream-scanner';
-import type {
-	SaveEmpire,
-	SaveFleetShip,
-	SaveOwnStation,
-	SaveOwnerlessShip,
-	SectorShipCounts,
-} from '../empire/save-empire-model';
+import type { SaveEmpire, SaveFleetShip, SaveOwnStation, SaveOwnerlessShip } from '../empire/save-empire-model';
 import type { EmpireNode, SectorNode, ShipNode } from './empire-nodes';
-import { FleetLinks } from './fleet-links';
+import { FleetReader, type FleetOwner } from './fleet-reader';
 import { SavePosition, type SaveZoneNode } from './save-position';
 import { StationBuild } from './station-build';
 
-/** ship class -> index in `SectorShipCounts` */
-const SHIP_SIZES: Record<string, number> = { ship_s: 0, ship_m: 1, ship_l: 2, ship_xl: 3 };
+/** The classes of ships; other ship components are drones. */
+const SHIP_CLASSES = ['ship_s', 'ship_m', 'ship_l', 'ship_xl'];
 
 /**
  * Reads what the player owns beyond the map data: their ships with fleets and orders, their stations' money,
- * storage and built modules, the ownerless ships they can claim, and the Xenon and Kha'ak ship counts per sector. Only components
- * inside a sector count (ships waiting in `jobs` don't).
+ * storage and built modules, and the ownerless ships they can claim. Only components inside a sector count (ships
+ * waiting in `jobs` don't).
  */
 export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 	/** The key of the extracted data in the save's data. */
 	static readonly KEY = 'empire';
-	/** The factions whose ships are counted per sector. */
-	static readonly HOSTILES = ['xenon', 'khaak'];
 	readonly key = EmpireExtractor.KEY;
 
 	private readonly ships: SaveFleetShip[] = [];
 	private readonly stations: SaveOwnStation[] = [];
 	private readonly builds: StationBuild[] = [];
 	private readonly ownerless: ShipNode['ownerless'][] = [];
-	private readonly hostileShips: Record<string, SectorShipCounts> = {};
-	private readonly fleets = new FleetLinks();
-	/** the ship whose `connection connection="commander"` is open, with that element's depth */
-	private commanderOf: { ship: SaveFleetShip; depth: number } | undefined;
+	private readonly fleets = new FleetReader<SaveFleetShip>((path, up) => this.fleetOwner(path, up));
 	private finished = false;
 	private readonly stack = new ElementStack<EmpireNode>((_name, path, attrs) => this.select(path, attrs));
 
 	open(name: string, path: readonly string[], attrs: () => XmlAttributes): void {
+		this.fleets.open(name, path, attrs);
 		switch (name) {
 			case 'component':
 				this.stack.open(name, path, attrs);
@@ -65,40 +55,6 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 				}
 				break;
 			}
-			case 'subordinate': {
-				const ship = this.ownShip(path, 1);
-				if (ship) {
-					this.fleets.setGroup(ship, attrs()['group']);
-				}
-				break;
-			}
-			case 'group': {
-				const commander = path[path.length - 2] === 'subordinates' ? this.ownId(path, 2) : undefined;
-				if (commander) {
-					const a = attrs();
-					// sic: the save spells it with a double m
-					this.fleets.addGroup(commander, a['index'], a['assignmment'] ?? a['assignment']);
-				}
-				break;
-			}
-			case 'order': {
-				const ship = path[path.length - 2] === 'orders' ? this.ownShip(path, 2) : undefined;
-				if (ship) {
-					this.addOrder(ship, attrs());
-				}
-				break;
-			}
-			case 'connection':
-				if (path[path.length - 2] === 'connections') {
-					this.openConnection(path, attrs());
-				}
-				break;
-			case 'connected':
-				if (this.commanderOf?.depth === path.length - 1) {
-					this.fleets.setCommander(this.commanderOf.ship, attrs()['connection']);
-					this.commanderOf = undefined;
-				}
-				break;
 			case 'entry': {
 				const station =
 					path[path.length - 2] === 'sequence' && path[path.length - 3] === 'construction'
@@ -128,10 +84,9 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 	}
 
 	close(name: string, path: readonly string[]): void {
+		this.fleets.close(name, path);
 		if (name === 'component') {
 			this.stack.close(name, path);
-		} else if (name === 'connection' && this.commanderOf?.depth === path.length) {
-			this.commanderOf = undefined;
 		} else if (name === 'universe' && path.length === 2) {
 			this.finished = true;
 		}
@@ -148,7 +103,6 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 			ships: this.ships,
 			stations: this.stations,
 			ownerless: this.ownerless.flatMap((x) => (x ? [EmpireExtractor.place(x)] : [])),
-			hostileShips: this.hostileShips,
 		};
 	}
 
@@ -191,8 +145,7 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 		const owner = a['owner'];
 		const base = { id: a['id'] ?? '', code: a['code'] ?? '', macro: MacroId.of(a['macro'] ?? ''), sector };
 		const name = a['name'] !== undefined ? { name: a['name'] } : {};
-		const size = SHIP_SIZES[a['class'] ?? ''];
-		if (size === undefined) {
+		if (!SHIP_CLASSES.includes(a['class'] ?? '')) {
 			// drones
 			return { kind: 'ship' };
 		}
@@ -207,10 +160,6 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 			this.ownerless.push(ownerless);
 			return { kind: 'ship', ownerless };
 		}
-		if (owner && EmpireExtractor.HOSTILES.includes(owner)) {
-			const counts = (this.hostileShips[owner] ??= {});
-			(counts[sector] ??= [0, 0, 0, 0])[size]++;
-		}
 		return { kind: 'ship' };
 	}
 
@@ -224,33 +173,6 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 	private stationBuild(): StationBuild | undefined {
 		const node = this.stack.nearest((n) => n.kind === 'station' || n.kind === 'ship')?.value;
 		return node?.kind === 'station' ? node.build : undefined;
-	}
-
-	/** The default order, and the first order queued after it. */
-	private addOrder(ship: SaveFleetShip, a: XmlAttributes): void {
-		const order = a['order'];
-		if (!order) {
-			return;
-		}
-		if (a['default'] === '1') {
-			ship.defaultOrder ??= order;
-		} else {
-			ship.order ??= order;
-		}
-	}
-
-	/** `component/connections/connection` of a player ship or station: its fleet links. */
-	private openConnection(path: readonly string[], a: XmlAttributes): void {
-		const kind = a['connection'];
-		if (kind === 'subordinates') {
-			const id = this.ownId(path, 2);
-			if (id) {
-				this.fleets.addSubordinates(id, a['id']);
-			}
-		} else if (kind === 'commander') {
-			const ship = this.ownShip(path, 2);
-			this.commanderOf = ship ? { ship, depth: path.length } : undefined;
-		}
 	}
 
 	private setPosition(owner: EmpireNode | undefined, a: XmlAttributes): void {
@@ -278,9 +200,10 @@ export class EmpireExtractor implements XmlExtractor<SaveEmpire> {
 		return node?.kind === 'station' ? node.own : undefined;
 	}
 
-	/** The component id of the player ship or station `up` levels above. */
-	private ownId(path: readonly string[], up: number): string | undefined {
-		return (this.ownShip(path, up) ?? this.ownStation(path, up))?.id;
+	/** The player ship `up` levels above, and the component id of the player ship or station there. */
+	private fleetOwner(path: readonly string[], up: number): FleetOwner<SaveFleetShip> {
+		const ship = this.ownShip(path, up);
+		return { ship, id: (ship ?? this.ownStation(path, up))?.id };
 	}
 
 	private static addWare(station: SaveOwnStation, a: XmlAttributes): void {

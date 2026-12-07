@@ -5,6 +5,7 @@ import { SectorService } from '../shared/services/universe.service';
 import { BlueprintsExtractor } from './extractors/blueprints-extractor';
 import { DiplomacyExtractor, type SaveDiplomacy } from './extractors/diplomacy-extractor';
 import { EmpireExtractor } from './extractors/empire-extractor';
+import { ForcesExtractor } from './extractors/forces-extractor';
 import { LicencesExtractor } from './extractors/licences-extractor';
 import { LogExtractor } from './extractors/log-extractor';
 import { MapExtractor } from './extractors/map-extractor';
@@ -14,9 +15,18 @@ import { RepresentativesExtractor } from './extractors/representatives-extractor
 import { ShipsExtractor } from './extractors/ships-extractor';
 import { SaveTerraforming, TerraformingExtractor } from './extractors/terraforming-extractor';
 import { SaveVaults, VaultsExtractor } from './extractors/vaults-extractor';
-import type { SaveBlueprints, SaveLicences, SaveMap, SaveRelations, SaveRepresentatives, SaveResearch, SaveShips } from './map/save-map-model';
+import type {
+	SaveBlueprints,
+	SaveLicences,
+	SaveMap,
+	SaveRelations,
+	SaveRepresentatives,
+	SaveResearch,
+	SaveShips,
+} from './map/save-map-model';
 import type { SaveLog } from './log/save-log-model';
 import type { SaveEmpire } from './empire/save-empire-model';
+import type { SaveForces } from './forces/save-forces-model';
 import { SavegameStore } from './savegame-store';
 
 /**
@@ -45,8 +55,10 @@ export class ActiveSave {
 	readonly log = this.data<SaveLog>(LogExtractor.KEY);
 	/** The data vaults; undefined for a save read before they were. */
 	readonly vaults = this.data<SaveVaults>(VaultsExtractor.KEY);
-	/** Fleets, station accounts, ownerless ships and hostile ship counts; undefined for a save read before them. */
+	/** Fleets, station accounts and ownerless ships; undefined for a save read before them. */
 	readonly empire = this.data<SaveEmpire>(EmpireExtractor.KEY);
+	/** The ships, stations, build queues and jobs of the selected factions (FORCE_FACTIONS); undefined for a save read before them. */
+	readonly forces = this.data<SaveForces>(ForcesExtractor.KEY);
 	/** Which diplomacy actions the menu shows; undefined for a save read before they were. */
 	readonly diplomacy = this.data<SaveDiplomacy>(DiplomacyExtractor.KEY);
 	/** The terraforming state of the planets set up for it; undefined for a save read before it was. */

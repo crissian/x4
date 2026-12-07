@@ -59,14 +59,9 @@ export interface SaveOwnerlessShip {
 	z: number;
 }
 
-/** sector id -> ship counts [s, m, l, xl] */
-export type SectorShipCounts = Record<string, [number, number, number, number]>;
-
-/** The player's ships and stations, the ships to claim and where the Xenon and Kha'ak fly. */
+/** The player's ships and stations, and the ships to claim. */
 export interface SaveEmpire {
 	ships: SaveFleetShip[];
 	stations: SaveOwnStation[];
 	ownerless: SaveOwnerlessShip[];
-	/** ship counts per sector of the factions in `EmpireExtractor.HOSTILES`, by faction id */
-	hostileShips: Record<string, SectorShipCounts>;
 }

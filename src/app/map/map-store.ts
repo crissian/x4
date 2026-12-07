@@ -1,10 +1,12 @@
-import { Injectable, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
+import { Injectable, Signal, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { disabled, form, min } from '@angular/forms/signals';
 import { LocalStorage } from '../core/services/local-storage';
 import { GAME_VERSIONS } from '../shared/services/constants';
 import { AbandonedShips } from '../shared/services/data/abandoned-ships-data';
 import { FactionService } from '../shared/services/faction.service';
 import { AbandonedShip, Faction, Sector, ShipListItem } from '../shared/services/model/model';
+import { ActiveSave, type ActiveSaveStatus } from '../savegame/active-save';
+import { ForceStrength, type SectorStrength } from '../savegame/forces/force-strength';
 import type { OwnShip } from '../savegame/own-ships/own-ship-list';
 import { OwnShips } from '../savegame/own-ships/own-ships';
 import { ShipListService } from '../shared/services/ship-list.service';
@@ -20,11 +22,13 @@ import { RouteOptions, RoutePlanner } from './route-planner';
 import { MapSaveLayer } from './save/map-save-layer';
 import { StationMarkers } from './station-marker';
 
-export type ColorMode = 'owner' | 'sunlight' | 'security' | 'resource';
+export type ColorMode = 'owner' | 'sunlight' | 'security' | 'resource' | 'forces';
 export type PriceLevel = 'min' | 'avg' | 'max';
 export type PanelTab = 'route' | 'mining' | 'stations' | 'abandoned' | 'vaults' | 'hostiles';
 
 export const NEUTRAL = StationMarkers.NEUTRAL;
+/** The faction the forces coloring shows when the save has it. */
+const DEFAULT_FORCES_FACTION = 'xenon';
 
 /**
  * State shared by the galaxy map, its layers and side panels. Editable state is held in signal
@@ -34,6 +38,8 @@ export const NEUTRAL = StationMarkers.NEUTRAL;
 export class MapStore {
 	/** Narrowest view in map units: one sector hex fills it, so its stations stand apart. */
 	static readonly MIN_VIEW_WIDTH = CLUSTER_RADIUS / 2;
+	/** The shade of the sectors in forces mode. */
+	static readonly FORCES_COLOR = '#ef4444';
 	/** The speed (m/s) and charge (s) of a miner without a travel drive. */
 	private static readonly NO_DRIVE: RouteOptions = { speed: 1000, charge: 0 };
 
@@ -43,6 +49,7 @@ export class MapStore {
 	private readonly ships = inject(ShipListService);
 	private readonly ownShips = inject(OwnShips);
 	private readonly save = inject(MapSaveLayer);
+	private readonly activeSave = inject(ActiveSave);
 	private readonly geometry = inject(MapGeometry);
 
 	readonly layout = this.geometry.layout;
@@ -71,9 +78,19 @@ export class MapStore {
 	readonly tab = signal<PanelTab>('route');
 
 	// header settings
-	readonly settings = signal({ mode: 'owner' as ColorMode, resource: 'ore', search: '' });
+	readonly settings = signal({
+		mode: 'owner' as ColorMode,
+		resource: 'ore',
+		/** the faction whose strength forces mode shows (not remembered, like the mode) */
+		faction: DEFAULT_FORCES_FACTION,
+		search: '',
+	});
 	readonly settingsForm = form(this.settings);
-	readonly mode = computed(() => this.settings().mode);
+	/** The color mode in use: forces mode needs a save with map data, so it shows owners until one is loaded. */
+	readonly mode = computed(() => {
+		const mode = this.settings().mode;
+		return mode === 'forces' && !this.save.active() ? 'owner' : mode;
+	});
 	readonly resource = computed(() => this.settings().resource);
 
 	/** Content packs shown on the map, indexed by version; stored as the list of shown versions. */
@@ -286,6 +303,40 @@ export class MapStore {
 	});
 	private readonly maxResource = computed(() => Math.max(1, ...this.resourceAmounts().values()));
 
+	// forces: one faction's strength per sector
+	/** Whether the save has the forces data (reload-needed: it was read before it was extracted). */
+	readonly forcesStatus: Signal<ActiveSaveStatus> = this.activeSave.statusOf(this.activeSave.forces);
+	/** The factions present in the save's forces data, by name. */
+	readonly forceFactions: Signal<{ id: string; name: string }[]> = computed(() => {
+		const forces = this.activeSave.forces();
+		return (forces ? ForceStrength.factions(forces) : [])
+			.map((id) => ({ id, name: this.factions.getEntity(id)?.name ?? id }))
+			.sort((a, b) => a.name.localeCompare(b.name));
+	});
+	/** The chosen faction if the save has it, else Xenon, else the first faction present; '' without any. */
+	readonly forcesFaction: Signal<string> = computed(() => {
+		const wanted = this.settings().faction;
+		const present = this.forceFactions().map((x) => x.id);
+		return [wanted, DEFAULT_FORCES_FACTION].find((x) => present.includes(x)) ?? present[0] ?? '';
+	});
+	/** The strength of the faction in each drawn sector; with Discovered only, its unknown stations are left out. */
+	readonly forceStrength: Signal<Map<string, SectorStrength>> = computed(() => {
+		const forces = this.activeSave.forces();
+		const faction = this.forcesFaction();
+		if (!forces || !faction) {
+			return new Map();
+		}
+		const drawn = this.drawnIds();
+		const hide = this.hidesUnknown();
+		return ForceStrength.bySector(
+			forces.ships.filter((x) => x.faction === faction && drawn.has(x.sector)),
+			forces.stations.filter((x) => x.faction === faction && drawn.has(x.sector) && (!hide || x.known))
+		);
+	});
+	private readonly maxStrength = computed(() =>
+		Math.max(1, ...[...this.forceStrength().values()].map((x) => x.strength))
+	);
+
 	readonly ownerLegend = computed(() => {
 		const counts = new Map<string, number>();
 		for (const sector of this.save.active() ? this.visibleSectors() : this.sectorList) {
@@ -325,12 +376,28 @@ export class MapStore {
 					});
 					break;
 				}
+				case 'forces': {
+					const strength = this.forceStrength().get(sector.id)?.strength ?? 0;
+					const t = Math.log(1 + strength) / Math.log(1 + this.maxStrength());
+					result.set(sector.id, {
+						fill: strength ? MapStore.FORCES_COLOR : NEUTRAL,
+						opacity: strength ? 0.2 + 0.75 * t : 0.12,
+					});
+					break;
+				}
 			}
 		}
 		return result;
 	});
 
 	constructor() {
+		// forces mode is only offered with a save: without one (none opened, or it was closed) go back to owners;
+		// a save still loading keeps it, so `?mode=forces` works when the save loads after it
+		effect(() => {
+			if (this.settings().mode === 'forces' && !this.save.active() && !this.save.pending()) {
+				untracked(() => this.settings.update((settings) => ({ ...settings, mode: 'owner' })));
+			}
+		});
 		// a picked ship sets the travel speed and drive charge; an own ship also its sector as the start
 		effect(() => {
 			const key = this.routeShip();
@@ -404,6 +471,10 @@ export class MapStore {
 
 	resourceAmount(sector: Sector) {
 		return this.resourceAmounts().get(sector.id) ?? 0;
+	}
+
+	forceStrengthOf(sector: Sector): SectorStrength | undefined {
+		return this.forceStrength().get(sector.id);
 	}
 
 	/** Content packs added after the stored choice are shown. */
