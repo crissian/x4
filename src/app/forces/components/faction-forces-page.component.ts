@@ -9,6 +9,7 @@ import { SavePageComponent } from '../../shared/components/save-page/save-page.c
 import { StatTileComponent } from '../../shared/components/stat-tile.component';
 import { TabItem, TabsComponent } from '../../shared/components/tabs/tabs.component';
 import { StationTypes } from '../../shared/services/station-types';
+import { FORCE_SIZE_CODES } from '../../savegame/forces/force-strength';
 import { FORCE_SIZES } from '../faction-forces-model';
 import { FactionForcesStore, type ForceTab } from '../faction-forces-store';
 import { ForceJobsComponent } from './force-jobs.component';
@@ -33,8 +34,6 @@ import { ForceStationsComponent } from './force-stations.component';
 	providers: [FactionForcesStore],
 })
 export default class FactionForcesPageComponent {
-	private static readonly SIZES = ['S', 'M', 'L', 'XL'];
-
 	protected readonly store = inject(FactionForcesStore);
 	private readonly router = inject(Router);
 	private readonly route = inject(ActivatedRoute);
@@ -75,12 +74,12 @@ export default class FactionForcesPageComponent {
 		() => $localize`${NumberFormats.whole(this.store.summary().buildsWaiting)}:count: waiting`
 	);
 
-	/** The strength of the faction by sector, the heat map's values. */
+	/** The heat map's values: the strength of the faction by sector on a log scale, as the galaxy map shades it. */
 	protected readonly values = computed(
-		() => new Map([...this.store.strength()].map(([id, x]) => [id, x.strength] as const))
+		() => new Map([...this.store.strength()].map(([id, x]) => [id, Math.log1p(x.strength)] as const))
 	);
 	/** The strongest sector's value, the end of the map's colour scale. */
-	protected readonly scale = computed(() => Math.max(1, ...this.values().values()));
+	protected readonly scale = computed(() => Math.max(Math.log1p(1), ...this.values().values()));
 	protected readonly mapLabel = computed(
 		() =>
 			$localize`Strength of ${this.store.factions().find((x) => x.id === this.store.faction())?.name}:faction: by sector`
@@ -88,15 +87,35 @@ export default class FactionForcesPageComponent {
 
 	constructor() {
 		effect(() => this.store.sector.set(this.sector() || undefined));
+		// keep a `?faction=` in the address the same as the picker, so a reload or a bookmark opens what is shown
+		let shown: string | undefined;
+		effect(() => {
+			const faction = this.store.faction();
+			const previous = shown;
+			shown = faction;
+			if (
+				previous !== undefined &&
+				previous !== faction &&
+				(this.sector() || this.route.snapshot.queryParamMap.has('faction'))
+			) {
+				void this.router.navigate([], {
+					relativeTo: this.route,
+					queryParams: { faction },
+					queryParamsHandling: 'merge',
+					replaceUrl: true,
+				});
+			}
+		});
 	}
 
-	/** "Hub: strength 31 (S 2 · XL 1, stations 3)". */
-	protected readonly format = (sectorId: string, name: string, strength: number): string => {
+	/** "Hub: strength 31 (S 2 · XL 1, stations 3)", from the real numbers, not the log values the map is given. */
+	protected readonly format = (sectorId: string, name: string): string => {
 		const forces = this.store.strength().get(sectorId);
+		const strength = NumberFormats.whole(forces?.strength ?? 0);
 		const ships = (forces?.ships ?? [])
-			.flatMap((count, size) => (count ? `${FactionForcesPageComponent.SIZES[size]} ${count}` : []))
+			.flatMap((count, size) => (count ? `${FORCE_SIZE_CODES[size]} ${count}` : []))
 			.join(' · ');
-		return $localize`${name}:sector:: strength ${strength}:strength: (${ships || '-'}:ships:, stations ${forces?.stations ?? 0}:stations:)`;
+		return $localize`${name}:sector:: strength ${strength}:strength: (${ships || '-'}:ships:, stations ${NumberFormats.whole(forces?.stations ?? 0)}:stations:)`;
 	};
 
 	/** Shows the sector in the address, so that it can be linked and the back button undoes it; `null` removes it. */

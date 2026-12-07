@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { LazyValue } from '../core/lazy-value';
 import { afterEach, describe, expect, it } from 'vitest';
 import { SavegameStore, type SavegameStatus } from '../savegame/savegame-store';
+import { FORCE_STRENGTH_WEIGHTS } from '../savegame/forces/force-strength';
 import MapComponent from './map.component';
 import { MapStore } from './map-store';
 import { MapSaveLayer } from './save/map-save-layer';
@@ -249,8 +250,27 @@ describe('MapComponent', () => {
 				const { element } = await inForces();
 				const legend = element.querySelector('app-map-legend')!.textContent;
 				expect(legend).toContain('Xenon strength');
-				expect(legend).toContain('Weight: S 1 · M 3 · L 10 · XL 30');
+				const sizes = ['S', 'M', 'L', 'XL']
+					.map((code, i) => `${code} ${FORCE_STRENGTH_WEIGHTS[i]}`)
+					.join(' · ');
+				expect(legend).toContain(`Weight: ${sizes}`);
 				expect(legend).not.toContain('Reload this save to see the faction forces');
+			});
+
+			it('shows no strength in the tooltip or the legend while the forces are loading or need a reload', async () => {
+				localStorage.removeItem('map-legend-open');
+				for (const status of ['ok', 'reload-needed'] as const) {
+					TestBed.resetTestingModule();
+					const { fixture, element, store } = await inForces({ map: data.map }, status);
+					store.hovered.set({ shape: store.shapeById.get(A)!, x: 10, y: 10 });
+					await fixture.whenStable();
+					const tooltip = element.querySelector('app-map-tooltip')!.textContent;
+					expect(tooltip).not.toContain('Strength');
+					expect(tooltip).not.toContain('Stations');
+					const legend = element.querySelector('app-map-legend')!.textContent;
+					expect(legend).not.toContain('strength');
+					expect(legend).not.toContain('Weight');
+				}
 			});
 
 			it('asks to reload a save read before its forces in the legend', async () => {

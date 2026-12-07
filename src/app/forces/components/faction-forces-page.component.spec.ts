@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { OneSidedHeatColors } from '../../map/heat-map/one-sided-heat-colors';
 import type { SavegameSummary } from '../../savegame/savegame-model';
 import { SavegameStore } from '../../savegame/savegame-store';
 import { ShipListService } from '../../shared/services/ship-list.service';
@@ -235,6 +236,24 @@ describe('FactionForcesPageComponent', () => {
 			expect(cell(OTHER)).toContain('XL 1');
 		});
 
+		it('shades the map on the same log scale as the galaxy map', () => {
+			const page = render({
+				ships: [
+					{ id: 's1', code: 'A', faction: 'xenon', macro: 'm', size: 0, sector: SECTOR },
+					{ id: 's2', code: 'B', faction: 'xenon', macro: 'm', size: 3, sector: OTHER },
+				],
+				stations: [],
+				jobs: [],
+			});
+			const cell = (id: string) => page.querySelector(`[data-sector="${id}"]`)!;
+			// strengths 1 and 30: the weak sector is at log1p(1) / log1p(30), which a linear scale would not give
+			const max = Math.log1p(30);
+			expect(cell(SECTOR).getAttribute('aria-label')).toContain('strength 1 ');
+			expect(cell(SECTOR).getAttribute('fill')).toBe(OneSidedHeatColors.fill(Math.log1p(1), max));
+			expect(cell(SECTOR).getAttribute('fill')).not.toBe(OneSidedHeatColors.fill(1, 30));
+			expect(cell(OTHER).getAttribute('fill')).toBe(OneSidedHeatColors.fill(max, max));
+		});
+
 		it('navigates to the sector, keeping the faction, when a sector is clicked', () => {
 			const page = render(FORCES);
 			const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -243,6 +262,38 @@ describe('FactionForcesPageComponent', () => {
 			);
 			expect(navigate).toHaveBeenCalledOnce();
 			expect(navigate.mock.calls[0][1]?.queryParams).toEqual({ faction: 'xenon', sector: OTHER });
+		});
+
+		it('keeps ?faction= in the address the same as the picker', () => {
+			const page = render(FORCES, 'ok', [], OTHER);
+			const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+			const select = page.querySelector<HTMLSelectElement>('#forces-faction')!;
+			select.value = 'khaak';
+			select.dispatchEvent(new Event('input'));
+			select.dispatchEvent(new Event('change'));
+			TestBed.tick();
+			expect(navigate).toHaveBeenCalledOnce();
+			expect(navigate.mock.calls[0][1]).toMatchObject({
+				queryParams: { faction: 'khaak' },
+				queryParamsHandling: 'merge',
+				replaceUrl: true,
+			});
+		});
+
+		it('leaves the address alone when the picker changes and it carries no faction or sector', () => {
+			const page = render(FORCES);
+			const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+			const select = page.querySelector<HTMLSelectElement>('#forces-faction')!;
+			select.value = 'khaak';
+			select.dispatchEvent(new Event('input'));
+			select.dispatchEvent(new Event('change'));
+			TestBed.tick();
+			expect(navigate).not.toHaveBeenCalled();
+		});
+
+		it('names the chip for the screen reader', () => {
+			const page = render(FORCES, 'ok', [], OTHER);
+			expect(page.querySelector('[data-sector-chip]')?.getAttribute('aria-label')).toBe('Show every sector');
 		});
 
 		it('narrows the tables to the sector, shows a chip that removes it, and keeps the jobs', () => {

@@ -1,7 +1,7 @@
 import { DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import type { SectorStrength } from '../../savegame/forces/force-strength';
+import { FORCE_SIZE_CODES, type SectorStrength } from '../../savegame/forces/force-strength';
 import { MapStore } from '../map-store';
 import { MapSaveLayer } from '../save/map-save-layer';
 import { MapSaveSectorInfo } from './map-save-sector-info';
@@ -21,11 +21,9 @@ export class MapTooltipComponent {
 	/** The ship counts by size, leaving out the sizes it has none of: "S 2 · XL 1". */
 	protected shipSizes(forces: SectorStrength | undefined): string {
 		return (forces?.ships ?? [])
-			.flatMap((count, size) => (count ? `${MapTooltipComponent.SIZES[size]} ${count}` : []))
+			.flatMap((count, size) => (count ? `${FORCE_SIZE_CODES[size]} ${count}` : []))
 			.join(' · ');
 	}
-
-	private static readonly SIZES = ['S', 'M', 'L', 'XL'];
 }
 
 /** Right-click menu of a sector. */
