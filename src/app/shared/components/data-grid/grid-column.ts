@@ -39,6 +39,13 @@ export interface GridColumn<T> {
 	dot?: (row: T) => GridDot | undefined;
 	/** A bar before the cell text, growing right from the middle for positive values and left for negative ones; -1..1. */
 	bar?: (row: T) => number | undefined;
+	/**
+	 * The value written to a CSV export, when the cell text is shortened or the raw value would mislead. Without it a
+	 * `number` column exports its raw number and other columns their cell text.
+	 */
+	exportValue?: (row: T) => string | number;
+	/** False leaves the column out of CSV exports, for columns of buttons or links. */
+	exportable?: boolean;
 }
 
 /** The colour of a group header or of a dot in a cell. */

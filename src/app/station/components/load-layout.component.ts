@@ -8,6 +8,7 @@ import { StationModule } from '../../shared/services/model/model';
 import { ModuleService } from '../../shared/services/module.service';
 import { ConstructionPlans } from '../services/construction-plans';
 import { LayoutService } from '../services/layout-service';
+import { FileDownload } from '../../core/file-download';
 
 interface LayoutModule {
 	count: number;
@@ -122,13 +123,10 @@ export class LoadLayoutComponent {
 
 	/** Downloads all saved layouts as a JSON file to back them up or move them to another browser. */
 	exportLayouts() {
-		const blob = new Blob([this.layoutService.exportLayouts()], { type: 'application/json' });
-		const url = URL.createObjectURL(blob);
-		const link = document.createElement('a');
-		link.href = url;
-		link.download = `x4-station-layouts-${new Date().toISOString().slice(0, 10)}.json`;
-		link.click();
-		URL.revokeObjectURL(url);
+		FileDownload.save(
+			new Blob([this.layoutService.exportLayouts()], { type: 'application/json' }),
+			`x4-station-layouts-${new Date().toISOString().slice(0, 10)}.json`
+		);
 	}
 
 	async importLayouts(event: Event) {

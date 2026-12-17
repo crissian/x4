@@ -14,6 +14,7 @@
 	[trackBy]="trackBy"
 	[compact]="true"
 	storageKey="force-ships"
+	[exportName]="'forces-' + store.faction() + '-ships'"
 />
 <ng-template #nameCell let-row>
 	<span class="inline-block" [style.padding-left.rem]="row.depth * 1.25">

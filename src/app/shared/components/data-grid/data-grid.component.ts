@@ -8,6 +8,7 @@ import { GridPageSizePrefs } from './grid-page-size-prefs';
 import { TemplateSlotDirective } from '../template-slot.directive';
 import { ToneDotComponent } from '../tone-dot/tone-dot.component';
 import type { GridCell, GridColumn, GridGroup, SortState } from './grid-column';
+import { GridCsv } from './grid-csv';
 import { GridValues, PreparedRow } from './grid-values';
 import {
 	LucideArrowUpNarrowWide,
@@ -17,8 +18,10 @@ import {
 	LucideChevronRight,
 	LucideChevronsRight,
 	LucideColumns3,
+	LucideDownload,
 	LucideInfo,
 } from '@lucide/angular';
+import { FileDownload } from '../../../core/file-download';
 import { NumberFormats } from '../../../core/format/number-formats';
 
 export type { GridCell, GridColumn, GridDot, GridGroup, GridLookupItem, GridTone, SortState } from './grid-column';
@@ -35,6 +38,7 @@ export type { GridCell, GridColumn, GridDot, GridGroup, GridLookupItem, GridTone
 		LucideChevronRight,
 		LucideChevronsRight,
 		LucideColumns3,
+		LucideDownload,
 		LucideInfo,
 		TemplateSlotDirective,
 		ToneDotComponent,
@@ -68,6 +72,8 @@ export class DataGridComponent<T> {
 	readonly cells = input<Readonly<Record<string, TemplateRef<GridCell<T>>>>>({});
 
 	readonly rowClick = output<T>();
+	/** Offers an Export CSV button; the file is named after it and the day. */
+	readonly exportName = input<string>();
 
 	private readonly hintPrefix = GridGroups.nextPrefix();
 
@@ -235,6 +241,15 @@ export class DataGridComponent<T> {
 
 	/** Width in % of the bar of a value, for the template. */
 	protected readonly barWidth = GridValues.barWidth;
+
+	/** Downloads the filtered and sorted rows of every page, in the shown columns, as CSV with a BOM for Excel. */
+	exportCsv() {
+		const csv = GridCsv.build(this.visibleColumns(), this.filtered());
+		FileDownload.save(
+			new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }),
+			GridCsv.fileName(this.exportName() ?? '')
+		);
+	}
 
 	resetColumns() {
 		this.shownModel.set(Object.fromEntries(this.columns().map((c) => [c.key, this.shownByDefault(c)])));

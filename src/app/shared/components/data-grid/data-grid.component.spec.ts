@@ -1,7 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { FileDownload } from '../../../core/file-download';
 import { DataGridComponent, GridColumn } from './data-grid.component';
 import { GridLookups } from './grid-lookups';
 
@@ -87,6 +88,19 @@ class CellHostComponent {
 	];
 }
 
+@Component({
+	imports: [DataGridComponent],
+	template: `<app-data-grid [data]="rows" [columns]="columns" exportName="Test rows" />`,
+})
+class ExportHostComponent {
+	readonly rows = ROWS;
+	readonly columns: GridColumn<Row>[] = [
+		{ key: 'name', caption: 'Name' },
+		{ key: 'price', caption: 'Price', type: 'number' },
+		{ key: 'id', caption: 'Id', type: 'number', hidden: true },
+	];
+}
+
 describe('DataGridComponent', () => {
 	beforeEach(() => localStorage.clear());
 
@@ -113,6 +127,36 @@ describe('DataGridComponent', () => {
 		};
 		return { fixture, element, headerCells, headers, firstColumn, footer, set, click };
 	}
+
+	it('exports the filtered and sorted rows of every page in the shown columns as CSV', async () => {
+		const save = vi.spyOn(FileDownload, 'save').mockImplementation(() => undefined);
+		const fixture = TestBed.createComponent(ExportHostComponent);
+		await fixture.whenStable();
+		const element: HTMLElement = fixture.nativeElement;
+		const filter = element.querySelector<HTMLInputElement>('input[aria-label="Filter Name"]')!;
+		filter.value = 'item 2';
+		filter.dispatchEvent(new Event('input'));
+		await fixture.whenStable();
+		const button = [...element.querySelectorAll('button')].find((x) => x.textContent?.includes('Export CSV'))!;
+		button.click();
+		expect(save).toHaveBeenCalledTimes(1);
+		const [blob, name] = save.mock.calls[0];
+		expect(name).toMatch(/^test-rows-\d{4}-\d{2}-\d{2}\.csv$/);
+		// the UTF-8 byte order mark, so Excel reads the accents right
+		expect([...new Uint8Array(await blob.arrayBuffer()).slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+		expect((await blob.text()).split('\r\n')).toEqual([
+			'Name,Price',
+			'Item 2,20',
+			...Array.from({ length: 6 }, (_, i) => `Item ${20 + i},${(20 + i) * 10}`),
+			'',
+		]);
+		save.mockRestore();
+	});
+
+	it('offers no export without an export name', async () => {
+		const { element } = await setup();
+		expect([...element.querySelectorAll('button')].some((x) => x.textContent?.includes('Export CSV'))).toBe(false);
+	});
 
 	it('shows the first page of the visible columns', async () => {
 		const { headers, firstColumn, footer, element } = await setup();

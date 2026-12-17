@@ -17,11 +17,13 @@ export class ForceColumns {
 		return [
 			...fleetColumn,
 			{ key: 'name', caption: $localize`Name`, hideable: false, ...sort },
+			{ key: 'code', caption: $localize`Code`, ...sort },
 			{
 				key: 'size',
 				caption: $localize`Size`,
 				type: 'number',
 				display: (x) => EnumLabels.label(FORCE_SIZES[x.size] ?? ''),
+				exportValue: (x) => EnumLabels.label(FORCE_SIZES[x.size] ?? ''),
 				...sort,
 			},
 			{ key: 'sectorName', caption: $localize`Sector`, ...sort },
@@ -34,12 +36,14 @@ export class ForceColumns {
 	static stations(): GridColumn<ForceStationRow>[] {
 		return [
 			{ key: 'name', caption: $localize`Name`, hideable: false },
+			{ key: 'code', caption: $localize`Code` },
 			{ key: 'sectorName', caption: $localize`Sector` },
 			{
 				key: 'stock',
 				caption: $localize`Stock`,
 				sortable: false,
 				value: (x) => ForceColumns.stock(x),
+				exportValue: (x) => x.stock.map((w) => `${w.name} ${w.amount}`).join('; '),
 			},
 			{
 				key: 'builds',

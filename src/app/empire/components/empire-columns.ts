@@ -15,7 +15,7 @@ export class EmpireColumns {
 	static ships(): GridColumn<EmpireShipRow>[] {
 		return [
 			{ key: 'label', caption: $localize`Name`, hideable: false },
-			{ key: 'code', caption: $localize`Code`, hidden: true },
+			{ key: 'code', caption: $localize`Code` },
 			{
 				key: 'modelName',
 				caption: $localize`Ship`,
@@ -56,7 +56,7 @@ export class EmpireColumns {
 	static stations(): GridColumn<EmpireStationRow>[] {
 		return [
 			{ key: 'name', caption: $localize`Name`, hideable: false },
-			{ key: 'code', caption: $localize`Code`, hidden: true },
+			{ key: 'code', caption: $localize`Code` },
 			{ key: 'sectorName', caption: $localize`Sector` },
 			{ key: 'modules', caption: $localize`Modules`, type: 'number' },
 			{ key: 'products', caption: $localize`Products`, value: (x) => x.products.join(', ') },
@@ -66,6 +66,7 @@ export class EmpireColumns {
 				type: 'number',
 				value: (x) => x.storage.reduce((sum, item) => sum + item.amount, 0),
 				display: (x) => EmpireColumns.storage(x),
+				exportValue: (x) => x.storage.map((item) => `${item.name} ${item.amount}`).join('; '),
 				title: (x) => x.storage.map((item) => `${item.name}: ${NumberFormats.whole(item.amount)}`).join('\n'),
 			},
 			{ key: 'money', caption: $localize`Money (Cr)`, type: 'number' },
@@ -81,22 +82,37 @@ export class EmpireColumns {
 				value: (x) => x.layout?.rows.length ?? 0,
 				sortable: false,
 				filterable: false,
+				exportable: false,
 			},
 		];
 	}
 
 	static balance(): GridColumn<EmpireBalanceRow>[] {
 		// rounded away from zero, so the net of a rounded flow matches it
-		const perHour = (value: number) => NumberFormats.whole(Math.sign(value) * Math.round(Math.abs(value)));
+		const rounded = (value: number) => Math.sign(value) * Math.round(Math.abs(value));
+		const perHour = (value: number) => NumberFormats.whole(rounded(value));
 		return [
 			{ key: 'name', caption: $localize`Ware`, hideable: false, link: (x) => ['/wares', x.id] },
-			{ key: 'produced', caption: $localize`Produced/h`, type: 'number', display: (x) => perHour(x.produced) },
-			{ key: 'consumed', caption: $localize`Consumed/h`, type: 'number', display: (x) => perHour(x.consumed) },
+			{
+				key: 'produced',
+				caption: $localize`Produced/h`,
+				type: 'number',
+				display: (x) => perHour(x.produced),
+				exportValue: (x) => rounded(x.produced),
+			},
+			{
+				key: 'consumed',
+				caption: $localize`Consumed/h`,
+				type: 'number',
+				display: (x) => perHour(x.consumed),
+				exportValue: (x) => rounded(x.consumed),
+			},
 			{
 				key: 'net',
 				caption: $localize`Net/h`,
 				type: 'number',
 				display: (x) => (x.net > 0 ? '+' : '') + perHour(x.net),
+				exportValue: (x) => rounded(x.net),
 				bar: (x) => EmpireBalance.share(x),
 				dot: (x) => (x.net < 0 ? { tone: 'red', level: 3 } : undefined),
 			},
@@ -109,7 +125,13 @@ export class EmpireColumns {
 					{ value: false, label: $localize`Produced` },
 				],
 			},
-			{ key: 'chain', caption: $localize`Production Chain`, sortable: false, filterable: false },
+			{
+				key: 'chain',
+				caption: $localize`Production Chain`,
+				sortable: false,
+				filterable: false,
+				exportable: false,
+			},
 		];
 	}
 

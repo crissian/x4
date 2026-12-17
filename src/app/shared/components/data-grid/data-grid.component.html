@@ -1,13 +1,20 @@
-@if (features() && choosable()) {
-	<div class="relative mb-2 flex justify-end">
-		<button
-			type="button"
-			class="btn btn-secondary"
-			[attr.aria-expanded]="chooserOpen()"
-			(click)="chooserOpen.set(!chooserOpen())"
-		>
-			<svg lucideColumns3 /><ng-container i18n>Columns</ng-container>
-		</button>
+@if (features() && (choosable() || exportName())) {
+	<div class="relative mb-2 flex justify-end gap-2">
+		@if (exportName()) {
+			<button type="button" class="btn btn-secondary" (click)="exportCsv()">
+				<svg lucideDownload /><ng-container i18n>Export CSV</ng-container>
+			</button>
+		}
+		@if (choosable()) {
+			<button
+				type="button"
+				class="btn btn-secondary"
+				[attr.aria-expanded]="chooserOpen()"
+				(click)="chooserOpen.set(!chooserOpen())"
+			>
+				<svg lucideColumns3 /><ng-container i18n>Columns</ng-container>
+			</button>
+		}
 		@if (chooserOpen()) {
 			<div
 				class="absolute top-full right-0 z-20 mt-1 max-h-96 w-64 overflow-y-auto rounded-md border border-line-strong bg-raised p-2 shadow-lg"
