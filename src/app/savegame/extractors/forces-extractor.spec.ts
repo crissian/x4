@@ -279,26 +279,35 @@ describe('ForcesExtractor', () => {
 		expect((await ForcesRunner.read(xml, ['argon'])).ships.map((x) => x.id)).toEqual(['[0x62]']);
 	});
 
-	it("reads every faction but the player with 'all'", async () => {
+	it("reads every faction with 'all', the player's ships with the names given them", async () => {
 		const ships =
 			ForcesRunner.component('class="ship_m" macro="ship_xen_m_corvette_01_a_macro" owner="xenon" id="[0x60]"') +
 			ForcesRunner.component('class="ship_s" macro="ship_arg_s_fighter_01_a_macro" owner="argon" id="[0x62]"') +
-			ForcesRunner.component('class="ship_s" macro="ship_arg_s_scout_01_a_macro" owner="player" id="[0x63]"') +
+			ForcesRunner.component(
+				'class="ship_s" macro="ship_arg_s_scout_01_a_macro" owner="player" name="Scout One" id="[0x63]"'
+			) +
 			ForcesRunner.component('class="ship_s" macro="ship_arg_s_scout_01_a_macro" id="[0x64]"') +
 			ForcesRunner.component('class="ship_s" macro="ship_arg_s_scout_01_a_macro" owner="" id="[0x65]"');
 		const forces = await ForcesRunner.read(ForcesRunner.save(ForcesRunner.sector(sector, ships)), 'all');
 
-		expect(forces.ships.map((x) => x.id)).toEqual(['[0x60]', '[0x62]']);
+		expect(forces.ships.map((x) => [x.id, x.faction])).toEqual([
+			['[0x60]', 'xenon'],
+			['[0x62]', 'argon'],
+			['[0x63]', 'player'],
+		]);
+		expect(forces.ships[2].name).toBe('Scout One');
+		expect(forces.ships[0].name).toBeUndefined();
 	});
 
-	it("takes a waiting-less job's faction from its id", async () => {
+	it("takes a waiting-less job's faction from its id, never the player's", async () => {
 		const jobs =
 			ForcesRunner.job('argon_patrol_x', []) +
 			ForcesRunner.job('masstraffic_xenon_y', []) +
 			ForcesRunner.job('player_thing', []);
 		const ships =
 			ForcesRunner.component('class="ship_m" macro="ship_xen_m_corvette_01_a_macro" owner="xenon" id="[0x60]"') +
-			ForcesRunner.component('class="ship_s" macro="ship_arg_s_fighter_01_a_macro" owner="argon" id="[0x62]"');
+			ForcesRunner.component('class="ship_s" macro="ship_arg_s_fighter_01_a_macro" owner="argon" id="[0x62]"') +
+			ForcesRunner.component('class="ship_s" macro="ship_arg_s_scout_01_a_macro" owner="player" id="[0x63]"');
 		const xml = ForcesRunner.save(ForcesRunner.sector(sector, ships), jobs);
 
 		expect((await ForcesRunner.read(xml, 'all')).jobs.map((x) => [x.id, x.faction])).toEqual([
