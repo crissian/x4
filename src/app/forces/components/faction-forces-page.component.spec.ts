@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { FileDownload } from '../../core/file-download';
 import { OneSidedHeatColors } from '../../map/heat-map/one-sided-heat-colors';
 import type { SavegameSummary } from '../../savegame/savegame-model';
 import { SavegameStore } from '../../savegame/savegame-store';
@@ -95,6 +96,58 @@ describe('FactionForcesPageComponent', () => {
 		expect(page.textContent).not.toContain('hidden by');
 		const tile = [...page.querySelectorAll('app-stat-tile')].find((x) => x.textContent?.includes('Ships'))!;
 		expect(tile.textContent?.trim()).toMatch(/^Ships1\D/);
+	});
+
+	it('lists the ship and station codes and exports each table as CSV, named after the faction', async () => {
+		const page = render(
+			{
+				ships: [{ id: 's1', code: 'GLS-815', faction: 'xenon', macro: 'xen_n_macro', size: 1, sector: SECTOR }],
+				stations: [
+					{
+						id: 'st1',
+						code: 'XST-001',
+						faction: 'xenon',
+						macro: 'm',
+						sector: SECTOR,
+						known: true,
+						wreck: false,
+						stock: { energycells: 1500, ore: 20, silicon: 3, hullparts: 4, claytronics: 5 },
+						builds: [],
+					},
+				],
+				jobs: [{ id: 'xenon_patrol', faction: 'xenon', waiting: 3 }],
+			},
+			'ok',
+			[{ code: 'XST-001', macro: 'm', owner: 'xenon', sector: SECTOR, x: 0, z: 0, known: true, modules: [] }]
+		);
+		const save = vi.spyOn(FileDownload, 'save').mockImplementation(() => undefined);
+		const exportTable = async () => {
+			[...page.querySelectorAll('button')].find((x) => x.textContent?.includes('Export CSV'))!.click();
+			const [blob, name] = save.mock.calls.at(-1)!;
+			return { name, lines: (await blob.text()).split('\r\n') };
+		};
+		expect(page.querySelector('app-force-ships tbody')?.textContent).toContain('GLS-815');
+		const ships = await exportTable();
+		expect(ships.name).toMatch(/^forces-xenon-ships-/);
+		expect(ships.lines[0]).toContain('Code');
+		expect(ships.lines[1]).toContain('GLS-815');
+
+		const open = (name: string) => {
+			[...page.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+				.find((x) => x.textContent?.includes(name))!
+				.click();
+			TestBed.tick();
+		};
+		open('Stations');
+		expect(page.querySelector('app-force-stations tbody')?.textContent).toContain('XST-001');
+		const stations = await exportTable();
+		expect(stations.name).toMatch(/^forces-xenon-stations-/);
+		// the export names every stocked ware, not only the first four
+		expect(stations.lines[1]).toContain('XST-001');
+		expect(stations.lines[1].split('; ').length).toBe(5);
+		open('Jobs');
+		expect((await exportTable()).name).toMatch(/^forces-xenon-jobs-/);
+		save.mockRestore();
 	});
 
 	it('shows a dash for a station without stock or builds', () => {

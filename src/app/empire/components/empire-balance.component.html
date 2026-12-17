@@ -39,6 +39,7 @@
 }
 @if (store.balance().length) {
 	<app-data-grid
+		exportName="empire-balance"
 		[data]="store.filteredBalance()"
 		[columns]="columns"
 		[cells]="{ chain: chainCell }"
