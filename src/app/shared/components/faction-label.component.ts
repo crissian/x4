@@ -1,5 +1,6 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FactionService } from '../services/faction.service';
 import { ColorDotComponent } from './color-dot.component';
 
 /** What a faction label needs of a faction. */
@@ -25,4 +26,11 @@ export class FactionLabelComponent {
 	/** Shows the faction colour in front of the name. */
 	readonly dot = input(true);
 	readonly size = input<'sm' | 'md'>('sm');
+
+	private readonly factions = inject(FactionService);
+	/** The faction's name; the game leaves `ownerless` nameless. */
+	protected readonly name = computed(() => {
+		const faction = this.faction();
+		return faction ? faction.name || this.factions.nameOf(faction.id) : '';
+	});
 }
