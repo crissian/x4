@@ -38,6 +38,8 @@ export class MapStations {
 		) as Record<string, boolean>,
 		/** The ship or equipment to buy: `ship:<id>` or `equipment:<id>`, empty for none. */
 		buy: '',
+		/** The owner whose stations show, `player` for yours; empty for every owner. */
+		owner: '',
 	});
 	readonly stationsForm = form(this.stationsModel);
 	/** The save station under the pointer. */
@@ -47,10 +49,24 @@ export class MapStations {
 	readonly typeList = computed(() => (this.save.active() ? STATION_TYPES : GAME_START_STATION_TYPES));
 
 	readonly stations = computed(() => (this.save.active() ? this.saveStations() : this.gameStartStations()));
-	/** Stations of the shown types, for the panel. */
+	/** Every owner, then yours, then the factions by name: the owners of the stations, for the owner picker. */
+	readonly ownerOptions = computed<{ id: string; label: string }[]>(() => {
+		const owners = new Map<string, string>();
+		for (const station of this.stations()) {
+			if (station.owner && station.owner !== 'player') {
+				owners.set(station.owner, station.faction?.name ?? station.owner);
+			}
+		}
+		return [
+			{ id: '', label: $localize`All owners` },
+			...(this.stations().some((x) => x.player) ? [{ id: 'player', label: $localize`Your stations` }] : []),
+			...[...owners].map(([id, label]) => ({ id, label })).sort((a, b) => a.label.localeCompare(b.label)),
+		];
+	});
+	/** Stations of the shown types and owner, for the panel. */
 	readonly stationList = computed(() => {
-		const types = this.stationsModel().types;
-		return this.stations().filter((x) => types[x.typeId]);
+		const { types, owner } = this.stationsModel();
+		return this.stations().filter((x) => types[x.typeId] && (!owner || x.owner === owner));
 	});
 	/** Stations drawn on the map: also leaves out undiscovered ones when only discovered sectors show. */
 	readonly stationMarkers = computed(() => {
@@ -102,7 +118,9 @@ export class MapStations {
 			.filter((x) => this.store.isShown(x.version))
 			.flatMap((station, i) => {
 				const shape = this.store.shapeById.get(station.sector);
-				return shape ? [StationMarkers.fromGameStart(station, i, shape, this.store.faction(station.owner))] : [];
+				return shape
+					? [StationMarkers.fromGameStart(station, i, shape, this.store.faction(station.owner))]
+					: [];
 			});
 	}
 }

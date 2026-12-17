@@ -1254,6 +1254,8 @@
     "2466329873505064865": " Die Imperiumsübersicht listet die Schiffe und Stationen, die du in einem Spielstand besitzt, mit Flotten, Befehlen, Lager und Geld. ",
     "7048099900139164558": "Zum Zeitpunkt des Speicherns ({$INTERPOLATION}, {$INTERPOLATION_1}).",
     "543607965525640533": "{$START_TAG__SVG_SVG}{$CLOSE_TAG__SVG_SVG} Deine Schiffe auf der Galaxiekarte",
+    "5135784818227948404": "{$START_TAG__SVG_SVG}{$CLOSE_TAG__SVG_SVG} Deine Stationen auf der Galaxiekarte",
+    "2333230911081423736": "Alle Besitzer",
     "2143580175970225745": "Stationskonten",
     "5771357092816667762": " Flotten zeigen zuerst ihren Kommandanten, dann die Schiffe darunter, eingerückt. ",
     "8260400838997734109": "Du besitzt in diesem Spielstand keine Schiffe.",

@@ -61,9 +61,22 @@ describe('MapSaveMarkers', () => {
 		const { element, zoom } = await setup();
 		for (const scale of [MapSaveMarkers.DETAIL_SCALE / 2, MapSaveMarkers.DETAIL_SCALE * 2]) {
 			await zoom(scale);
-			const rings = element.querySelectorAll('g[appMapSaveMarkers] circle[fill=none]');
+			const rings = element.querySelectorAll('g[appMapSaveMarkers] circle[fill=none][stroke="#fff"]');
 			expect(rings.length).toBe(1);
 		}
+	});
+
+	it('rings zoomed-in markers in the colour of their owner', async () => {
+		const { element, zoom, store } = await setup();
+		const owners = () =>
+			[...element.querySelectorAll('g[appMapSaveMarkers] circle.map-marker-owner')].map((x) =>
+				x.getAttribute('stroke')
+			);
+		await zoom(MapSaveMarkers.DETAIL_SCALE / 2);
+		expect(owners()).toEqual([]);
+		await zoom(MapSaveMarkers.DETAIL_SCALE * 2);
+		const argon = store.faction('argon')!.color;
+		expect(owners()).toEqual([argon, store.faction('player')!.color, argon, store.faction('paranid')!.color]);
 	});
 
 	it('shows a ship badge per sector with the size split in its title', async () => {

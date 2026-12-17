@@ -8,6 +8,7 @@ import { MapSaveAbandoned } from '../save/map-save-abandoned';
 import { MapSaveLayer } from '../save/map-save-layer';
 import { MapSaveSectors } from '../save/map-save-sectors';
 import { StationIcons } from '../station-icons';
+import { StationMarkers } from '../station-marker';
 import { StationMarkersComponent } from './station-markers';
 import { NumberFormats } from '../../core/format/number-formats';
 
@@ -35,6 +36,7 @@ export class MapMarkersLayer {
 	protected readonly abandoned = inject(MapSaveAbandoned);
 	protected readonly icons = StationIcons;
 	protected readonly dark = StationMarkersComponent.DARK;
+	protected readonly neutral = StationMarkers.NEUTRAL;
 }
 
 /** Sector names, or cluster names when zoomed out too far for the sector names. */

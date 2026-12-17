@@ -5,6 +5,7 @@ import { LucideX } from '@lucide/angular';
 import { GAME_VERSIONS } from '../shared/services/constants';
 import { MapCanvasComponent } from './canvas/map-canvas.component';
 import { MAP_PROVIDERS } from './map-providers';
+import { MapStations } from './map-stations';
 import { MapStore, PanelTab } from './map-store';
 import { MapSaveLayer } from './save/map-save-layer';
 import { MapAbandonedPanelComponent } from './panels/map-abandoned-panel.component';
@@ -39,6 +40,7 @@ export default class MapComponent {
 	private readonly router = inject(Router);
 	protected readonly store = inject(MapStore);
 	protected readonly save = inject(MapSaveLayer);
+	private readonly stations = inject(MapStations);
 	private readonly vaults = inject(MapVaults);
 
 	/** Sector to highlight, from the `?sector=` query parameter. */
@@ -52,6 +54,8 @@ export default class MapComponent {
 	readonly mode = input<string>();
 	/** The faction whose strength forces mode shows, from the `?faction=` query parameter. */
 	readonly faction = input<string>();
+	/** The owner whose stations show, with the Stations tab open, from the `?owner=` query parameter: `player`. */
+	readonly owner = input<string>();
 
 	protected readonly gameVersions = GAME_VERSIONS;
 	protected readonly versionsOpen = signal(false);
@@ -91,6 +95,16 @@ export default class MapComponent {
 				untracked(() => {
 					this.vaults.layer.set({ show: true });
 					this.store.tab.set('vaults');
+				});
+			}
+		});
+
+		effect(() => {
+			const owner = this.owner();
+			if (owner) {
+				untracked(() => {
+					this.stations.stationsModel.update((model) => ({ ...model, owner }));
+					this.store.tab.set('stations');
 				});
 			}
 		});

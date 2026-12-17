@@ -1,3 +1,11 @@
+<label class="mb-2 flex items-center gap-2 text-sm">
+	<ng-container i18n>Owner</ng-container>
+	<select id="map-stations-owner" class="input w-auto" [formField]="form.owner">
+		@for (item of stations.ownerOptions(); track item.id) {
+			<option [value]="item.id">{{ item.label }}</option>
+		}
+	</select>
+</label>
 <div class="mb-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
 	@for (type of stations.typeList(); track type.id) {
 		<label class="flex items-center gap-1.5">

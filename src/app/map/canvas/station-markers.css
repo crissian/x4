@@ -20,6 +20,9 @@
 .map-marker {
 	r: calc(var(--size) * 0.6);
 }
+.map-marker-owner {
+	r: calc(var(--size) * 0.75);
+}
 /*
  * The type icon and the factory ware image sit centred in the marker circle, in a group translated to it, at 70% of
  * its diameter. The Lucide icon keeps its 24-unit box and is scaled by --icon-scale (no CSS sizing for nested <svg>).

@@ -52,6 +52,16 @@
 			}})
 		</svg:title>
 		<svg:circle
+			class="map-marker-owner"
+			[attr.cx]="marker.x"
+			[attr.cy]="marker.y"
+			[attr.r]="store.panZoom.fontSize() * 0.75"
+			fill="none"
+			[attr.stroke]="marker.faction?.color ?? neutral"
+			stroke-width="2.5"
+			vector-effect="non-scaling-stroke"
+		/>
+		<svg:circle
 			[attr.cx]="marker.x"
 			[attr.cy]="marker.y"
 			[attr.r]="store.panZoom.fontSize() * 0.6"
