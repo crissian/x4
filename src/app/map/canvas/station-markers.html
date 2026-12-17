@@ -27,6 +27,15 @@
 		}
 		@let ware = marker.productIcon;
 		<svg:circle
+			class="map-marker-owner"
+			[attr.cx]="marker.x"
+			[attr.cy]="marker.y"
+			fill="none"
+			[attr.stroke]="marker.faction?.color ?? neutral"
+			stroke-width="2.5"
+			vector-effect="non-scaling-stroke"
+		/>
+		<svg:circle
 			class="map-marker"
 			[attr.cx]="marker.x"
 			[attr.cy]="marker.y"

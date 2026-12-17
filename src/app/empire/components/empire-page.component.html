@@ -14,6 +14,9 @@
 		<p class="text-sm text-fg-muted">
 			<ng-container i18n>As of save time ({{ save.info.saveName }}, {{ store.gameTime() }}).</ng-container>
 			<a class="ml-2" routerLink="/map" i18n><svg lucideMap class="mr-0.5" /> Your ships on the galaxy map</a>
+			<a class="ml-2" routerLink="/map" [queryParams]="{ owner: 'player' }" i18n
+				><svg lucideMap class="mr-0.5" /> Your stations on the galaxy map</a
+			>
 		</p>
 		<div class="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
 			<app-stat-tile i18n-label label="Money" [value]="whole(summary.money) + ' Cr'" />

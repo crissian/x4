@@ -45,6 +45,25 @@ describe('MapStations', () => {
 		expect(stations.stationMarkers().map((x) => x.id)).toEqual(['T']);
 	});
 
+	it('filters the stations by owner, offering the owners present with yours first', async () => {
+		const { testing, stations } = setup();
+		await testing.load({
+			sectors: [{ id: A, owner: 'argon', contested: false, known: true }],
+			stations: [
+				station({ code: 'ARG' }),
+				station({ code: 'MINE', owner: 'player' }),
+				station({ code: 'XEN', owner: 'xenon' }),
+			],
+		});
+		expect(stations.ownerOptions().map((x) => x.id)).toEqual(['', 'player', 'argon', 'xenon']);
+		expect(stations.ownerOptions()[1].label).toBe('Your stations');
+		expect(stations.stationMarkers().length).toBe(3);
+
+		stations.stationsModel.update((x) => ({ ...x, owner: 'player' }));
+		expect(stations.stationMarkers().map((x) => x.id)).toEqual(['MINE']);
+		expect(stations.stationList().map((x) => x.id)).toEqual(['MINE']);
+	});
+
 	it('sells only from non-player stations of the owner that build the size', async () => {
 		const { testing, stations } = setup();
 		const shipyard = ['buildmodule_gen_ships_l', 'buildmodule_gen_ships_xl'];

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { SavegameStore, type SavegameStatus } from '../savegame/savegame-store';
 import { FORCE_STRENGTH_WEIGHTS } from '../savegame/forces/force-strength';
 import MapComponent from './map.component';
+import { MapStations } from './map-stations';
 import { MapStore } from './map-store';
 import { MapSaveLayer } from './save/map-save-layer';
 
@@ -34,6 +35,14 @@ describe('MapComponent', () => {
 		};
 		return { fixture, element, set, pick };
 	}
+
+	it('opens the Stations tab showing one owner for ?owner=', async () => {
+		const { fixture } = await setup();
+		fixture.componentRef.setInput('owner', 'player');
+		await fixture.whenStable();
+		expect(fixture.debugElement.injector.get(MapStore).tab()).toBe('stations');
+		expect(fixture.debugElement.injector.get(MapStations).stationsModel().owner).toBe('player');
+	});
 
 	it('renders the sectors', async () => {
 		const { element } = await setup();
