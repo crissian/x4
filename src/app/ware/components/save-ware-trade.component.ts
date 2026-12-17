@@ -34,7 +34,7 @@ export class SaveWareTradeComponent {
 			]);
 			const player = $localize`Player`;
 			const names = {
-				owner: (id: string) => (id === 'player' ? player : (this.factions.getEntity(id)?.name ?? id)),
+				owner: (id: string) => (id === 'player' ? player : this.factions.nameOf(id)),
 				sector: (id: string) => this.sectors.getEntity(id)?.name ?? id,
 			};
 			return (map: SaveMap): SaveTradeIndex => new SaveTradeIndex(map, namer, names);

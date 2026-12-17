@@ -71,7 +71,7 @@ export class FactionForcesStore {
 			...(data?.jobs ?? []).map((x) => x.faction),
 		]);
 		return [...ids]
-			.map((id) => ({ id, name: this.factionService.getEntity(id)?.name ?? id }))
+			.map((id) => ({ id, name: this.factionService.nameOf(id) }))
 			.sort((a, b) => a.name.localeCompare(b.name));
 	});
 	/** The faction the choice last fell back to, which is not remembered over the user's choice. */

@@ -6,6 +6,7 @@ import { GAME_START_STATION_TYPES, STATION_TYPES } from '../shared/services/cons
 import { GodStations } from '../shared/services/data/god-stations-data';
 import { Size } from '../shared/services/data/size-data';
 import { GodStation } from '../shared/services/model/model';
+import { FactionService } from '../shared/services/faction.service';
 import { ShipListService } from '../shared/services/ship-list.service';
 import { MapBuyOptions } from './map-buy-options';
 import { MapStore } from './map-store';
@@ -23,6 +24,7 @@ export class MapStations {
 	private readonly store = inject(MapStore);
 	private readonly save = inject(MapSaveLayer);
 	private readonly ships = inject(ShipListService);
+	private readonly factions = inject(FactionService);
 	/** Equipment for "where to buy", loaded with the stations panel: the map has no other use for it. */
 	private readonly equipment = LazyValue.service(
 		() => this.store.tab() === 'stations',
@@ -54,7 +56,7 @@ export class MapStations {
 		const owners = new Map<string, string>();
 		for (const station of this.stations()) {
 			if (station.owner && station.owner !== 'player') {
-				owners.set(station.owner, station.faction?.name ?? station.owner);
+				owners.set(station.owner, this.factions.nameOf(station.owner));
 			}
 		}
 		return [
