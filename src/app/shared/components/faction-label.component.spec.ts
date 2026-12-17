@@ -47,6 +47,11 @@ describe('FactionLabelComponent', () => {
 		expect(element.textContent?.trim()).toBe('Argon Federation');
 	});
 
+	it('names the ownerless faction, which the game leaves nameless', async () => {
+		const element = await setup((host) => host.faction.set({ id: 'ownerless', name: '' }));
+		expect(element.querySelector('a')?.textContent).toBe('Ownerless');
+	});
+
 	it('shows the projected fallback without a faction', async () => {
 		const element = await setup((host) => host.faction.set(undefined));
 		expect(element.querySelector('a')).toBeNull();
