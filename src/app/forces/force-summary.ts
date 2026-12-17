@@ -1,18 +1,25 @@
 import type { SaveForces } from '../savegame/forces/save-forces-model';
 import type { SaveSector } from '../savegame/map/save-map-model';
-import type { ForceSelection, ForceShipRow, ForceStationRow, ForceSummary as Summary } from './faction-forces-model';
+import type {
+	ForceDiscovery,
+	ForceSelection,
+	ForceShipRow,
+	ForceStationRow,
+	ForceSummary as Summary,
+} from './faction-forces-model';
 
 /** Filters the forces of the page and sums them up. */
 export class ForceSummary {
 	/**
-	 * The chosen faction's forces; `discoveredOnly` drops what the player has not found, counted in `hidden`. Jobs are kept.
+	 * The chosen faction's forces; `discovery` keeps only what the player has found, or only what they have not, and counts
+	 * the ships and stations it drops (wrecks aside) in `hidden`. Jobs are kept.
 	 * With a `sector`, the ships and stations elsewhere are dropped, and are not counted as hidden.
 	 */
 	static filter(
 		forces: SaveForces,
 		faction: string,
 		sectors: readonly SaveSector[],
-		discoveredOnly: boolean,
+		discovery: ForceDiscovery,
 		sector?: string
 	): ForceSelection {
 		const known = new Set(sectors.filter((s) => s.known).map((s) => s.id));
@@ -21,11 +28,12 @@ export class ForceSummary {
 			stations: forces.stations.filter((s) => s.faction === faction && (!sector || s.sector === sector)),
 			jobs: forces.jobs.filter((j) => j.faction === faction),
 		};
-		if (!discoveredOnly) {
+		if (discovery === 'all') {
 			return { forces: ofFaction, hidden: 0 };
 		}
-		const ships = ofFaction.ships.filter((s) => known.has(s.sector));
-		const stations = ofFaction.stations.filter((s) => s.known && known.has(s.sector));
+		const wanted = discovery === 'discovered';
+		const ships = ofFaction.ships.filter((s) => known.has(s.sector) === wanted);
+		const stations = ofFaction.stations.filter((s) => (s.known && known.has(s.sector)) === wanted);
 		const dropped = ofFaction.stations.filter((s) => !stations.includes(s));
 		return {
 			forces: { ships, stations, jobs: ofFaction.jobs },

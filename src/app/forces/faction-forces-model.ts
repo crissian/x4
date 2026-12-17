@@ -5,7 +5,10 @@ import type { StationTypeId } from '../savegame/map/station-type';
 /** The ship sizes by `ForceShipRow.size`. */
 export const FORCE_SIZES = ['Small', 'Medium', 'Large', 'Extra Large'] as const;
 
-/** The forces of the chosen faction, and how many ships and stations Discovered only dropped. */
+/** Which of the faction's ships and stations the page lists: all, only what the player has found, or only what they have not. */
+export type ForceDiscovery = 'all' | 'discovered' | 'undiscovered';
+
+/** The forces of the chosen faction, and how many ships and stations the discovery filter dropped. */
 export interface ForceSelection {
 	forces: SaveForces;
 	hidden: number;

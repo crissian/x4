@@ -81,6 +81,22 @@ describe('FactionForcesPageComponent', () => {
 		expect(page.textContent).toContain('1 hidden by Discovered only');
 	});
 
+	it('offers Not discovered, which keeps the ships of an undiscovered sector', () => {
+		const page = render({
+			ships: [{ id: 's1', code: 'A', faction: 'xenon', macro: 'xen_n_macro', size: 1, sector: SECTOR }],
+			stations: [],
+			jobs: [],
+		});
+		const select = page.querySelector<HTMLSelectElement>('#forces-discovery')!;
+		expect([...select.options].map((x) => x.value)).toEqual(['all', 'discovered', 'undiscovered']);
+		select.value = 'undiscovered';
+		select.dispatchEvent(new Event('change'));
+		TestBed.tick();
+		expect(page.textContent).not.toContain('hidden by');
+		const tile = [...page.querySelectorAll('app-stat-tile')].find((x) => x.textContent?.includes('Ships'))!;
+		expect(tile.textContent?.trim()).toMatch(/^Ships1\D/);
+	});
+
 	it('shows a dash for a station without stock or builds', () => {
 		const page = render(
 			{

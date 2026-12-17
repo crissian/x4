@@ -12,6 +12,7 @@ import { ShipListService } from '../shared/services/ship-list.service';
 import { SectorService } from '../shared/services/universe.service';
 import { WareService } from '../shared/services/ware.service';
 import type {
+	ForceDiscovery,
 	ForceGroupBy,
 	ForceJobRow,
 	ForceLookups,
@@ -102,10 +103,20 @@ export class FactionForcesStore {
 	readonly discoveredOnly: WritableSignal<boolean> = LocalStorage.persistedSignal('map-discovered-only', false, {
 		parse: (value) => (typeof value === 'boolean' ? value : undefined),
 	});
+	/** Not discovered is the page's own choice: the map has no such filter. */
+	private readonly undiscoveredOnly: WritableSignal<boolean> = LocalStorage.persistedSignal(
+		'forces-undiscovered-only',
+		false,
+		{ parse: (value) => (typeof value === 'boolean' ? value : undefined) }
+	);
+	/** Read from the two choices above, and written back to them. */
+	readonly discovery: WritableSignal<ForceDiscovery> = linkedSignal<ForceDiscovery>(() =>
+		this.undiscoveredOnly() ? 'undiscovered' : this.discoveredOnly() ? 'discovered' : 'all'
+	);
 	readonly tab = signal<ForceTab>('ships');
 	readonly factionForm = form(this.faction);
 	readonly groupByForm = form(this.groupBy);
-	readonly discoveredOnlyForm = form(this.discoveredOnly);
+	readonly discoveryForm = form(this.discovery);
 
 	/** The sector the page is narrowed to (`?sector=`, set by the page, not remembered). */
 	readonly sector = signal<string | undefined>(undefined);
@@ -156,6 +167,11 @@ export class FactionForcesStore {
 	});
 
 	constructor() {
+		effect(() => {
+			const discovery = this.discovery();
+			this.undiscoveredOnly.set(discovery === 'undiscovered');
+			this.discoveredOnly.set(discovery === 'discovered');
+		});
 		// remember only a choice of a faction this save has, not a fallback
 		effect(() => {
 			const faction = this.faction();
@@ -179,7 +195,7 @@ export class FactionForcesStore {
 			this.forces() ?? { ships: [], stations: [], jobs: [] },
 			this.faction(),
 			this.map()?.sectors ?? [],
-			this.discoveredOnly(),
+			this.discovery(),
 			sector
 		);
 	}
