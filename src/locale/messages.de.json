@@ -757,6 +757,8 @@
     "608849057995317209": "Abgebaute Rohstoffe anzeigen",
     "1405600824334286337": "Weitere Filter",
     "1439208609568964387": "Hier gesetzte Filter",
+    "8089859506563884546": "Max. Bevölkerung",
+    "386221910361329919": "{$percent} % belegt",
     "7990581439786260926": "So lesen Sie das",
     "5283382183048034601": "{$START_TAG_STRONG}Gebaute Kapazität{$CLOSE_TAG_STRONG} ist das, was die Stationen pro Stunde herstellen und verbrauchen können: mit vollen Eingängen, ihrer echten Belegschaft und dem Sonnenlicht. Sie ist stabil und zeigt, was sich zu bauen lohnt. {$START_TAG_STRONG}Markt jetzt{$CLOSE_TAG_STRONG} ist das, was zum Zeitpunkt des Spielstands angeboten wird. Es ändert sich binnen Minuten und zeigt, ob die Kapazität tatsächlich den Markt erreicht. ",
     "2326550253520597904": "Die Diagnose verbindet beides:",

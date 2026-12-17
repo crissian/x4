@@ -1,5 +1,6 @@
 import type { SaveForceJob, SaveForceStation } from '../savegame/forces/save-forces-model';
 import type { SaveStation } from '../savegame/map/save-map-model';
+import { StationPopulation } from '../savegame/map/station-population';
 import type { ForceJobRow, ForceLookups, ForceStationRow } from './faction-forces-model';
 
 /** Builds the station and job rows of the Faction Forces page. */
@@ -34,6 +35,7 @@ export class ForceStations {
 				sectorName: lookups.sectorName(station.sector),
 				stock: ForceStations.stock(station, mapped, lookups),
 				builds: ForceStations.builds(station, lookups),
+				...StationPopulation.of(mapped, (id) => lookups.habitatCapacity(id)),
 			});
 		}
 		const rank = (r: ForceStationRow) => (r.type === 'shipyard' ? 0 : r.type === 'wharf' ? 1 : 2);

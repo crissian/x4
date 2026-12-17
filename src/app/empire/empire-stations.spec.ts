@@ -8,6 +8,7 @@ describe('EmpireStations', () => {
 		sectorName: (id) => id.toUpperCase(),
 		stationName: (x) => x.name ?? x.code,
 		products: (id) => (id === 'prod_ec' ? ['energycells'] : id === 'prod_mix' ? ['hullparts', 'energycells'] : []),
+		habitatCapacity: (id) => (id === 'hab_m' ? 500 : 0),
 		wareName: (id) => ({ energycells: 'Energy Cells', hullparts: 'Hull Parts', water: 'Water' })[id] ?? id,
 		layout: (own, x) => ({ own: own.code, workforce: x.workforce }) as never,
 	};
@@ -30,8 +31,8 @@ describe('EmpireStations', () => {
 			[
 				station('BBB-2', {
 					name: 'Zeta Works',
-					modules: ['prod_ec', 'prod_mix', 'dock'],
-					moduleCounts: [4, 1, 1],
+					modules: ['prod_ec', 'prod_mix', 'dock', 'hab_m'],
+					moduleCounts: [4, 1, 1, 2],
 					workforce: { argon: 50 },
 				}),
 				station('AAA-1', { name: 'Alpha', state: 'construction' }),
@@ -50,8 +51,10 @@ describe('EmpireStations', () => {
 			sector: 's1',
 			sectorName: 'S1',
 			state: undefined,
-			modules: 6,
+			modules: 8,
 			products: ['Energy Cells', 'Hull Parts'],
+			population: 50,
+			capacity: 1000,
 			storage: [
 				{ ware: 'energycells', name: 'Energy Cells', amount: 900 },
 				{ ware: 'water', name: 'Water', amount: 10 },

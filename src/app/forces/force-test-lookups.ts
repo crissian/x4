@@ -10,4 +10,5 @@ export const lookups: ForceLookups = {
 	stationType: (s) => (s.code.startsWith('SY') ? 'shipyard' : 'defence'),
 	wareName: (id) => `name:${id}`,
 	jobName: (id) => `name:${id}`,
+	habitatCapacity: (id) => (id === 'hab_s' ? 250 : 0),
 };

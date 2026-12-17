@@ -59,6 +59,10 @@ export interface EmpireStationRow {
 	money: number;
 	/** how many ships it commands, directly or not */
 	ships: number;
+	/** the workers living there */
+	population: number;
+	/** the room of its habitats */
+	capacity: number;
 	/** its built modules for the station calculator; absent without empire data for it */
 	layout?: OwnStationLayout;
 }

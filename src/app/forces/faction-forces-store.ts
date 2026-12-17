@@ -8,6 +8,7 @@ import { ForceStrength, type SectorStrength } from '../savegame/forces/force-str
 import { FleetAssignments } from '../shared/services/data/fleet-assignments-data';
 import { ShipOrders } from '../shared/services/data/ship-orders-data';
 import { FactionService } from '../shared/services/faction.service';
+import { ModuleService } from '../shared/services/module.service';
 import { ShipListService } from '../shared/services/ship-list.service';
 import { SectorService } from '../shared/services/universe.service';
 import { WareService } from '../shared/services/ware.service';
@@ -44,6 +45,7 @@ export class FactionForcesStore {
 	private readonly models = inject(ShipListService);
 	private readonly sectorService = inject(SectorService);
 	private readonly wares = inject(WareService);
+	private readonly modules = inject(ModuleService);
 	private readonly stationNames = inject(SaveStationNames);
 	private readonly factionService = inject(FactionService);
 
@@ -163,6 +165,7 @@ export class FactionForcesStore {
 			stationType: (station) => namer?.type(station) ?? 'other',
 			wareName: (id) => this.wares.getEntity(id)?.name ?? id,
 			jobName: (id) => FactionForcesStore.jobName(id),
+			habitatCapacity: (id) => this.modules.getByMacroId(id)?.workForce?.capacity ?? 0,
 		};
 	});
 

@@ -1,5 +1,6 @@
 import type { SaveOwnStation } from '../savegame/empire/save-empire-model';
 import type { SaveStation } from '../savegame/map/save-map-model';
+import { StationPopulation } from '../savegame/map/station-population';
 import { StationTrade } from '../savegame/map/station-trade';
 import type { EmpireShipRow, EmpireStationRow, EmpireSummary } from './empire-model';
 import type { OwnStationLayout } from './own-station-layout';
@@ -9,8 +10,10 @@ export interface EmpireStationLookups {
 	sectorName(id: string): string;
 	/** the station's name, e.g. from the naming tables */
 	stationName(station: SaveStation): string;
-	/** the ware ids a station module makes; empty for other modules */
+	/** the ware ids a station module makes, by its save module id; empty for other modules */
 	products(moduleId: string): readonly string[];
+	/** the room of a habitat module by its save module id; 0 for other modules */
+	habitatCapacity(moduleId: string): number;
 	wareName(id: string): string;
 	/** the calculator layout of the station's built modules, with the macro and workers of the map data */
 	layout(own: SaveOwnStation, station: SaveStation): OwnStationLayout;
@@ -53,6 +56,7 @@ export class EmpireStations {
 						.sort((a, b) => b.amount - a.amount),
 					money: extra?.money ?? 0,
 					ships: extra ? EmpireStations.commanded(extra.id, ships) : 0,
+					...StationPopulation.of(station, (id) => lookups.habitatCapacity(id)),
 					layout: extra ? lookups.layout(extra, station) : undefined,
 				};
 			})

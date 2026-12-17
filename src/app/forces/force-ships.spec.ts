@@ -23,6 +23,8 @@ const stationRow = (id: string, extra: Partial<ForceStationRow> = {}): ForceStat
 	sectorName: 'name:sec_a',
 	stock: [],
 	builds: [],
+	population: 0,
+	capacity: 0,
 	...extra,
 });
 

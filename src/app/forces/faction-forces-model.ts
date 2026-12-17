@@ -52,6 +52,10 @@ export interface ForceStationRow {
 	sectorName: string;
 	stock: { ware: string; name: string; amount: number }[];
 	builds: { name: string; count: number; waiting: number; missing: string[] }[];
+	/** the workers living there */
+	population: number;
+	/** the room of its habitats */
+	capacity: number;
 }
 
 export interface ForceJobRow {
@@ -82,4 +86,6 @@ export interface ForceLookups {
 	stationType(station: SaveStation): StationTypeId;
 	wareName(id: string): string;
 	jobName(id: string): string;
+	/** the room of a habitat module by its save module id; 0 for other modules */
+	habitatCapacity(moduleId: string): number;
 }

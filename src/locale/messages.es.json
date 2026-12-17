@@ -757,6 +757,8 @@
     "608849057995317209": "Mostrar recursos minados",
     "1405600824334286337": "Más filtros",
     "1439208609568964387": "Filtros activos aquí",
+    "8089859506563884546": "Población máx.",
+    "386221910361329919": "{$percent} % ocupado",
     "7990581439786260926": "Cómo leer esto",
     "5283382183048034601": "{$START_TAG_STRONG}Capacidad construida{$CLOSE_TAG_STRONG} es lo que las estaciones están construidas para producir y consumir por hora, con todos los insumos, su plantilla real y la luz solar. Es estable y decide qué merece la pena construir. {$START_TAG_STRONG}Mercado ahora{$CLOSE_TAG_STRONG} es lo que se ofrece al guardar la partida. Cambia en cuestión de minutos y muestra si la capacidad llega de verdad al mercado. ",
     "2326550253520597904": "El diagnóstico une ambas cosas:",

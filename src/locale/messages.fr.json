@@ -757,6 +757,8 @@
     "608849057995317209": "Afficher les ressources extraites",
     "1405600824334286337": "Plus de filtres",
     "1439208609568964387": "Filtres définis ici",
+    "8089859506563884546": "Population max.",
+    "386221910361329919": "{$percent} % occupé",
     "7990581439786260926": "Comment lire ceci",
     "5283382183048034601": "{$START_TAG_STRONG}Capacité construite{$CLOSE_TAG_STRONG} correspond à ce que les stations sont conçues pour produire et consommer par heure, avec des intrants complets, leur main-d’œuvre réelle et l’ensoleillement. Elle est stable et indique ce qui vaut la peine d’être construit. {$START_TAG_STRONG}Marché actuel{$CLOSE_TAG_STRONG} correspond à ce qui est proposé au moment de la sauvegarde. Il change en quelques minutes et montre si la capacité atteint réellement le marché. ",
     "2326550253520597904": "Le diagnostic réunit les deux :",

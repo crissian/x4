@@ -51,6 +51,23 @@ describe('ForceStations', () => {
 		]);
 	});
 
+	it('counts the population of the map station and the room of its habitats', () => {
+		const rows = ForceStations.rows(
+			[own('HAB-1'), own('NOHAB-1')],
+			[
+				mapStation('HAB-1', {
+					modules: ['hab_s', 'dock'],
+					moduleCounts: [3],
+					workforce: { argon: 500, boron: 90 },
+				}),
+			],
+			lookups
+		);
+		const of = (code: string) => rows.find((x) => x.code === code)!;
+		expect([of('HAB-1').population, of('HAB-1').capacity]).toEqual([590, 750]);
+		expect([of('NOHAB-1').population, of('NOHAB-1').capacity]).toEqual([0, 0]);
+	});
+
 	it('gives an empty stock for a station that holds and buys nothing', () => {
 		const rows = ForceStations.rows([own('DEF-1')], [mapStation('DEF-1')], lookups);
 		expect(rows[0].stock).toEqual([]);

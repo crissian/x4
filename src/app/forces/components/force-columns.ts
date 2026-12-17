@@ -1,6 +1,7 @@
 import { EnumLabels } from '../../core/enum-labels';
 import { NumberFormats } from '../../core/format/number-formats';
 import type { GridColumn } from '../../shared/components/data-grid/data-grid.component';
+import { PopulationColumns } from '../../shared/components/population-columns';
 import { FORCE_SIZES, type ForceJobRow, ForceShipRow, ForceStationRow } from '../faction-forces-model';
 
 /** The columns of the Faction Forces page's ship, station and job tables. */
@@ -45,6 +46,7 @@ export class ForceColumns {
 				value: (x) => ForceColumns.stock(x),
 				exportValue: (x) => x.stock.map((w) => `${w.name} ${w.amount}`).join('; '),
 			},
+			...PopulationColumns.of<ForceStationRow>(),
 			{
 				key: 'builds',
 				caption: $localize`Builds`,
