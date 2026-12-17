@@ -2,13 +2,13 @@
 	<div class="card-header flex flex-wrap items-center gap-x-4 gap-y-1">
 		<span class="mr-auto" i18n>Stations</span>
 		<span class="text-sm font-normal text-fg-muted">
-			@if (fromSave()) {
+			@if (stations().fromSave()) {
 				<ng-container i18n>In the active save</ng-container>
 			} @else {
 				<ng-container i18n>At game start</ng-container>
 			}
 		</span>
-		<app-show-on-map-link class="text-sm font-normal" [sector]="sector()" />
+		<app-show-on-map-link class="text-sm font-normal" [sector]="stations().sector()" />
 	</div>
 	<div class="card-body">
 		@if (groups(); as groups) {
