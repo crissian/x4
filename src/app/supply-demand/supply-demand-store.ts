@@ -45,7 +45,7 @@ export class SupplyDemandStore {
 		const owners = new Set((this.saveMap()?.stations ?? []).map((x) => x.owner));
 		owners.delete('player');
 		return [...owners]
-			.map((id) => ({ id, name: this.factionService.getEntity(id)?.name ?? id }))
+			.map((id) => ({ id, name: this.factionService.nameOf(id) }))
 			.sort((a, b) => a.name.localeCompare(b.name));
 	});
 

@@ -53,11 +53,14 @@ describe('MapStations', () => {
 				station({ code: 'ARG' }),
 				station({ code: 'MINE', owner: 'player' }),
 				station({ code: 'XEN', owner: 'xenon' }),
+				station({ code: 'NONE', owner: 'ownerless' }),
 			],
 		});
-		expect(stations.ownerOptions().map((x) => x.id)).toEqual(['', 'player', 'argon', 'xenon']);
+		expect(stations.ownerOptions().map((x) => x.id)).toEqual(['', 'player', 'argon', 'ownerless', 'xenon']);
 		expect(stations.ownerOptions()[1].label).toBe('Your stations');
-		expect(stations.stationMarkers().length).toBe(3);
+		// the game gives the ownerless faction no name
+		expect(stations.ownerOptions()[3].label).toBe('Ownerless');
+		expect(stations.stationMarkers().length).toBe(4);
 
 		stations.stationsModel.update((x) => ({ ...x, owner: 'player' }));
 		expect(stations.stationMarkers().map((x) => x.id)).toEqual(['MINE']);

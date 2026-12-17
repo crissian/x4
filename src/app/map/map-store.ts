@@ -310,7 +310,7 @@ export class MapStore {
 	readonly forceFactions: Signal<{ id: string; name: string }[]> = computed(() => {
 		const forces = this.activeSave.forces();
 		return (forces ? ForceStrength.factions(forces) : [])
-			.map((id) => ({ id, name: this.factions.getEntity(id)?.name ?? id }))
+			.map((id) => ({ id, name: this.factions.nameOf(id) }))
 			.sort((a, b) => a.name.localeCompare(b.name));
 	});
 	/** The chosen faction if the save has it, else Xenon, else the first faction present; '' without any. */

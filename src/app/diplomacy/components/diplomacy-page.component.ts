@@ -65,7 +65,7 @@ export class DiplomacyPageComponent {
 		id: x.ware,
 		name: this.service.ware(x.ware),
 		factions: x.factions
-			.map((f) => this.factions.getEntity(f)?.name ?? f)
+			.map((f) => this.factions.nameOf(f))
 			.sort((a, b) => a.localeCompare(b))
 			.join(', '),
 		link: this.wares.link(x.ware),

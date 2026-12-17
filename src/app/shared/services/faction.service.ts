@@ -15,6 +15,11 @@ export class FactionService extends EntityStore<Faction> {
 		super(Factions.all as Faction[]);
 	}
 
+	/** The name of a faction for lists and pickers: the game leaves `ownerless` nameless; an unknown id names itself. */
+	nameOf(id: string): string {
+		return this.getEntity(id)?.name || (id === 'ownerless' ? $localize`:faction:Ownerless` : id);
+	}
+
 	/** Factions selling the item and the license each one asks for. */
 	sellers(owners: readonly Faction[] | undefined, license: string | undefined): LicenseRequirement[] {
 		return (owners ?? [])
