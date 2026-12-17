@@ -879,6 +879,8 @@
     "navExperimental": "Experimental",
     "1405600824334286337": "More filters",
     "1439208609568964387": "Filters set in here",
+    "8089859506563884546": "Max population",
+    "386221910361329919": "{$percent}% full",
     "9185595436608354807": " Production: {$START_EMPHASISED_TEXT}{$INTERPOLATION}{$CLOSE_EMPHASISED_TEXT}",
     "1991740644022678534": "Requirements",
     "4912803901980915876": "Min",

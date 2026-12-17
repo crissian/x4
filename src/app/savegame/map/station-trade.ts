@@ -13,7 +13,7 @@ export class StationTrade {
 	}
 
 	/** The modules of a station with how many of each. */
-	static modules(station: SaveStation): { id: string; count: number }[] {
+	static modules(station: Pick<SaveStation, 'modules' | 'moduleCounts'>): { id: string; count: number }[] {
 		return station.modules.map((id, i) => ({ id, count: station.moduleCounts?.[i] ?? 1 }));
 	}
 

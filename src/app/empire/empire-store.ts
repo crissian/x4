@@ -84,7 +84,8 @@ export class EmpireStore {
 		return EmpireStations.build(this.playerStations(), this.empire()?.stations ?? [], this.ships(), {
 			sectorName: (id) => this.sectorName(id),
 			stationName: (x) => namer?.name(x) ?? x.name ?? x.code,
-			products: (id) => this.modules.getEntity(id)?.product?.map((x) => x.id) ?? [],
+			products: (id) => this.modules.getByMacroId(id)?.product?.map((x) => x.id) ?? [],
+			habitatCapacity: (id) => this.modules.getByMacroId(id)?.workForce?.capacity ?? 0,
 			wareName: (id) => this.wares.getEntity(id)?.name ?? id,
 			layout: (own, station) => OwnStationLayouts.of(own, station, this.flowCalculator),
 		});

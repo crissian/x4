@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { MacroId } from '../../core/macro-id';
 import { AllModules } from './data/modules-data';
 import { StationModule } from './model/model';
 import { EntityStore } from './entity.service';
@@ -11,6 +12,14 @@ export class ModuleService extends EntityStore<StationModule> {
 
 	getModulesByType(moduleType: string): StationModule[] {
 		return this.getEntities().filter((x) => x.type == moduleType);
+	}
+
+	private byMacroId?: Map<string, StationModule>;
+
+	/** The module a save names with this macro id (lowercased, without `_macro`), e.g. `hab_arg_l_01`. */
+	getByMacroId(macroId: string): StationModule | undefined {
+		this.byMacroId ??= new Map(this.getEntities().map((x) => [MacroId.of(x.macro), x]));
+		return this.byMacroId.get(macroId);
 	}
 
 	getModulesByMacro(macro: string) {

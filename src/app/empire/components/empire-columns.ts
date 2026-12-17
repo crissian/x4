@@ -1,6 +1,7 @@
 import { EnumLabels } from '../../core/enum-labels';
 import { NumberFormats } from '../../core/format/number-formats';
 import type { GridColumn, SortState } from '../../shared/components/data-grid/data-grid.component';
+import { PopulationColumns } from '../../shared/components/population-columns';
 import { EmpireBalance, type EmpireBalanceRow } from '../empire-balance';
 import type { EmpireShipRow, EmpireStationRow } from '../empire-model';
 
@@ -69,6 +70,7 @@ export class EmpireColumns {
 				exportValue: (x) => x.storage.map((item) => `${item.name} ${item.amount}`).join('; '),
 				title: (x) => x.storage.map((item) => `${item.name}: ${NumberFormats.whole(item.amount)}`).join('\n'),
 			},
+			...PopulationColumns.of<EmpireStationRow>(),
 			{ key: 'money', caption: $localize`Money (Cr)`, type: 'number' },
 			{
 				key: 'ships',
