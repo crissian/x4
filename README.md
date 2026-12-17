@@ -70,7 +70,7 @@ npm run llm        # only the LLM export (llms.txt, markdown and JSON) into the 
 | `src/assets/i18n/<lang>`        | translated game texts, one JSON file per data file                    |
 | `src/locale`                    | translated interface texts (`ng extract-i18n` writes `messages.json`) |
 | `scripts/llm`                   | the `llms.txt`, markdown and JSON export                              |
-| `scripts/check-*.mts`           | dev checks of the save reader: `npx -y tsx scripts/check-savegame.mts <save.xml.gz>` |
+| `scripts/check-*.mts`           | dev checks of the save reader: `npm run check-savegame -- <save.xml.gz>` |
 
 ### Translations
 
