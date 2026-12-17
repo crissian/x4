@@ -10,7 +10,7 @@ import { StatTileComponent } from '../../shared/components/stat-tile.component';
 import { TabItem, TabsComponent } from '../../shared/components/tabs/tabs.component';
 import { StationTypes } from '../../shared/services/station-types';
 import { FORCE_SIZE_CODES } from '../../savegame/forces/force-strength';
-import { FORCE_SIZES } from '../faction-forces-model';
+import { FORCE_SIZES, type ForceDiscovery } from '../faction-forces-model';
 import { FactionForcesStore, type ForceTab } from '../faction-forces-store';
 import { ForceJobsComponent } from './force-jobs.component';
 import { ForceShipsComponent } from './force-ships.component';
@@ -41,7 +41,13 @@ export default class FactionForcesPageComponent {
 	readonly sector = input<string>();
 	protected readonly whole = NumberFormats.whole;
 	protected readonly factionForm = this.store.factionForm;
-	protected readonly discoveredForm = this.store.discoveredOnlyForm;
+	protected readonly discoveryForm = this.store.discoveryForm;
+
+	protected readonly discoveries: { id: ForceDiscovery; label: string }[] = [
+		{ id: 'all', label: $localize`All sectors` },
+		{ id: 'discovered', label: $localize`Discovered only` },
+		{ id: 'undiscovered', label: $localize`Not discovered` },
+	];
 
 	protected readonly tabs = computed<TabItem<ForceTab>[]>(() => [
 		{ id: 'ships', label: $localize`:forces tab:Ships`, count: this.store.ships().length },

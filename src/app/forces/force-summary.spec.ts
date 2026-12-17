@@ -49,7 +49,7 @@ describe('ForceSummary', () => {
 				{ id: 'j2', faction: 'khaak', waiting: 1 },
 			],
 		};
-		const r = ForceSummary.filter(h, 'xenon', [sector('sec_a', true)], false);
+		const r = ForceSummary.filter(h, 'xenon', [sector('sec_a', true)], 'all');
 		expect(r.forces.ships.map((s) => s.id)).toEqual(['[0x1]']);
 		expect(r.forces.stations.map((s) => s.id)).toEqual(['S1']);
 		expect(r.forces.jobs.map((j) => j.id)).toEqual(['j1']);
@@ -66,15 +66,42 @@ describe('ForceSummary', () => {
 			],
 			jobs: [{ id: 'j1', faction: 'xenon', waiting: 1 }],
 		};
-		const r = ForceSummary.filter(h, 'xenon', [sector('sec_a', false), sector('sec_b', false)], true);
+		const r = ForceSummary.filter(h, 'xenon', [sector('sec_a', false), sector('sec_b', false)], 'discovered');
 		expect(r.forces.ships).toEqual([]);
 		expect(r.forces.stations).toEqual([]);
 		expect(r.hidden).toBe(4);
 		expect(r.forces.jobs.length).toBe(1);
-		const k = ForceSummary.filter(h, 'xenon', [sector('sec_a', true), sector('sec_b', true)], true);
+		const k = ForceSummary.filter(h, 'xenon', [sector('sec_a', true), sector('sec_b', true)], 'discovered');
 		expect(k.forces.ships.length).toBe(2);
 		expect(k.forces.stations.map((s) => s.id)).toEqual(['S1', 'W1']);
 		expect(k.hidden).toBe(1);
+	});
+
+	it('keeps only what the player has not found with Not discovered, counting the rest as hidden', () => {
+		const h: SaveForces = {
+			ships: [ship('[0x1]'), ship('[0x2]', { sector: 'sec_b' })],
+			stations: [
+				station('S1'),
+				station('S2', { known: false }),
+				station('S3', { sector: 'sec_b' }),
+				station('W1', { wreck: true }),
+			],
+			jobs: [{ id: 'j1', faction: 'xenon', waiting: 1 }],
+		};
+		const r = ForceSummary.filter(h, 'xenon', [sector('sec_a', true), sector('sec_b', false)], 'undiscovered');
+		expect(r.forces.ships.map((s) => s.id)).toEqual(['[0x2]']);
+		expect(r.forces.stations.map((s) => s.id)).toEqual(['S2', 'S3']);
+		expect(r.forces.jobs.length).toBe(1);
+		expect(r.hidden).toBe(2);
+		const n = ForceSummary.filter(
+			h,
+			'xenon',
+			[sector('sec_a', true), sector('sec_b', false)],
+			'undiscovered',
+			'sec_b'
+		);
+		expect(n.forces.ships.map((s) => s.id)).toEqual(['[0x2]']);
+		expect(n.hidden).toBe(0);
 	});
 
 	it('narrows ships and stations to a sector, not jobs, and does not count them as hidden', () => {
@@ -88,15 +115,15 @@ describe('ForceSummary', () => {
 			jobs: [{ id: 'j1', faction: 'xenon', waiting: 1 }],
 		};
 		const sectors = [sector('sec_a', true), sector('sec_b', true), sector('sec_c', false)];
-		const r = ForceSummary.filter(h, 'xenon', sectors, false, 'sec_b');
+		const r = ForceSummary.filter(h, 'xenon', sectors, 'all', 'sec_b');
 		expect(r.forces.ships.map((s) => s.id)).toEqual(['[0x2]']);
 		expect(r.forces.stations.map((s) => s.id)).toEqual(['S2']);
 		expect(r.forces.jobs.length).toBe(1);
 		expect(r.hidden).toBe(0);
-		const d = ForceSummary.filter(h, 'xenon', sectors, true, 'sec_a');
+		const d = ForceSummary.filter(h, 'xenon', sectors, 'discovered', 'sec_a');
 		expect(d.forces.ships.map((s) => s.id)).toEqual(['[0x1]']);
 		expect(d.hidden).toBe(0);
-		expect(ForceSummary.filter(h, 'xenon', sectors, true, 'sec_c').hidden).toBe(2);
+		expect(ForceSummary.filter(h, 'xenon', sectors, 'discovered', 'sec_c').hidden).toBe(2);
 	});
 
 	it('counts fleets as commanders with at least one listed subordinate, stations included', () => {

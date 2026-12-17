@@ -130,7 +130,25 @@ describe('FactionForcesStore', () => {
 
 	it('shares Discovered only with the map', () => {
 		localStorage.setItem('map-discovered-only', 'true');
-		expect(create({ map: MAP, forces: FORCES }).discoveredOnly()).toBe(true);
+		const store = create({ map: MAP, forces: FORCES });
+		expect(store.discovery()).toBe('discovered');
+		store.discovery.set('all');
+		TestBed.tick();
+		expect(localStorage.getItem('map-discovered-only')).toBe('false');
+	});
+
+	it('remembers Not discovered on its own and leaves the map unfiltered', () => {
+		localStorage.setItem('map-discovered-only', 'true');
+		const store = create({ map: MAP, forces: FORCES });
+		store.discovery.set('undiscovered');
+		TestBed.tick();
+		expect(store.discovery()).toBe('undiscovered');
+		expect(localStorage.getItem('map-discovered-only')).toBe('false');
+		expect(localStorage.getItem('forces-undiscovered-only')).toBe('true');
+		store.discovery.set('discovered');
+		TestBed.tick();
+		expect(store.discovery()).toBe('discovered');
+		expect(localStorage.getItem('forces-undiscovered-only')).toBe('false');
 	});
 
 	it('is reload-needed for a save without forces data whose file was not kept', () => {
