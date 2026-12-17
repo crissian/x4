@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import type { SaveStation } from '../../savegame/map/save-map-model';
 import { SavegameStore } from '../../savegame/savegame-store';
+import { SectorStationList } from '../sector-station-list';
 import { SectorStationsComponent } from './sector-stations.component';
 
 const ARGON_PRIME = 'cluster_14_sector001';
@@ -16,13 +17,14 @@ describe('SectorStationsComponent', () => {
 		TestBed.configureTestingModule({
 			providers: [provideRouter([]), { provide: SavegameStore, useValue: { active } }],
 		});
+		const list = TestBed.runInInjectionContext(() => new SectorStationList(() => ARGON_PRIME));
 		const fixture = TestBed.createComponent(SectorStationsComponent);
-		fixture.componentRef.setInput('sector', ARGON_PRIME);
+		fixture.componentRef.setInput('stations', list);
 		await fixture.whenStable();
 		TestBed.tick();
 		await LazyValue.settled();
 		fixture.detectChanges();
-		return { fixture, component: fixture.componentInstance, element: fixture.nativeElement as HTMLElement };
+		return { fixture, list, component: fixture.componentInstance, element: fixture.nativeElement as HTMLElement };
 	}
 
 	function station(extra: Partial<SaveStation>): SaveStation {
@@ -40,23 +42,24 @@ describe('SectorStationsComponent', () => {
 	}
 
 	it('lists the game start stations without a save', async () => {
-		const { component, element } = await setup();
-		expect(component.fromSave()).toBe(false);
-		const argon = component.groups()!.find((x) => x.owner === 'argon')!;
+		const { list, element } = await setup();
+		expect(list.fromSave()).toBe(false);
+		const argon = list.groups()!.find((x) => x.owner === 'argon')!;
 		expect(argon.stations.map((x) => x.type.id)).toContain('shipyard');
 		expect(element.querySelector('a[href="/factions/argon"]')).not.toBeNull();
 		expect(element.querySelector('a[href="/map?sector=cluster_14_sector001"]')).not.toBeNull();
 	});
 
 	it('lists the save stations of the sector, the player first, marking own stations and wrecks', async () => {
-		const { component, element } = await setup([
+		const { list, element } = await setup([
 			station({ code: 'NPC-1', basename: '{20102,1131}', modules: ['buildmodule_arg_ships_l'] }),
 			station({ code: 'MINE-1', owner: 'player', name: 'My Dock' }),
 			station({ code: 'WRK-1', owner: 'xenon', state: 'wreck' }),
 			station({ code: 'ELSE-1', sector: 'cluster_01_sector001' }),
 		]);
-		expect(component.fromSave()).toBe(true);
-		const groups = component.groups()!;
+		expect(list.fromSave()).toBe(true);
+		expect(list.count()).toBe(3);
+		const groups = list.groups()!;
 		expect(groups.map((x) => x.owner)).toEqual(['player', 'argon', 'xenon']);
 		expect(groups[0].stations[0]).toMatchObject({ name: 'My Dock', player: true });
 		expect(groups[1].stations[0]).toMatchObject({ name: 'ARG Argon Shipyard' });
@@ -67,12 +70,12 @@ describe('SectorStationsComponent', () => {
 	});
 
 	it('heads the player group "Your stations" without a faction link and puts it first', async () => {
-		const { component, element } = await setup([
+		const { list, element } = await setup([
 			station({ code: 'NPC-1' }),
 			station({ code: 'MINE-1', owner: 'player', name: 'My Dock' }),
 			station({ code: 'MINE-2', owner: 'player', name: 'My Wharf' }),
 		]);
-		const groups = component.groups()!;
+		const groups = list.groups()!;
 		expect(groups[0]).toMatchObject({ owner: 'player', faction: undefined });
 		const heading = element.querySelector('h6')!;
 		expect(heading.textContent).toContain('Your stations');

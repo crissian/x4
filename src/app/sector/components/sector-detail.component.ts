@@ -1,6 +1,6 @@
 import { Descriptions } from '../../shared/services/descriptions';
 import { DecimalPipe, PercentPipe } from '@angular/common';
-import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { EntityDetailPage } from '../../shared/components/entity-detail-page';
 import { DetailComponent, DetailPageComponent } from '../../shared/components/detail-page.component';
 import { Router, RouterLink } from '@angular/router';
@@ -14,6 +14,7 @@ import { ClusterService, SectorService } from '../../shared/services/universe.se
 import { WareService } from '../../shared/services/ware.service';
 import { PlanetPopulation } from '../planet-population';
 import { SectorMapComponent } from './sector-map.component';
+import { SectorStationList } from '../sector-station-list';
 import { SectorStationsComponent } from './sector-stations.component';
 import { FactionLabelComponent } from '../../shared/components/faction-label.component';
 import { SectorVaultsComponent } from '../../vaults/sector-vaults.component';
@@ -57,16 +58,12 @@ export class SectorDetailComponent extends EntityDetailPage<Sector> {
 	/** The `station` query parameter: the code of the selected station. */
 	readonly station = input<string>();
 
-	private readonly stationList = viewChild(SectorStationsComponent);
-	/** Stations in the sector, from the active save or the game start data; null while they load. */
-	protected readonly stationCount = computed(() => {
-		const groups = this.stationList()?.groups();
-		return groups ? groups.reduce((sum, x) => sum + x.stations.length, 0) : null;
-	});
+	/** Stations in the sector, from the active save or the game start data: the list and the tab's count. */
+	protected readonly stations = new SectorStationList(this.id);
 
 	protected readonly tabs = computed(() => {
 		const tabs: TabItem<SectorTab>[] = [
-			{ id: 'stations', label: $localize`Stations`, count: this.stationCount() ?? undefined },
+			{ id: 'stations', label: $localize`Stations`, count: this.stations.count() ?? undefined },
 			{ id: 'connections', label: $localize`Connections` },
 			{ id: 'resources', label: $localize`Resources` },
 		];
@@ -76,7 +73,7 @@ export class SectorDetailComponent extends EntityDetailPage<Sector> {
 		SectorDetailComponent.pickTab(
 			this.tab(),
 			this.tabs().map((x) => x.id),
-			this.stationCount()
+			this.stations.count()
 		)
 	);
 

@@ -11,7 +11,7 @@ import { ModuleService } from '../../shared/services/module.service';
 import { RaceService } from '../../shared/services/race.service';
 import { WareService } from '../../shared/services/ware.service';
 import { StationModuleGroups } from '../station-module-groups';
-import type { SectorStationRow } from './sector-stations.component';
+import type { SectorStationRow } from '../sector-station-list';
 import { FactionLabelComponent } from '../../shared/components/faction-label.component';
 
 export interface StationOfferRow {

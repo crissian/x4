@@ -46,10 +46,10 @@
 		</div>
 
 		<app-tabs class="mt-4 block" [tabs]="tabs()" [selected]="activeTab()" (selectedChange)="query({ tab: $event })">
-			<!-- kept alive while hidden: its row count labels the tab -->
+			<!-- kept alive while hidden, so the selected station stays selected -->
 			<app-sector-stations
 				[hidden]="activeTab() !== 'stations'"
-				[sector]="entity.id"
+				[stations]="stations"
 				[selected]="station()"
 				(selectedChange)="query({ station: $event })"
 			/>
