@@ -1,4 +1,5 @@
-// Dev only: node-side check of the station suggestions. Run: npx -y tsx scripts/check-suggestions.mts <save.xml.gz>...
+// Dev only: node-side check of the station suggestions. Run: npm run check-suggestions -- <save.xml.gz>...
+// Bundled as ESM with esbuild (like `npm run llm`): the data files use top-level await, which tsx can't run as CJS.
 import { openAsBlob } from 'node:fs';
 import { SavegameReader } from '../src/app/savegame/read-savegame';
 import type { SaveMap, SaveRelations } from '../src/app/savegame/map/save-map-model';

@@ -9,6 +9,8 @@
 		"start": "ng serve",
 		"build": "ng build && npm run llm",
 		"llm": "esbuild scripts/llm/export-llm.mts --bundle --platform=node --format=esm --packages=external --log-level=warning --outfile=dist/llm/export-llm.mjs && node --no-experimental-webstorage dist/llm/export-llm.mjs",
+		"check-savegame": "esbuild scripts/check-savegame.mts --bundle --platform=node --format=esm --packages=external --log-level=warning --outfile=dist/check/check-savegame.mjs && node --no-experimental-webstorage dist/check/check-savegame.mjs",
+		"check-suggestions": "esbuild scripts/check-suggestions.mts --bundle --platform=node --format=esm --packages=external --log-level=warning --outfile=dist/check/check-suggestions.mjs && node --no-experimental-webstorage dist/check/check-suggestions.mjs",
 		"watch": "ng build --watch --configuration development",
 		"test": "ng test",
 		"lint": "ng lint"

@@ -1,4 +1,5 @@
-// Dev only: node-side check of the savegame reader. Run: npx -y tsx scripts/check-savegame.mts <save.xml.gz>...
+// Dev only: node-side check of the savegame reader. Run: npm run check-savegame -- <save.xml.gz>...
+// Bundled as ESM with esbuild (like `npm run llm`): the data files use top-level await, which tsx can't run as CJS.
 import { openAsBlob } from 'node:fs';
 import { SavegameReader } from '../src/app/savegame/read-savegame';
 import { SaveForces } from '../src/app/savegame/forces/save-forces-model';
