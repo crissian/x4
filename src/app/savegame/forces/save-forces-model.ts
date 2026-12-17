@@ -15,6 +15,8 @@ export interface SaveForceShip {
 	/** 0..3 = s, m, l, xl */
 	size: number;
 	sector: string;
+	/** the name the player gave it */
+	name?: string;
 	defaultOrder?: string;
 	order?: string;
 	/** component id of its commander (a ship or a station), if it has one */

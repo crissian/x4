@@ -8,7 +8,7 @@ export class ForceShips {
 			const defaultOrder = s.defaultOrder ? lookups.orderName(s.defaultOrder) : '';
 			return {
 				id: s.id,
-				name: lookups.shipName(s.macro),
+				name: s.name ?? lookups.shipName(s.macro),
 				macro: s.macro,
 				code: s.code,
 				size: s.size,

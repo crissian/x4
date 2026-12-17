@@ -27,6 +27,11 @@ const stationRow = (id: string, extra: Partial<ForceStationRow> = {}): ForceStat
 });
 
 describe('ForceShips', () => {
+	it('names a ship by the name the player gave it, else by its model', () => {
+		const rows = ForceShips.rows([ship('[0x1]', { name: 'Scout One' }), ship('[0x2]')], lookups);
+		expect(rows.map((x) => x.name)).toEqual(['Scout One', 'name:xen_s']);
+	});
+
 	it('names the order: the queued one, else the default one', () => {
 		const rows = ForceShips.rows(
 			[

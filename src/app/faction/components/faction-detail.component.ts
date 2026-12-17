@@ -29,7 +29,7 @@ export class FactionDetailComponent extends EntityDetailPage<Faction> {
 
 	/** Whether the Faction Forces page shows this faction: the save reader collects its forces and the save has some. */
 	protected hasForces(id: string): boolean {
-		const selected = FORCE_FACTIONS === 'all' ? id !== 'player' : FORCE_FACTIONS.includes(id);
+		const selected = FORCE_FACTIONS === 'all' || FORCE_FACTIONS.includes(id);
 		const forces = this.activeSave.forces();
 		return (
 			selected && !!forces && [...forces.ships, ...forces.stations, ...forces.jobs].some((x) => x.faction === id)

@@ -1,8 +1,8 @@
-/** The factions whose forces are read: a list of faction ids, or `'all'` for every owner except `player`. */
+/** The factions whose forces are read: a list of faction ids, or `'all'` for every owner, the player included. */
 export type FactionSelection = readonly string[] | 'all';
 
 /**
- * The factions the save reader collects forces for: every faction but the player's. Changing it needs a
+ * The factions the save reader collects forces for: every faction, the player's included. Changing it needs a
  * SAVEGAME_SCHEMA_VERSION bump, so stored saves are read again.
  *
  * - A job with no waiting ships is attributed by its id prefix, and kept only when that faction owns a read ship or

@@ -8,12 +8,12 @@ import { FactionDetailComponent } from './faction-detail.component';
 
 describe('FactionDetailComponent', () => {
 	const FORCES = {
-		ships: [{ id: 's1', code: 'A', faction: 'xenon', macro: 'm', size: 1, sector: 'sec' }],
-		stations: [],
-		jobs: [
-			{ id: 'argon_patrol', faction: 'argon', waiting: 1 },
-			{ id: 'player_patrol', faction: 'player', waiting: 1 },
+		ships: [
+			{ id: 's1', code: 'A', faction: 'xenon', macro: 'm', size: 1, sector: 'sec' },
+			{ id: 's2', code: 'B', faction: 'player', macro: 'm', size: 1, sector: 'sec' },
 		],
+		stations: [],
+		jobs: [{ id: 'argon_patrol', faction: 'argon', waiting: 1 }],
 	};
 
 	function render(id: string, data: Record<string, unknown> | null = { forces: FORCES }) {
@@ -35,10 +35,12 @@ describe('FactionDetailComponent', () => {
 		expect(link?.getAttribute('href')).toContain('faction=xenon');
 	});
 
-	it('links every faction but the player, and hides the link without a save', () => {
+	it('links every faction, the player included, and hides the link without a save', () => {
 		expect(render('argon').querySelector('a[href*="/forces"]')?.getAttribute('href')).toContain('faction=argon');
 		TestBed.resetTestingModule();
-		expect(render('player').querySelector('a[href*="/forces"]')).toBeNull();
+		const own = render('player').querySelector('a[href*="/forces"]');
+		expect(own?.getAttribute('href')).toContain('faction=player');
+		expect(own?.textContent?.trim()).toBe('Your forces');
 		TestBed.resetTestingModule();
 		expect(render('xenon', null).querySelector('a[href*="/forces"]')).toBeNull();
 	});

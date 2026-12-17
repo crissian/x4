@@ -156,6 +156,9 @@ export class ForcesExtractor implements XmlExtractor<SaveForces> {
 			size,
 			sector,
 		};
+		if (a['name'] !== undefined) {
+			ship.name = a['name'];
+		}
 		this.ships.push(ship);
 		return ship;
 	}
@@ -258,18 +261,16 @@ export class ForcesExtractor implements XmlExtractor<SaveForces> {
 		return { ship, id: (ship ?? this.forceStation(path, up))?.id };
 	}
 
-	/** Whether the owner's forces are read: any owner but `player` for `'all'`, else the listed ones. */
+	/** Whether the owner's forces are read: any owner for `'all'`, else the listed ones. */
 	private selects(owner: string): boolean {
-		if (!owner || owner === 'player') {
-			return false;
-		}
-		return this.selection === 'all' || this.selection.includes(owner);
+		return !!owner && (this.selection === 'all' || this.selection.includes(owner));
 	}
 
 	/** The job if it is a selected faction's: by its waiting ships' owner, else by its id (`masstraffic_` stripped, up to the first `_`). */
 	private toJob({ id, owners, macros }: JobEntry): SaveForceJob | undefined {
 		const faction = ForcesExtractor.mostCommon(owners) || ForcesExtractor.factionOfJobId(id);
-		if (!faction || !this.selects(faction)) {
+		// the player has no jobs: `player_…` is not a faction prefix
+		if (!faction || faction === 'player' || !this.selects(faction)) {
 			return undefined;
 		}
 		const ship = ForcesExtractor.mostCommon(macros);
