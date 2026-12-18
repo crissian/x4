@@ -49,7 +49,10 @@ export class MapSaveTesting {
 	 * load what it draws the save with.
 	 */
 	async load(map: Partial<SaveMap> | undefined, extra: Record<string, unknown> = {}) {
-		const data = { ...(map ? { map: { sectors: [], stations: [], playerShips: {}, ...map } } : {}), ...extra };
+		const data = {
+			...(map ? { map: { sectors: [], stations: [], playerShips: {}, wrecks: {}, ...map } } : {}),
+			...extra,
+		};
 		this.active.set({ id: 'x', data } as unknown as SavegameSummary);
 		this.activeId.set('x');
 		TestBed.inject(MapSaveLayer).stations();

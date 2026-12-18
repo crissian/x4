@@ -1391,6 +1391,11 @@
     "2305633802005188305": " Los proyectos requeridos apuntan a la derecha a los proyectos que los necesitan; las líneas discontinuas llevan a un proyecto que necesita solo uno de ellos. Los proyectos completados en la partida aparecen en verde. ",
     "6287392127125529719": " Las cantidades de la biblioteca, que la partida ajusta para cada planeta; consulta el planificador con una partida cargada. ",
     "2426195611557792722": "Hostil",
-    "5549612248064831273": "Pertenece a una facción hostil contigo: no comercia contigo"
+    "5549612248064831273": "Pertenece a una facción hostil contigo: no comercia contigo",
+    "2663820379704975502": "Restos: {$INTERPOLATION} ({$INTERPOLATION_1})",
+    "409188688957151290": "otros {$count}",
+    "5987228437855520528": "Restos",
+    "8892335423560128422": " {$INTERPOLATION} restos de naves en tu partida ({$INTERPOLATION_1}): {$INTERPOLATION_2} ",
+    "6440418008801701851": "Recuperarlos da:"
   }
 }

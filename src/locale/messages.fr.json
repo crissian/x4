@@ -1391,6 +1391,11 @@
     "2305633802005188305": " Les projets requis pointent à droite vers les projets qui en ont besoin ; les lignes pointillées mènent à un projet qui n'en demande qu'un seul. Les projets terminés dans la sauvegarde sont en vert. ",
     "6287392127125529719": " Les quantités de la bibliothèque, que la sauvegarde ajuste pour chaque planète ; voir le planificateur avec une sauvegarde chargée. ",
     "2426195611557792722": "Hostile",
-    "5549612248064831273": "Appartient à une faction qui vous est hostile : elle ne commerce pas avec vous"
+    "5549612248064831273": "Appartient à une faction qui vous est hostile : elle ne commerce pas avec vous",
+    "2663820379704975502": "Épaves : {$INTERPOLATION} ({$INTERPOLATION_1})",
+    "409188688957151290": "autres {$count}",
+    "5987228437855520528": "Épaves",
+    "8892335423560128422": " {$INTERPOLATION} épaves de vaisseaux dans ta sauvegarde ({$INTERPOLATION_1}) : {$INTERPOLATION_2} ",
+    "6440418008801701851": "Leur récupération donne :"
   }
 }

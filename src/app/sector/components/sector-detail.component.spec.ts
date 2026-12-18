@@ -33,7 +33,10 @@ describe('SectorDetailComponent', () => {
 			known: true,
 			modules: [],
 		};
-		const active = signal({ id: 'x', data: { map: { sectors: [], stations: [station], playerShips: {} } } });
+		const active = signal({
+			id: 'x',
+			data: { map: { sectors: [], stations: [station], playerShips: {}, wrecks: {} } },
+		});
 		TestBed.configureTestingModule({
 			providers: [provideRouter([]), { provide: SavegameStore, useValue: { active } }],
 		});
@@ -49,6 +52,21 @@ describe('SectorDetailComponent', () => {
 		expect(element.querySelector('app-sector-stations li')?.textContent).toContain('ARG Factory');
 		expect(element.querySelector('app-sector-station-details')?.textContent).toContain('ABC-123');
 		expect(element.querySelector('[role=tab]')?.textContent).toContain('1');
+	});
+
+	it('shows the wrecks of the save in the Resources tab, with the scrap they give', async () => {
+		const wrecks = { [ARGON_PRIME]: { xenon: [0, 2, 1, 0, 0], khaak: [0, 1, 0, 0, 0] } };
+		const active = signal({ id: 'x', data: { map: { sectors: [], stations: [], playerShips: {}, wrecks } } });
+		TestBed.configureTestingModule({
+			providers: [provideRouter([]), { provide: SavegameStore, useValue: { active } }],
+		});
+		const fixture = TestBed.createComponent(SectorDetailComponent);
+		fixture.componentRef.setInput('id', ARGON_PRIME);
+		fixture.componentRef.setInput('tab', 'resources');
+		await fixture.whenStable();
+		const text = (fixture.nativeElement as HTMLElement).textContent?.replace(/\s+/g, ' ');
+		expect(text).toContain("4 ship wrecks in your save (S 3, M 1): Xenon 3, Kha'ak 1");
+		expect(text).toContain('Salvaging them gives: Raw Scrap, Allographyne Scrap');
 	});
 });
 

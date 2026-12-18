@@ -62,7 +62,7 @@ export class TradeRouteTesting {
 			contested: false,
 			known: true,
 		}));
-		return { sectors, stations, playerShips: {} };
+		return { sectors, stations, playerShips: {}, wrecks: {} };
 	}
 
 	static input(stations: SaveStation[], extra: Partial<TradeInput> = {}): TradeInput {

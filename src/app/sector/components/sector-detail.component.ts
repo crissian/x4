@@ -20,6 +20,9 @@ import { FactionLabelComponent } from '../../shared/components/faction-label.com
 import { SectorVaultsComponent } from '../../vaults/sector-vaults.component';
 import { ShowOnMapLinkComponent } from '../../shared/components/show-on-map-link.component';
 import { TerraformingBodies } from '../../terraforming/terraforming-bodies';
+import { ActiveSave } from '../../savegame/active-save';
+import { SectorWrecks } from '../../savegame/map/sector-wrecks';
+import { MapSaveMarkers } from '../../map/canvas/map-save-markers';
 
 /** `terraformable`: the game's scripts set the planet or moon up for terraforming */
 type PlanetRow = Planet & { moon?: boolean; terraformable?: boolean };
@@ -143,6 +146,24 @@ export class SectorDetailComponent extends EntityDetailPage<Sector> {
 			totals.set(r.ware, (totals.get(r.ware) ?? 0) + r.count * r.yieldAmount);
 		}
 		return [...totals].map(([id, amount]) => ({ id, ware: this.wares.getEntity(id), amount }));
+	});
+
+	private readonly saveMap = inject(ActiveSave).map;
+	/** The ship wrecks of the active save in the sector, with the raw scrap wares salvaging them gives. */
+	protected readonly wrecks = computed(() => {
+		const byOwner = this.saveMap()?.wrecks[this.id()];
+		const summary = SectorWrecks.summary(byOwner);
+		if (!summary) {
+			return undefined;
+		}
+		const name = (id: string) => this.factions.getEntity(id)?.name ?? id;
+		const scrap = [...new Set(Object.keys(byOwner ?? {}).map((x) => SectorWrecks.scrapWare(x)))];
+		return {
+			total: summary.total,
+			sizes: MapSaveMarkers.sizeSplit(summary.bySize),
+			split: SectorWrecks.split(summary, name),
+			scrap: scrap.map((id) => ({ id, name: this.wares.getEntity(id)?.name ?? id })),
+		};
 	});
 
 	protected readonly resourceColumns: GridColumn<SectorResource>[] = [

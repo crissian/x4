@@ -2,7 +2,7 @@ import { MacroId } from '../../core/macro-id';
 import { ElementStack } from '../../core/xml/element-stack';
 import { XmlExtractor } from '../../core/xml/xml-extractor';
 import { XmlAttributes } from '../../core/xml/xml-stream-scanner';
-import { SaveMap, SaveSector, SaveStation, ShipCounts } from '../map/save-map-model';
+import { SaveMap, SaveSector, SaveStation, ShipCounts, WreckCounts } from '../map/save-map-model';
 import { StationDetails } from './station-details';
 import { SavePosition } from './save-position';
 
@@ -38,6 +38,7 @@ export class MapExtractor implements XmlExtractor<SaveMap> {
 	readonly key = MapExtractor.KEY;
 	private readonly sectors: SaveSector[] = [];
 	private readonly playerShips: ShipCounts = {};
+	private readonly wrecks: WreckCounts = {};
 	private readonly stations: StationNode[] = [];
 	private finished = false;
 	private readonly stack = new ElementStack<MapNode>((name, _path, attrs) => this.select(name, attrs));
@@ -137,6 +138,7 @@ export class MapExtractor implements XmlExtractor<SaveMap> {
 			sectors: this.sectors,
 			stations: this.stations.map((node) => this.finishStation(node)),
 			playerShips: this.playerShips,
+			wrecks: this.wrecks,
 		};
 	}
 
@@ -170,7 +172,13 @@ export class MapExtractor implements XmlExtractor<SaveMap> {
 		}
 		const sectorId = (sectorEntry.value as SectorNode).sector.id;
 		if (size !== undefined) {
-			if (a['owner'] === 'player') {
+			const owner = a['owner'] ?? '';
+			if (a['state'] === 'wreck') {
+				// a wreck docked at a wrecked station can't be towed away
+				if (a['connection'] === 'space') {
+					((this.wrecks[sectorId] ??= {})[owner] ??= [0, 0, 0, 0, 0])[size]++;
+				}
+			} else if (owner === 'player') {
 				(this.playerShips[sectorId] ??= [0, 0, 0, 0, 0])[size]++;
 			}
 			return { kind: 'ship' };

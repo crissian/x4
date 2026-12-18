@@ -114,6 +114,21 @@
 					} @else {
 						<p class="text-fg-muted" i18n>No mineable resources.</p>
 					}
+					@if (wrecks(); as wrecks) {
+						<div class="mt-4 border-t border-line pt-3">
+							<h6 i18n>Wrecks</h6>
+							<p i18n>
+								{{ wrecks.total }} ship wrecks in your save ({{ wrecks.sizes }}): {{ wrecks.split }}
+							</p>
+							<p class="mt-1 text-sm text-fg-muted">
+								<ng-container i18n>Salvaging them gives:</ng-container>{{ ' ' }}
+								@for (item of wrecks.scrap; track item.id; let last = $last) {
+									<a [routerLink]="['/wares', item.id]">{{ item.name }}</a
+									>{{ last ? '' : ', ' }}
+								}
+							</p>
+						</div>
+					}
 				}
 				@case ('system') {
 					@if (cluster(); as cluster) {

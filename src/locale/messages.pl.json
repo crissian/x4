@@ -1391,6 +1391,11 @@
     "2305633802005188305": " Wymagane projekty wskazują w prawo na projekty, które ich potrzebują; linie przerywane prowadzą do projektu, któremu wystarczy jeden z nich. Projekty ukończone w zapisie są zielone. ",
     "6287392127125529719": " Ilości z biblioteki, które zapis skaluje dla każdej planety; zobacz planer z wczytanym zapisem. ",
     "2426195611557792722": "Wroga",
-    "5549612248064831273": "Należy do frakcji wrogiej wobec ciebie: nie handluje z tobą"
+    "5549612248064831273": "Należy do frakcji wrogiej wobec ciebie: nie handluje z tobą",
+    "2663820379704975502": "Wraki: {$INTERPOLATION} ({$INTERPOLATION_1})",
+    "409188688957151290": "inne {$count}",
+    "5987228437855520528": "Wraki",
+    "8892335423560128422": " {$INTERPOLATION} wraków statków w twoim zapisie ({$INTERPOLATION_1}): {$INTERPOLATION_2} ",
+    "6440418008801701851": "Ich odzysk daje:"
   }
 }

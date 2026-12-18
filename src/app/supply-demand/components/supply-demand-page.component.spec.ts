@@ -64,6 +64,7 @@ describe('SupplyDemandPageComponent', () => {
 			station('MINE', TRUE_SIGHT, 'player', ['prod_gen_energycells']),
 		],
 		playerShips: {},
+		wrecks: {},
 	};
 
 	async function setup(url = '/supply-demand', map: SaveMap | null = MAP) {
