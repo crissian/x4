@@ -12,6 +12,7 @@
 					<option value="resource" i18n>Resource</option>
 					@if (store.saveActive()) {
 						<option value="forces" i18n>Forces</option>
+						<option value="wrecks" i18n>Wrecks</option>
 					}
 				</select>
 			</label>
@@ -25,6 +26,17 @@
 				>
 					@for (ware of store.resourceWares; track ware.id) {
 						<option [value]="ware.id">{{ ware.name }}</option>
+					}
+				</select>
+			} @else if (store.mode() === 'wrecks') {
+				<select
+					class="input w-auto text-sm font-normal"
+					aria-label="Wrecks"
+					i18n-aria-label
+					[formField]="store.settingsForm.wrecks"
+				>
+					@for (item of wreckGroups; track item.id) {
+						<option [value]="item.id">{{ item.label }}</option>
 					}
 				</select>
 			} @else if (store.mode() === 'forces' && store.forceFactions().length) {

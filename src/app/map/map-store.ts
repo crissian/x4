@@ -7,6 +7,7 @@ import { FactionService } from '../shared/services/faction.service';
 import { AbandonedShip, Faction, Sector, ShipListItem } from '../shared/services/model/model';
 import { ActiveSave, type ActiveSaveStatus } from '../savegame/active-save';
 import { ForceStrength, type SectorStrength } from '../savegame/forces/force-strength';
+import { SectorWrecks, type WreckGroup } from '../savegame/map/sector-wrecks';
 import type { OwnShip } from '../savegame/own-ships/own-ship-list';
 import { OwnShips } from '../savegame/own-ships/own-ships';
 import { ShipListService } from '../shared/services/ship-list.service';
@@ -22,7 +23,7 @@ import { RouteOptions, RoutePlanner } from './route-planner';
 import { MapSaveLayer } from './save/map-save-layer';
 import { StationMarkers } from './station-marker';
 
-export type ColorMode = 'owner' | 'sunlight' | 'security' | 'resource' | 'forces';
+export type ColorMode = 'owner' | 'sunlight' | 'security' | 'resource' | 'forces' | 'wrecks';
 export type PriceLevel = 'min' | 'avg' | 'max';
 export type PanelTab = 'route' | 'mining' | 'stations' | 'abandoned' | 'vaults' | 'hostiles';
 
@@ -40,6 +41,10 @@ export class MapStore {
 	static readonly MIN_VIEW_WIDTH = CLUSTER_RADIUS / 2;
 	/** The shade of the sectors in forces mode. */
 	static readonly FORCES_COLOR = '#ef4444';
+	/** The shade of the sectors in wrecks mode. */
+	static readonly WRECKS_COLOR = '#f59e0b';
+	/** The color modes that need a save with map data. */
+	private static readonly SAVE_MODES: readonly ColorMode[] = ['forces', 'wrecks'];
 	/** The speed (m/s) and charge (s) of a miner without a travel drive. */
 	private static readonly NO_DRIVE: RouteOptions = { speed: 1000, charge: 0 };
 
@@ -83,13 +88,15 @@ export class MapStore {
 		resource: 'ore',
 		/** the faction whose strength forces mode shows (not remembered, like the mode) */
 		faction: DEFAULT_FORCES_FACTION,
+		/** the wrecks wrecks mode counts (not remembered, like the mode) */
+		wrecks: 'all' as WreckGroup,
 		search: '',
 	});
 	readonly settingsForm = form(this.settings);
-	/** The color mode in use: forces mode needs a save with map data, so it shows owners until one is loaded. */
+	/** The color mode in use: forces and wrecks need a save with map data, so they show owners until one is loaded. */
 	readonly mode = computed(() => {
 		const mode = this.settings().mode;
-		return mode === 'forces' && !this.save.active() ? 'owner' : mode;
+		return MapStore.SAVE_MODES.includes(mode) && !this.save.active() ? 'owner' : mode;
 	});
 	readonly resource = computed(() => this.settings().resource);
 
@@ -337,6 +344,22 @@ export class MapStore {
 		Math.max(1, ...[...this.forceStrength().values()].map((x) => x.strength))
 	);
 
+	// wrecks: the ship wrecks of one group per sector
+	/** The wrecks of the chosen group in each drawn sector that has any. */
+	readonly wreckCounts: Signal<Map<string, number>> = computed(() => {
+		const group = this.settings().wrecks;
+		const drawn = this.drawnIds();
+		const result = new Map<string, number>();
+		for (const [sector, summary] of this.save.wrecks()) {
+			const count = SectorWrecks.count(summary, group);
+			if (count && drawn.has(sector)) {
+				result.set(sector, count);
+			}
+		}
+		return result;
+	});
+	private readonly maxWrecks = computed(() => Math.max(1, ...this.wreckCounts().values()));
+
 	readonly ownerLegend = computed(() => {
 		const counts = new Map<string, number>();
 		for (const sector of this.save.active() ? this.visibleSectors() : this.sectorList) {
@@ -385,16 +408,25 @@ export class MapStore {
 					});
 					break;
 				}
+				case 'wrecks': {
+					const count = this.wreckCounts().get(sector.id) ?? 0;
+					const t = Math.log(1 + count) / Math.log(1 + this.maxWrecks());
+					result.set(sector.id, {
+						fill: count ? MapStore.WRECKS_COLOR : NEUTRAL,
+						opacity: count ? 0.2 + 0.75 * t : 0.12,
+					});
+					break;
+				}
 			}
 		}
 		return result;
 	});
 
 	constructor() {
-		// forces mode is only offered with a save: without one (none opened, or it was closed) go back to owners;
-		// a save still loading keeps it, so `?mode=forces` works when the save loads after it
+		// forces and wrecks are only offered with a save: without one (none opened, or it was closed) go back to
+		// owners; a save still loading keeps them, so `?mode=forces` works when the save loads after it
 		effect(() => {
-			if (this.settings().mode === 'forces' && !this.save.active() && !this.save.pending()) {
+			if (MapStore.SAVE_MODES.includes(this.settings().mode) && !this.save.active() && !this.save.pending()) {
 				untracked(() => this.settings.update((settings) => ({ ...settings, mode: 'owner' })));
 			}
 		});

@@ -1,5 +1,5 @@
-import { Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, input } from '@angular/core';
+import { Params, RouterLink } from '@angular/router';
 import { LucideMapPinned } from '@lucide/angular';
 
 /**
@@ -18,4 +18,8 @@ export class SectorMapLinkComponent {
 	/** the sector name; defaults to the id */
 	readonly name = input<string>();
 	readonly fallback = input<string>();
+	/** More query params of the map link, e.g. a color mode */
+	readonly mapParams = input<Params>({});
+
+	protected readonly mapQuery = computed(() => ({ ...this.mapParams(), sector: this.sector() }));
 }

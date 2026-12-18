@@ -1396,6 +1396,21 @@
     "409188688957151290": "diğer {$count}",
     "5987228437855520528": "Enkazlar",
     "8892335423560128422": " Kayıtta {$INTERPOLATION} gemi enkazı ({$INTERPOLATION_1}): {$INTERPOLATION_2} ",
-    "6440418008801701851": "Kurtarılınca verdiği:"
+    "6440418008801701851": "Kurtarılınca verdiği:",
+    "5429582834281194034": "Uzayda {$INTERPOLATION}",
+    "6301721732303333689": "az",
+    "7336657379381062853": "çok",
+    "8559915295529780586": "Tüm enkazlar",
+    "1594379309261086360": "Xenon enkazları",
+    "1464383087507052836": "Kha'ak enkazları",
+    "5091829512408128596": "Diğer enkazlar",
+    "3766465869367400347": "Enkazlarını görmek için bu kaydı yeniden yükle",
+    "6798141467549536118": " Bir kayıttaki gemi enkazlarının nerede olduğu; hurda için kurtarma yeri seçmek için. ",
+    "4803797707113484544": "Kayıt anında uzayda süzülen gemi enkazları ({$INTERPOLATION}, {$INTERPOLATION_1}); yıkılmış bir istasyona hâlâ kenetli enkazlar çekilemez ve sayılmaz.",
+    "7223598072900607962": "Bu kayıtta uzayda gemi enkazı yok.",
+    "5096001102296269325": "Boyuta göre",
+    "2063625011080974036": "Sahibine göre",
+    "1728459476655738383": "Hurda",
+    "1898285170860805617": "Kha'ak enkazları {$khaakScrap}, diğerleri {$rawScrap} verir."
   }
 }

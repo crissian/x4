@@ -13,6 +13,12 @@ describe('SectorWrecks', () => {
 		).toEqual({ total: 6, bySize: [0, 3, 2, 1, 0], xenon: 3, khaak: 1, other: 2 });
 	});
 
+	it('counts the wrecks of a group', () => {
+		const summary = { total: 6, bySize: [0, 3, 2, 1, 0], xenon: 3, khaak: 1, other: 2 };
+		expect(SectorWrecks.GROUPS.map((x) => SectorWrecks.count(summary, x))).toEqual([6, 3, 1, 2]);
+		expect(SectorWrecks.count(undefined, 'all')).toBe(0);
+	});
+
 	it('has no summary without wrecks', () => {
 		expect(SectorWrecks.summary(undefined)).toBeUndefined();
 		expect(SectorWrecks.summary({ argon: [0, 0, 0, 0, 0] })).toBeUndefined();

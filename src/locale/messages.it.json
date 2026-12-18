@@ -1396,6 +1396,21 @@
     "409188688957151290": "altri {$count}",
     "5987228437855520528": "Relitti",
     "8892335423560128422": " {$INTERPOLATION} relitti di navi nel tuo salvataggio ({$INTERPOLATION_1}): {$INTERPOLATION_2} ",
-    "6440418008801701851": "Recuperarli fornisce:"
+    "6440418008801701851": "Recuperarli fornisce:",
+    "5429582834281194034": "{$INTERPOLATION} nello spazio",
+    "6301721732303333689": "pochi",
+    "7336657379381062853": "molti",
+    "8559915295529780586": "Tutti i relitti",
+    "1594379309261086360": "Relitti xenon",
+    "1464383087507052836": "Relitti kha'ak",
+    "5091829512408128596": "Altri relitti",
+    "3766465869367400347": "Ricarica questo salvataggio per vederne i relitti",
+    "6798141467549536118": " Dove si trovano i relitti di navi di un salvataggio, per scegliere dove recuperarli come rottami. ",
+    "4803797707113484544": "Relitti di navi alla deriva nello spazio al momento del salvataggio ({$INTERPOLATION}, {$INTERPOLATION_1}); i relitti ancora attraccati a una stazione distrutta non si possono rimorchiare e sono esclusi.",
+    "7223598072900607962": "Nessun relitto di nave nello spazio in questo salvataggio.",
+    "5096001102296269325": "Per dimensione",
+    "2063625011080974036": "Per proprietario",
+    "1728459476655738383": "Rottami",
+    "1898285170860805617": "I relitti kha'ak danno {$khaakScrap}, tutti gli altri {$rawScrap}."
   }
 }

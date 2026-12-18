@@ -157,7 +157,8 @@ export class SectorDetailComponent extends EntityDetailPage<Sector> {
 			return undefined;
 		}
 		const name = (id: string) => this.factions.getEntity(id)?.name ?? id;
-		const scrap = [...new Set(Object.keys(byOwner ?? {}).map((x) => SectorWrecks.scrapWare(x)))];
+		const wares = new Set(Object.keys(byOwner ?? {}).map((x) => SectorWrecks.scrapWare(x)));
+		const scrap = [SectorWrecks.RAW_SCRAP, SectorWrecks.RAW_KHAAK_SCRAP].filter((x) => wares.has(x));
 		return {
 			total: summary.total,
 			sizes: MapSaveMarkers.sizeSplit(summary.bySize),

@@ -13,6 +13,9 @@ export interface WreckSummary {
 	other: number;
 }
 
+/** Which wrecks to count: all of them, or those of Xenon, of Kha'ak or of every other owner. */
+export type WreckGroup = 'all' | 'xenon' | 'khaak' | 'other';
+
 /** Sums up the ship wrecks of a sector and tells which raw scrap they give. */
 export class SectorWrecks {
 	static readonly RAW_SCRAP = 'rawscrap';
@@ -34,6 +37,27 @@ export class SectorWrecks {
 			}
 		}
 		return summary.total ? summary : undefined;
+	}
+
+	static readonly GROUPS: readonly WreckGroup[] = ['all', 'xenon', 'khaak', 'other'];
+
+	/** The name of a group, e.g. for a picker. */
+	static label(group: WreckGroup): string {
+		switch (group) {
+			case 'all':
+				return $localize`:wrecks of every owner:All wrecks`;
+			case 'xenon':
+				return $localize`:wrecks of Xenon ships:Xenon wrecks`;
+			case 'khaak':
+				return $localize`:wrecks of Kha'ak ships:Kha'ak wrecks`;
+			case 'other':
+				return $localize`:wrecks of all other ships:Other wrecks`;
+		}
+	}
+
+	/** The wrecks of the group in the summary. */
+	static count(summary: WreckSummary | undefined, group: WreckGroup): number {
+		return summary ? (group === 'all' ? summary.total : summary[group]) : 0;
 	}
 
 	/** The non-zero groups of the wrecks, e.g. "Xenon 5, Kha'ak 2, other 3"; `name` gives a faction's name. */
