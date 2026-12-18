@@ -4,6 +4,7 @@ import { LazyValue } from '../../core/lazy-value';
 import { LocalStorage } from '../../core/services/local-storage';
 import { ActiveSave } from '../../savegame/active-save';
 import type { SaveSector, SaveStation } from '../../savegame/map/save-map-model';
+import { SectorWrecks, type WreckSummary } from '../../savegame/map/sector-wrecks';
 import type { StationNamer } from '../../savegame/map/station-name';
 import type { StationTypeId } from '../../savegame/map/station-type';
 import { SavegameStore } from '../../savegame/savegame-store';
@@ -95,6 +96,16 @@ export class MapSaveLayer {
 					sector,
 					{ total: bySize.reduce((a, b) => a + b, 0), bySize: [...bySize] },
 				])
+			)
+	);
+	/** The ship wrecks in space per sector. */
+	readonly wrecks: Signal<ReadonlyMap<string, WreckSummary>> = computed(
+		() =>
+			new Map(
+				Object.entries(this.map()?.wrecks ?? {}).flatMap(([sector, byOwner]) => {
+					const summary = SectorWrecks.summary(byOwner);
+					return summary ? [[sector, summary] as const] : [];
+				})
 			)
 	);
 	readonly discoveredOnly: WritableSignal<boolean> = LocalStorage.persistedSignal('map-discovered-only', false, {

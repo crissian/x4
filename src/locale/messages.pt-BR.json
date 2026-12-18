@@ -1391,6 +1391,11 @@
     "2305633802005188305": " Os projetos exigidos apontam para a direita, para os projetos que precisam deles; linhas tracejadas levam a um projeto que precisa de apenas um deles. Os projetos concluídos no save ficam em verde. ",
     "6287392127125529719": " As quantidades da biblioteca, que o save ajusta para cada planeta; veja o planejador com um save carregado. ",
     "2426195611557792722": "Hostil",
-    "5549612248064831273": "Pertence a uma facção hostil a você: ela não negocia com você"
+    "5549612248064831273": "Pertence a uma facção hostil a você: ela não negocia com você",
+    "2663820379704975502": "Destroços: {$INTERPOLATION} ({$INTERPOLATION_1})",
+    "409188688957151290": "outros {$count}",
+    "5987228437855520528": "Destroços",
+    "8892335423560128422": " {$INTERPOLATION} destroços de naves no seu save ({$INTERPOLATION_1}): {$INTERPOLATION_2} ",
+    "6440418008801701851": "Recuperá-los rende:"
   }
 }

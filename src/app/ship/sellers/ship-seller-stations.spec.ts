@@ -48,6 +48,7 @@ describe('ShipSellerStations', () => {
 		const map: SaveMap = {
 			sectors: [],
 			playerShips: {},
+			wrecks: {},
 			stations: [
 				station('YARD', ['buildmodule_gen_ships_l', 'buildmodule_gen_ships_xl'], { known: false }),
 				station('WHARF', ['buildmodule_arg_ships_m_dockarea_01']),

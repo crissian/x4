@@ -101,6 +101,9 @@
 				},
 				"serve": {
 					"builder": "@angular/build:dev-server",
+					"options": {
+						"port": 4321
+					},
 					"configurations": {
 						"production": {
 							"buildTarget": "x4-new:build:production"

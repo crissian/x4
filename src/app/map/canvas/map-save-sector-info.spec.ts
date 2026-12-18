@@ -42,6 +42,13 @@ describe('MapSaveSectorInfo', () => {
 		]);
 	});
 
+	it('shows the wrecks of a sector', async () => {
+		const wrecks = {
+			[A]: { xenon: [0, 2, 0, 1, 0], khaak: [0, 1, 0, 0, 0], argon: [0, 0, 1, 0, 0] },
+		} as SaveMap['wrecks'];
+		expect(await tooltip(A, { ...save, wrecks })).toEqual(["Wrecks: 5 (Xenon 3, Kha'ak 1, other 1)"]);
+	});
+
 	it('shows nothing for a plain sector or without a save', async () => {
 		expect(await tooltip(A, save)).toEqual([]);
 		TestBed.resetTestingModule();

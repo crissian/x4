@@ -1,4 +1,5 @@
 import type { SaveMap, SaveRelations } from '../savegame/map/save-map-model';
+import { SectorWrecks } from '../savegame/map/sector-wrecks';
 import type { Sector, ShipListItem } from '../shared/services/model/model';
 import type { WareService } from '../shared/services/ware.service';
 import { TradeRouteFinder } from '../trade/trade-route-finder';
@@ -18,7 +19,7 @@ export interface PlacementSector {
 	/** 1 = 100% */
 	sunlight: number;
 	security?: number;
-	/** the wares that can be mined there */
+	/** the wares that can be mined there, and the raw scrap of its wrecks in the save */
 	resources: ReadonlySet<string>;
 }
 
@@ -57,7 +58,10 @@ export class PlacementContext {
 				owner: owners.get(sector.id) || sector.owner,
 				sunlight: sector.sunlight ?? 1,
 				security: sector.security,
-				resources: new Set((sector.resources ?? []).map((x) => x.ware)),
+				resources: new Set([
+					...(sector.resources ?? []).map((x) => x.ware),
+					...SectorWrecks.scrapWares(map.wrecks[sector.id]),
+				]),
 			});
 		}
 		this.miners = new PlacementMiners(

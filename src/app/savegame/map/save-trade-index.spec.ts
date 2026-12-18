@@ -20,6 +20,7 @@ describe('SaveTradeIndex', () => {
 	const map: SaveMap = {
 		sectors: [],
 		playerShips: {},
+		wrecks: {},
 		stations: [
 			station('A', {
 				offers: [

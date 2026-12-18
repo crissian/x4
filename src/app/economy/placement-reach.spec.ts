@@ -56,6 +56,7 @@ class ReachTesting {
 			sectors: ids.map((id) => ({ id, owner: 'teladi', contested: false, known: true })),
 			stations,
 			playerShips: {},
+			wrecks: {},
 		};
 		const economy = new Economy(map, EconomyTesting.wares, EconomyTesting.modules, sectors);
 		const recipes = new PlacementRecipes(EconomyTesting.wares, EconomyTesting.modules);

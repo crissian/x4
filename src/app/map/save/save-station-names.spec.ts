@@ -17,7 +17,7 @@ describe('SaveStationNames', () => {
 		known: true,
 		modules: ['prod_gen_energycells'],
 	});
-	const MAP: SaveMap = { sectors: [], stations: [], playerShips: {} };
+	const MAP: SaveMap = { sectors: [], stations: [], playerShips: {}, wrecks: {} };
 
 	function setup(map: SaveMap | null) {
 		const active = signal(map && { id: 'x', info: { saveName: 'Save', gameTime: 0 }, data: { map } });

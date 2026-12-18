@@ -44,13 +44,22 @@ export interface SaveStation {
 	workforce?: Record<string, number>;
 }
 
+/** Counts by ship size: [xs, s, m, l, xl]. */
+export type SizeCounts = [number, number, number, number, number];
+
 /** sector id -> player ship counts [xs, s, m, l, xl] */
-export type ShipCounts = Record<string, [number, number, number, number, number]>;
+export type ShipCounts = Record<string, SizeCounts>;
+
+/** sector id -> owner of the wrecked ship -> wreck counts [xs, s, m, l, xl]; wrecks keep the owner of the ship. */
+export type WreckCounts = Record<string, Record<string, SizeCounts>>;
 
 export interface SaveMap {
 	sectors: SaveSector[];
 	stations: SaveStation[];
+	/** the player's ships, wrecks left out */
 	playerShips: ShipCounts;
+	/** the ship wrecks floating in space, the ones a tug can salvage (not those still docked at a wrecked station) */
+	wrecks: WreckCounts;
 }
 
 /** Player relation per faction id, -1..1 (relation plus booster, clamped); a missing faction means 0. */

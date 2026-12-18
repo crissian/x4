@@ -122,12 +122,18 @@ export const MAP_FIXTURE = `<?xml version="1.0" encoding="UTF-8"?>
 <connections>
 <connection connection="dock">
 <component class="ship_s" macro="ship_arg_s_fighter_01_a_macro" connection="dock" code="DKD-111" owner="player" knownto="player" id="[0x48a10]"/>
+<component class="ship_s" macro="ship_arg_s_fighter_02_a_macro" connection="dock" state="wreck" code="WRK-006" owner="argon" id="[0x48a11]"/>
 </connection>
 </connections>
 </component>
 <component class="ship_l" macro="ship_arg_l_destroyer_01_a_macro" connection="space" code="DST-222" owner="player" knownto="player" id="[0x48a13]">
 <component class="npc" macro="character_pilot_macro" connection="parentconnection" owner="player" id="[0x48a18]"/>
 </component>
+<component class="ship_m" macro="ship_arg_m_fighter_01_a_macro" connection="space" state="wreck" code="WRK-001" owner="player" id="[0x48a40]"/>
+<component class="ship_s" macro="ship_xen_s_fighter_01_a_macro" connection="space" state="wreck" code="WRK-002" owner="xenon" id="[0x48a41]"/>
+<component class="ship_s" macro="ship_xen_s_fighter_01_a_macro" connection="space" state="wreck" code="WRK-003" owner="xenon" id="[0x48a42]"/>
+<component class="ship_l" macro="ship_xen_l_destroyer_01_a_macro" connection="space" state="wreck" code="WRK-004" owner="xenon" id="[0x48a43]"/>
+<component class="ship_m" macro="ship_kha_m_fighter_01_a_macro" connection="space" state="wreck" code="WRK-005" owner="khaak" id="[0x48a44]"/>
 <component class="ship_m" macro="ship_spl_m_trans_01_a_macro" connection="space" code="NPC-333" owner="split" knownto="player" id="[0x48a20]">
 <orders>
 <order order="TradeRoutine" default="1">

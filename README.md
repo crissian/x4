@@ -53,7 +53,7 @@ Built with [Angular](https://angular.dev) 22, TypeScript, [Tailwind CSS](https:/
 
 ```bash
 npm install
-npm start          # dev server on http://localhost:4200
+npm start          # dev server on http://localhost:4321
 npm test           # unit tests (Vitest)
 npm run lint       # ESLint
 npm run build      # production build into dist/x4-new, then the LLM export

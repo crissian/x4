@@ -88,8 +88,18 @@ describe('MapExtractor', () => {
 		expect('workforce' in stations.find((s) => s.code === 'HIB-700')!).toBe(false);
 	});
 
-	it('counts player ships per sector including docked ones', async () => {
+	it('counts player ships per sector including docked ones, wrecks left out', async () => {
 		expect((await readMap(MAP_FIXTURE)).playerShips).toEqual({ cluster_409_sector001: [0, 1, 0, 1, 0] });
+	});
+
+	it('counts the ship wrecks in space per sector and owner, not those docked at a station', async () => {
+		expect((await readMap(MAP_FIXTURE)).wrecks).toEqual({
+			cluster_409_sector001: {
+				player: [0, 0, 1, 0, 0],
+				xenon: [0, 2, 0, 1, 0],
+				khaak: [0, 0, 1, 0, 0],
+			},
+		});
 	});
 
 	it('ignores build plots and job ships', async () => {

@@ -15,6 +15,7 @@ describe('ActiveSave', () => {
 		})),
 		stations: [],
 		playerShips: {},
+		wrecks: {},
 	};
 
 	function setup(data: Record<string, unknown> | null, status: SavegameStatus = 'ok') {

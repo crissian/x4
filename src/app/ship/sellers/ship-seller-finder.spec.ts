@@ -74,6 +74,7 @@ describe('ShipSellerFinder', () => {
 				{ id: THE_REACH, owner: 'argon', contested: false, known: true },
 			],
 			playerShips: {},
+			wrecks: {},
 			stations: [
 				{
 					code: 'YRD-1',

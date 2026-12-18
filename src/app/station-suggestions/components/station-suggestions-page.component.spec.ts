@@ -41,6 +41,7 @@ describe('StationSuggestionsPageComponent', () => {
 		sectors: [ARGON_PRIME, SECOND_CONTACT].map((id) => ({ id, owner: 'argon', contested: false, known: true })),
 		stations: [station('HULL', ARGON_PRIME, ['prod_gen_hullparts'], [400])],
 		playerShips: {},
+		wrecks: {},
 	};
 
 	async function setup(url = '/station-suggestions', map: SaveMap | null = MAP) {

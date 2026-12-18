@@ -1391,6 +1391,11 @@
     "2305633802005188305": " Benötigte Projekte zeigen nach rechts auf die Projekte, die sie brauchen; gestrichelte Linien führen zu einem Projekt, das nur eines davon braucht. Im Spielstand abgeschlossene Projekte sind grün. ",
     "6287392127125529719": " Die Mengen der Bibliothek, die der Spielstand je Planet skaliert; siehe den Planer mit geladenem Spielstand. ",
     "2426195611557792722": "Feindlich",
-    "5549612248064831273": "Gehört einer Fraktion, die dir feindlich gesinnt ist: Sie handelt nicht mit dir"
+    "5549612248064831273": "Gehört einer Fraktion, die dir feindlich gesinnt ist: Sie handelt nicht mit dir",
+    "2663820379704975502": "Wracks: {$INTERPOLATION} ({$INTERPOLATION_1})",
+    "409188688957151290": "andere {$count}",
+    "5987228437855520528": "Wracks",
+    "8892335423560128422": " {$INTERPOLATION} Schiffswracks in deinem Spielstand ({$INTERPOLATION_1}): {$INTERPOLATION_2} ",
+    "6440418008801701851": "Ihre Bergung liefert:"
   }
 }

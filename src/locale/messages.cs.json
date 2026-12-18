@@ -1391,6 +1391,11 @@
     "2305633802005188305": " Požadované projekty ukazují doprava na projekty, které je potřebují; přerušované čáry vedou k projektu, kterému stačí jeden z nich. Projekty dokončené v uložené hře jsou zelené. ",
     "6287392127125529719": " Množství z knihovny, která uložená hra škáluje pro každou planetu; viz plánovač s načtenou uloženou hrou. ",
     "2426195611557792722": "Nepřátelská",
-    "5549612248064831273": "Patří frakci, která je vůči vám nepřátelská: neobchoduje s vámi"
+    "5549612248064831273": "Patří frakci, která je vůči vám nepřátelská: neobchoduje s vámi",
+    "2663820379704975502": "Vraky: {$INTERPOLATION} ({$INTERPOLATION_1})",
+    "409188688957151290": "ostatní {$count}",
+    "5987228437855520528": "Vraky",
+    "8892335423560128422": " {$INTERPOLATION} vraků lodí ve tvé uložené hře ({$INTERPOLATION_1}): {$INTERPOLATION_2} ",
+    "6440418008801701851": "Jejich sběr dává:"
   }
 }

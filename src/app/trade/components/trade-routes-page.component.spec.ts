@@ -46,6 +46,7 @@ describe('TradeRoutesPageComponent', () => {
 		})),
 		stations: STATIONS,
 		playerShips: {},
+		wrecks: {},
 	};
 
 	async function setup(
@@ -315,6 +316,7 @@ describe('TradeRoutesPageComponent', () => {
 				station('BUY-F', TRUE_SIGHT, [{ ware: 'spacefuel', sell: false, price: 30, amount: 5000 }]),
 			],
 			playerShips: {},
+			wrecks: {},
 		};
 
 		it('marks the route and warns on the map and in the details', async () => {

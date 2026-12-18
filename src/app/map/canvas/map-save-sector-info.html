@@ -8,6 +8,8 @@
 	<li class="text-sky-300" i18n>Your ships: {{ ships.total }} ({{ sizeSplit(ships.bySize) }})</li>
 	} @if (presence.stations) {
 	<li class="text-sky-300" i18n>Your stations: {{ presence.stations }}</li>
-	} }
+	} } @if (wrecks(); as wrecks) {
+	<li class="text-amber-300" i18n>Wrecks: {{ wrecks.total }} ({{ wrecks.split }})</li>
+	}
 </ul>
 }

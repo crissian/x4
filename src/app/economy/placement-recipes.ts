@@ -25,7 +25,8 @@ export interface PlacementRecipe {
 /**
  * One production module per ware, with the station calculator maths (`StationModuleModel` and the workforce
  * bonus of `StationCalculatorModel.amountPerCycle`): the module that queues the ware with the default production
- * method, else the first that makes it. Recyclers and modules making several wares are left out. Cached per ware.
+ * method, else the first that makes it; a scrap processor for scrap. Recyclers and modules making several wares are
+ * left out. Cached per ware.
  */
 export class PlacementRecipes {
 	static readonly ENERGY = 'energycells';
@@ -107,22 +108,28 @@ export class PlacementRecipes {
 		};
 	}
 
-	/** Production modules making exactly one ware, by that ware. */
+	/** Production modules and scrap processors making exactly one ware, by that ware. */
 	private producers(): Map<string, StationModule[]> {
 		if (!this.modulesByWare) {
 			this.modulesByWare = new Map();
 			for (const module of this.modules.getEntities()) {
-				if (
-					module.type !== ModuleTypes.production ||
-					module.product?.length !== 1 ||
-					StationCalculatorModel.isRecycler(module)
-				) {
-					continue;
+				const id = PlacementRecipes.product(module);
+				if (id) {
+					this.modulesByWare.set(id, [...(this.modulesByWare.get(id) ?? []), module]);
 				}
-				const id = module.product[0].id;
-				this.modulesByWare.set(id, [...(this.modulesByWare.get(id) ?? []), module]);
 			}
 		}
 		return this.modulesByWare;
+	}
+
+	/** The one ware a production module (not a recycler) or a processing module (a scrap processor) makes. */
+	private static product(module: StationModule): string | undefined {
+		if (module.type === ModuleTypes.processingmodule) {
+			return module.processing?.length === 1 ? module.processing[0].ware.id : undefined;
+		}
+		if (module.type !== ModuleTypes.production || StationCalculatorModel.isRecycler(module)) {
+			return undefined;
+		}
+		return module.product?.length === 1 ? module.product[0].id : undefined;
 	}
 }
