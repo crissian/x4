@@ -214,6 +214,55 @@ describe('MapStore', () => {
 		});
 	});
 
+	describe('in wrecks mode', () => {
+		const { A, B } = MapSaveTesting;
+		const C = 'cluster_27_sector001';
+
+		async function loadWrecks(known = { A: true, B: true, C: true }) {
+			const testing = new MapSaveTesting();
+			await testing.load({
+				sectors: [
+					{ id: A, owner: 'argon', contested: false, known: known.A },
+					{ id: B, owner: 'argon', contested: false, known: known.B },
+					{ id: C, owner: 'argon', contested: false, known: known.C },
+				],
+				wrecks: {
+					[A]: { xenon: [0, 9, 0, 0, 0], argon: [0, 1, 0, 0, 0] },
+					[B]: { khaak: [0, 2, 0, 0, 0] },
+					[C]: { xenon: [0, 40, 0, 0, 0] },
+				},
+			});
+			const store = TestBed.inject(MapStore);
+			store.settings.update((x) => ({ ...x, mode: 'wrecks' }));
+			return store;
+		}
+
+		it('shades sectors by their wrecks of the chosen group', async () => {
+			const store = await loadWrecks();
+			expect(store.fills().get(C)?.fill).toBe(MapStore.WRECKS_COLOR);
+			expect(store.fills().get(C)!.opacity).toBeGreaterThan(store.fills().get(A)!.opacity);
+			store.settings.update((x) => ({ ...x, wrecks: 'khaak' }));
+			expect(store.wreckCounts()).toEqual(new Map([[B, 2]]));
+			expect(store.fills().get(A)?.fill).toBe(NEUTRAL);
+			expect(store.fills().get(B)?.opacity).toBeCloseTo(0.95);
+		});
+
+		it('ignores hidden sectors for the scale', async () => {
+			const store = await loadWrecks({ A: true, B: true, C: false });
+			TestBed.inject(MapSaveLayer).discoveredOnly.set(true);
+			expect(store.wreckCounts().has(C)).toBe(false);
+			expect(store.fills().get(A)?.opacity).toBeCloseTo(0.95);
+		});
+	});
+
+	it('colors by owner in forces or wrecks mode without a save', () => {
+		const store = setup();
+		store.settings.update((x) => ({ ...x, mode: 'wrecks' }));
+		expect(store.mode()).toBe('owner');
+		TestBed.tick();
+		expect(store.settings().mode).toBe('owner');
+	});
+
 	it('colors by owner in forces mode without a save', () => {
 		const store = setup();
 		store.settings.update((x) => ({ ...x, mode: 'forces' }));

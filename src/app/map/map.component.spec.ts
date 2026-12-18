@@ -198,6 +198,26 @@ describe('MapComponent', () => {
 				expect(fixture.debugElement.injector.get(MapStore).forcesFaction()).toBe('khaak');
 			});
 
+			it('opens in Wrecks mode with the wrecks of the query parameters', async () => {
+				localStorage.removeItem('map-discovered-only');
+				const wrecks = { map: { ...data.map, wrecks: { [A]: { khaak: [0, 2, 0, 0, 0] } } } };
+				const store = { active: signal({ id: 'x', data: wrecks }), activeId: signal('x'), status: () => 'ok' };
+				TestBed.configureTestingModule({
+					providers: [provideRouter([]), { provide: SavegameStore, useValue: store }],
+				});
+				const fixture = TestBed.createComponent(MapComponent);
+				fixture.componentRef.setInput('mode', 'wrecks');
+				fixture.componentRef.setInput('wrecks', 'khaak');
+				await fixture.whenStable();
+				await LazyValue.settled();
+				await fixture.whenStable();
+				const element = fixture.nativeElement as HTMLElement;
+				expect((colorBy(element) as HTMLSelectElement).value).toBe('wrecks');
+				expect(element.querySelector<HTMLSelectElement>('select[aria-label="Wrecks"]')?.value).toBe('khaak');
+				expect(fixture.debugElement.injector.get(MapStore).fills().get(A)?.fill).toBe(MapStore.WRECKS_COLOR);
+				expect(element.querySelector('app-map-legend')!.textContent).toContain("Kha'ak wrecks in space");
+			});
+
 			it('opens colored by owner for ?mode=forces without a save', async () => {
 				const { fixture, element } = await setup();
 				fixture.componentRef.setInput('mode', 'forces');

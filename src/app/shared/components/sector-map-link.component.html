@@ -2,7 +2,7 @@
 	<a [routerLink]="['/sectors', id]">{{ name() ?? id }}</a>
 	<a
 		routerLink="/map"
-		[queryParams]="{ sector: id }"
+		[queryParams]="mapQuery()"
 		title="Show on map"
 		i18n-title
 		aria-label="Show on map"

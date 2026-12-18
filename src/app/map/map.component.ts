@@ -16,6 +16,7 @@ import { MapStationsPanelComponent } from './panels/map-stations-panel.component
 import { MapVaultsPanelComponent } from './panels/map-vaults-panel.component';
 import { MapVaults } from './map-vaults';
 import { SectorInputComponent } from '../shared/components/sector-input.component';
+import { SectorWrecks } from '../savegame/map/sector-wrecks';
 
 /** Galaxy map page: map settings, the map and the side panel tabs. */
 @Component({
@@ -50,14 +51,17 @@ export default class MapComponent {
 	readonly to = input<string>();
 	/** A layer to show with its panel, from the `?layer=` query parameter: `vaults`. */
 	readonly layer = input<string>();
-	/** How to color the sectors, from the `?mode=` query parameter: `forces`. */
+	/** How to color the sectors, from the `?mode=` query parameter: `forces` or `wrecks`. */
 	readonly mode = input<string>();
 	/** The faction whose strength forces mode shows, from the `?faction=` query parameter. */
 	readonly faction = input<string>();
+	/** The wrecks wrecks mode counts, from the `?wrecks=` query parameter: `xenon`, `khaak` or `other`. */
+	readonly wrecks = input<string>();
 	/** The owner whose stations show, with the Stations tab open, from the `?owner=` query parameter: `player`. */
 	readonly owner = input<string>();
 
 	protected readonly gameVersions = GAME_VERSIONS;
+	protected readonly wreckGroups = SectorWrecks.GROUPS.map((id) => ({ id, label: SectorWrecks.label(id) }));
 	protected readonly versionsOpen = signal(false);
 	protected readonly tabs: { id: PanelTab; label: string }[] = [
 		{ id: 'route', label: $localize`Route` },
@@ -112,12 +116,14 @@ export default class MapComponent {
 		effect(() => {
 			const mode = this.mode();
 			const faction = this.faction();
-			if (mode === 'forces' || faction) {
+			const wrecks = SectorWrecks.GROUPS.find((x) => x === this.wrecks());
+			if (mode === 'forces' || mode === 'wrecks' || faction || wrecks) {
 				untracked(() =>
 					this.store.settings.update((settings) => ({
 						...settings,
-						...(mode === 'forces' ? { mode } : {}),
+						...(mode === 'forces' || mode === 'wrecks' ? { mode } : {}),
 						...(faction ? { faction } : {}),
+						...(wrecks ? { wrecks } : {}),
 					}))
 				);
 			}

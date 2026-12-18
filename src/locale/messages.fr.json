@@ -1396,6 +1396,21 @@
     "409188688957151290": "autres {$count}",
     "5987228437855520528": "Épaves",
     "8892335423560128422": " {$INTERPOLATION} épaves de vaisseaux dans ta sauvegarde ({$INTERPOLATION_1}) : {$INTERPOLATION_2} ",
-    "6440418008801701851": "Leur récupération donne :"
+    "6440418008801701851": "Leur récupération donne :",
+    "5429582834281194034": "{$INTERPOLATION} dans l'espace",
+    "6301721732303333689": "peu",
+    "7336657379381062853": "beaucoup",
+    "8559915295529780586": "Toutes les épaves",
+    "1594379309261086360": "Épaves xénons",
+    "1464383087507052836": "Épaves kha'aks",
+    "5091829512408128596": "Autres épaves",
+    "3766465869367400347": "Recharge cette sauvegarde pour voir ses épaves",
+    "6798141467549536118": " Où se trouvent les épaves de vaisseaux d'une sauvegarde, pour choisir où les récupérer comme ferraille. ",
+    "4803797707113484544": "Épaves de vaisseaux flottant dans l'espace au moment de la sauvegarde ({$INTERPOLATION}, {$INTERPOLATION_1}) ; les épaves encore amarrées à une station détruite ne peuvent pas être remorquées et sont exclues.",
+    "7223598072900607962": "Aucune épave de vaisseau dans l'espace dans cette sauvegarde.",
+    "5096001102296269325": "Par taille",
+    "2063625011080974036": "Par propriétaire",
+    "1728459476655738383": "Ferraille",
+    "1898285170860805617": "Les épaves kha'aks donnent {$khaakScrap}, toutes les autres {$rawScrap}."
   }
 }

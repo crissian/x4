@@ -201,6 +201,15 @@ export const appRoutes: Routes = [
 		title: `${BASE_TITLE} - ${$localize`Faction Forces`}`,
 	},
 	{
+		path: 'wrecks',
+		loadComponent: () =>
+			GameText.withTexts(
+				[...TEXTS.base, ...TEXTS.universe],
+				() => import('./wrecks/components/wrecks-page.component')
+			),
+		title: `${BASE_TITLE} - ${$localize`Wrecks`}`,
+	},
+	{
 		path: 'saves',
 		loadComponent: () => import('./savegame/components/savegames-page.component'),
 		title: `${BASE_TITLE} - ${$localize`Savegames`}`,

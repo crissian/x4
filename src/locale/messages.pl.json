@@ -1396,6 +1396,21 @@
     "409188688957151290": "inne {$count}",
     "5987228437855520528": "Wraki",
     "8892335423560128422": " {$INTERPOLATION} wraków statków w twoim zapisie ({$INTERPOLATION_1}): {$INTERPOLATION_2} ",
-    "6440418008801701851": "Ich odzysk daje:"
+    "6440418008801701851": "Ich odzysk daje:",
+    "5429582834281194034": "{$INTERPOLATION} w przestrzeni",
+    "6301721732303333689": "mało",
+    "7336657379381062853": "dużo",
+    "8559915295529780586": "Wszystkie wraki",
+    "1594379309261086360": "Wraki Xenonów",
+    "1464383087507052836": "Wraki Kha'aków",
+    "5091829512408128596": "Inne wraki",
+    "3766465869367400347": "Wczytaj ten zapis ponownie, aby zobaczyć jego wraki",
+    "6798141467549536118": " Gdzie są wraki statków z zapisu, aby wybrać miejsce ich odzysku na złom. ",
+    "4803797707113484544": "Wraki statków dryfujące w przestrzeni w chwili zapisu ({$INTERPOLATION}, {$INTERPOLATION_1}); wraki wciąż zadokowane przy zniszczonej stacji nie dają się holować i są pominięte.",
+    "7223598072900607962": "W tym zapisie nie ma wraków statków w przestrzeni.",
+    "5096001102296269325": "Według rozmiaru",
+    "2063625011080974036": "Według właściciela",
+    "1728459476655738383": "Złom",
+    "1898285170860805617": "Wraki Kha'aków dają {$khaakScrap}, wszystkie inne {$rawScrap}."
   }
 }
