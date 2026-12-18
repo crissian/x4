@@ -84,10 +84,13 @@ export default class WrecksPageComponent {
 		},
 	];
 	private readonly factionLookup = GridLookups.factions();
-	/** The owners of the rows, once the save is read: a direct load builds the page before its data is there. */
+	/** The owners of the rows, once the save is read: a direct load builds the page before its data is there. Sectors
+	 * nobody owns read "None", as on the sector page. */
 	private readonly ownerLookup = computed(() => {
 		const owners = new Set(this.allRows().map((x) => x.owner));
-		return this.factionLookup.filter((x) => owners.has(String(x.value)));
+		return this.factionLookup
+			.filter((x) => owners.has(String(x.value)))
+			.map((x) => (x.value === 'ownerless' ? { ...x, label: $localize`None` } : x));
 	});
 	protected readonly columns = computed<GridColumn<WreckRow>[]>(() => [
 		{ key: 'name', caption: $localize`Sector`, hideable: false },

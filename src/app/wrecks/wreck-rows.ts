@@ -6,7 +6,7 @@ export interface WreckRow {
 	/** sector id */
 	id: string;
 	name: string;
-	/** owner in the save; '' when nobody owns it */
+	/** owner in the save; `ownerless` when nobody owns it */
 	owner: string;
 	known: boolean;
 	total: number;
@@ -68,7 +68,7 @@ export class WreckRows {
 		return {
 			id,
 			name,
-			owner: owner === 'ownerless' ? '' : (owner ?? ''),
+			owner: owner ?? 'ownerless',
 			known,
 			total: summary.total,
 			s,

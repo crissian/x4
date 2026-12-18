@@ -7,6 +7,7 @@ import WrecksPageComponent from './wrecks-page.component';
 
 const ARGON_PRIME = 'cluster_14_sector001';
 const THE_VOID = 'cluster_27_sector001';
+const NOBODYS = 'cluster_999_sector001';
 
 describe('WrecksPageComponent', () => {
 	async function render(discoveredOnly = false, late = false) {
@@ -15,12 +16,14 @@ describe('WrecksPageComponent', () => {
 			sectors: [
 				{ id: ARGON_PRIME, owner: 'argon', contested: false, known: true },
 				{ id: THE_VOID, owner: 'xenon', contested: false, known: false },
+				{ id: NOBODYS, owner: 'ownerless', contested: false, known: false },
 			],
 			stations: [],
 			playerShips: {},
 			wrecks: {
 				[ARGON_PRIME]: { xenon: [0, 2, 1, 0, 0], argon: [0, 0, 0, 1, 0] },
 				[THE_VOID]: { khaak: [0, 5, 0, 0, 0] },
+				[NOBODYS]: { argon: [0, 1, 0, 0, 0] },
 			},
 		};
 		const save = { id: 'x', info: { saveName: 'Save', gameTime: 0 }, data: { map } };
@@ -42,7 +45,7 @@ describe('WrecksPageComponent', () => {
 
 	it('lists the sectors with wrecks, the most first, with a pin to the map in wrecks mode', async () => {
 		const element = await render();
-		expect(sectorCells(element)).toEqual(['The Void', 'Argon Prime']);
+		expect(sectorCells(element)).toEqual(['The Void', 'Argon Prime', NOBODYS]);
 		const pin = element.querySelector<HTMLAnchorElement>('app-sector-map-link a[href^="/map"]');
 		expect(pin?.getAttribute('href')).toBe(`/map?mode=wrecks&sector=${THE_VOID}`);
 		expect(element.textContent).toContain('Allographyne Scrap');
@@ -53,7 +56,9 @@ describe('WrecksPageComponent', () => {
 		const owners = [...element.querySelectorAll('tbody tr')].map((x) =>
 			x.querySelectorAll('td')[1]?.textContent?.trim()
 		);
-		expect(owners).toEqual(['Xenon', 'Argon Federation']);
+		expect(owners).toEqual(['Xenon', 'Argon Federation', 'None']);
+		const filter = element.querySelector<HTMLSelectElement>('select[aria-label*="Owner"]');
+		expect([...(filter?.options ?? [])].map((x) => x.text.trim())).toContain('None');
 	});
 
 	it('leaves out undiscovered sectors with Discovered only', async () => {
