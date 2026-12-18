@@ -42,7 +42,7 @@ describe('WreckRows', () => {
 			{
 				id: 'b',
 				name: 'B',
-				owner: '',
+				owner: 'ownerless',
 				known: false,
 				total: 1,
 				s: 1,
