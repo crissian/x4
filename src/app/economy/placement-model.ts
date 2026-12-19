@@ -52,6 +52,20 @@ export interface PlacementResource {
 	weight: number;
 }
 
+/**
+ * A raw scrap ware a scrap processor uses and the wrecks within reach that give it: a stock that runs out, not a
+ * field. Tugs bring it; they are not counted.
+ */
+export interface PlacementSalvage {
+	ware: string;
+	/** wrecks within reach that give the ware */
+	wrecks: number;
+	/** about how much of it they give, see `WreckScrap`; undefined for Allographyne Scrap, which is not known */
+	units?: number;
+	/** hours that keeps the station busy; undefined with `units` */
+	hours?: number;
+}
+
 /** One suggested factory: a ware to make in a sector, what the market around it swallows and what it earns. */
 export interface PlacementSpot {
 	ware: string;
@@ -71,6 +85,8 @@ export interface PlacementSpot {
 	sunlight: number;
 	/** Cr to build the production modules (with the closed-loop chain) and the miners, at average prices */
 	buildCost: number;
+	/** the raw scrap the station processes and the wrecks within reach that give it; empty for other wares */
+	salvage: PlacementSalvage[];
 	/** the miners bringing the mined wares of a closed loop, see `PlacementMiners`; empty when buying inputs */
 	miners: PlacementMinerNeed[];
 	/** Cr of the miners, part of the build cost */

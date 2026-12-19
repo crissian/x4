@@ -49,8 +49,11 @@ export class SupplyDemandDetailComponent {
 			return {
 				ware: x.ware,
 				name: this.wares.getEntity(x.ware)?.name ?? x.ware,
-				net: row?.mined ? undefined : (row?.net ?? 0),
-				value: row?.mined ? undefined : (row?.net ?? 0) * (this.wares.getEntity(x.ware)?.price.avg ?? 0),
+				net: row?.mined || row?.salvaged ? undefined : (row?.net ?? 0),
+				value:
+					row?.mined || row?.salvaged
+						? undefined
+						: (row?.net ?? 0) * (this.wares.getEntity(x.ware)?.price.avg ?? 0),
 			};
 		});
 	});

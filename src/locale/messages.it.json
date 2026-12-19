@@ -1411,6 +1411,23 @@
     "5096001102296269325": "Per dimensione",
     "2063625011080974036": "Per proprietario",
     "1728459476655738383": "Rottami",
-    "1898285170860805617": "I relitti kha'ak danno {$khaakScrap}, tutti gli altri {$rawScrap}."
+    "1898285170860805617": "I relitti kha'ak danno {$khaakScrap}, tutti gli altri {$rawScrap}.",
+    "321736197273387037": " Circa {$INTERPOLATION} {$INTERPOLATION_1}, quanto è costato costruire le navi: basta per {$INTERPOLATION_2} h di un {$INTERPOLATION_3}. Nuovi relitti arrivano solo da nuovi scontri. ",
+    "8858025174366850548": "Recuperato dai tuoi rimorchiatori, non conteggiati:",
+    "3567060363720295811": "relitti nel raggio",
+    "1787113363306695442": "nessun relitto nel raggio",
+    "3238676957220869777": "Il recupero non è conteggiato: i processori producono solo ciò che portano i rimorchiatori",
+    "744021593891566373": " Il recupero non è conteggiato, quindi la mappa mostra quanto si usa attorno a ogni settore. ",
+    "6802622866095801500": "Il recupero non è conteggiato: i processori di rottami producono solo ciò che portano i rimorchiatori, quindi parla solo il mercato.",
+    "4223952335514525979": "Non c’è nulla in vendita mentre le stazioni lo vogliono",
+    "7436272551009180128": "Processore di rottami",
+    "7629060196790060835": "Un relitto dà {$rawScrap} pari a quanto è costato costruire la sua nave: la media delle navi della sua taglia. I relitti kha'ak sono esclusi, il loro rottame non è noto.",
+    "3077726804802357172": "circa {$hours} h di un {$processor}",
+    "3054989960516847694": "Recupero, circa",
+    "7414650017818889588": "Processore h",
+    "6327983366869907245": "Ore in cui il {$rawScrap} tiene occupato un {$processor}",
+    "8889290941615233736": "{$INTERPOLATION} relitti nel raggio danno {$INTERPOLATION_1}; quanto non è noto, quindi nemmeno se ripagano la stazione.",
+    "1050842944022999741": "{$INTERPOLATION} relitti nel raggio danno circa {$INTERPOLATION_1} {$INTERPOLATION_2}: basta per {$INTERPOLATION_3} h di questa stazione, che così si ripaga.",
+    "5437585724271255160": "I relitti finiscono: dopo, la stazione guadagna solo finché gli scontri vicini ne lasciano di nuovi. I suoi rimorchiatori non sono nel costo di costruzione."
   }
 }

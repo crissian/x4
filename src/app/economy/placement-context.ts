@@ -1,5 +1,6 @@
 import type { SaveMap, SaveRelations } from '../savegame/map/save-map-model';
 import { SectorWrecks } from '../savegame/map/sector-wrecks';
+import { WreckScrap } from '../savegame/map/wreck-scrap';
 import type { Sector, ShipListItem } from '../shared/services/model/model';
 import type { WareService } from '../shared/services/ware.service';
 import { TradeRouteFinder } from '../trade/trade-route-finder';
@@ -21,6 +22,10 @@ export interface PlacementSector {
 	security?: number;
 	/** the wares that can be mined there, and the raw scrap of its wrecks in the save */
 	resources: ReadonlySet<string>;
+	/** the wrecks in the save that give each raw scrap ware */
+	wrecks: ReadonlyMap<string, number>;
+	/** about how much Raw Scrap its wrecks give, see `WreckScrap` */
+	rawScrap: number;
 }
 
 /** Which stations the nets of the placement count. */
@@ -28,8 +33,9 @@ export type PlacementScope = Pick<PlacementOptions, 'includePlayer' | 'hideHosti
 
 /**
  * What the placement scoring reads from a save: the economy's own sector balances, the sectors (owner, sunlight,
- * security, resources), the player relations and the ware prices. Caches the reach of each sector, and the own net
- * and the shortage left after the existing supply per sector of each ware.
+ * security, resources, wrecks), the player relations and the ware prices. Caches the reach of each sector, and the
+ * own net and the shortage left after the existing supply per sector of each ware. What scrap processors make is
+ * not counted as supply: they make only what tugs bring, see `WareClasses.isSalvaged`.
  */
 export class PlacementContext {
 	readonly recipes: PlacementRecipes;
@@ -46,7 +52,9 @@ export class PlacementContext {
 		map: SaveMap,
 		private readonly relations: SaveRelations | undefined,
 		private readonly building: ReadonlySet<string> = new Set(),
-		ships: readonly ShipListItem[] = []
+		ships: readonly ShipListItem[] = [],
+		/** the Raw Scrap estimate of the wrecks */
+		readonly scrap: WreckScrap = WreckScrap.NONE
 	) {
 		this.recipes = recipes;
 		const owners = new Map(map.sectors.map((x) => [x.id, x.owner]));
@@ -54,14 +62,22 @@ export class PlacementContext {
 			if (!owners.has(sector.id)) {
 				continue;
 			}
+			const byOwner = map.wrecks[sector.id];
+			const wrecks = new Map<string, number>();
+			for (const [owner, counts] of Object.entries(byOwner ?? {})) {
+				const ware = SectorWrecks.scrapWare(owner);
+				wrecks.set(ware, (wrecks.get(ware) ?? 0) + counts.reduce((a, b) => a + b, 0));
+			}
 			this.sectorInfo.set(sector.id, {
 				owner: owners.get(sector.id) || sector.owner,
 				sunlight: sector.sunlight ?? 1,
 				security: sector.security,
 				resources: new Set([
 					...(sector.resources ?? []).map((x) => x.ware),
-					...SectorWrecks.scrapWares(map.wrecks[sector.id]),
+					...SectorWrecks.scrapWares(byOwner),
 				]),
+				wrecks,
+				rawScrap: scrap.units(byOwner),
 			});
 		}
 		this.miners = new PlacementMiners(
@@ -93,6 +109,12 @@ export class PlacementContext {
 	mined(ware: string): boolean {
 		const entity = this.wares.getEntity(ware);
 		return !!entity && WareClasses.isMined(entity);
+	}
+
+	/** Made by scrap processors from salvage: their output is not counted as supply. */
+	salvaged(ware: string): boolean {
+		const entity = this.wares.getEntity(ware);
+		return !!entity && WareClasses.isSalvaged(entity);
 	}
 
 	isBuilding(ware: string): boolean {
@@ -182,15 +204,16 @@ export class PlacementContext {
 		return result;
 	}
 
-	/** Produced, consumed and net per sector of the stations that count. */
+	/** Produced, consumed and net per sector of the stations that count; scrap processors make nothing that counts. */
 	private own(ware: string, scope: PlacementScope): Map<string, SectorBalance> {
 		const result = new Map<string, SectorBalance>();
+		const salvaged = this.salvaged(ware);
 		for (const x of this.economy.wareStations(ware, { includePlayer: scope.includePlayer })) {
 			if (scope.hideHostile && TradeRouteFinder.isHostile(x.station.owner, this.relations)) {
 				continue;
 			}
 			const sum = result.get(x.station.sector) ?? { produced: 0, consumed: 0, net: 0 };
-			sum.produced += x.produced;
+			sum.produced += salvaged ? 0 : x.produced;
 			sum.consumed += x.consumed;
 			sum.net = sum.produced - sum.consumed;
 			result.set(x.station.sector, sum);

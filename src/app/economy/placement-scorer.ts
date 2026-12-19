@@ -3,6 +3,7 @@ import type {
 	PlacementInput,
 	PlacementOptions,
 	PlacementResource,
+	PlacementSalvage,
 	PlacementSpot,
 	PlacementTarget,
 } from './placement-model';
@@ -10,6 +11,7 @@ import { PlacementCosts } from './placement-costs';
 import { PlacementMiners } from './placement-miners';
 import { PlacementRecipes } from './placement-recipes';
 import { PlacementReturns } from './placement-returns';
+import { SectorWrecks } from '../savegame/map/sector-wrecks';
 
 /**
  * Scores one candidate factory: a ware made in a sector, selling to the sectors within reach. Pure maths over the
@@ -118,6 +120,46 @@ export class PlacementScorer {
 		});
 	}
 
+	/**
+	 * The raw scrap a station of `modules` modules processes and the wrecks within reach that give it, with how long
+	 * their Raw Scrap keeps the station busy. Empty when it processes none.
+	 * @param used raw scrap wares and the units one module uses per hour
+	 */
+	static salvage(
+		context: PlacementContext,
+		sector: string,
+		jumps: number,
+		used: readonly { ware: string; amount: number }[],
+		modules: number
+	): PlacementSalvage[] {
+		const reach = context.reach(sector, jumps);
+		return used
+			.filter((x) => SectorWrecks.isScrap(x.ware))
+			.map(({ ware, amount }): PlacementSalvage => {
+				let wrecks = 0;
+				let units = 0;
+				for (const ring of reach) {
+					const info = context.sector(ring.sector);
+					wrecks += info?.wrecks.get(ware) ?? 0;
+					units += info?.rawScrap ?? 0;
+				}
+				if (ware !== SectorWrecks.RAW_SCRAP) {
+					return { ware, wrecks };
+				}
+				const perHour = amount * modules;
+				return { ware, wrecks, units, hours: perHour > 0 ? units / perHour : 0 };
+			});
+	}
+
+	/**
+	 * Whether the wrecks within reach pay for a station that processes their scrap: their Raw Scrap keeps it busy
+	 * at least as long as it takes to earn its build cost. A wreck stock runs out, so the Cr per hour of a scrap
+	 * processor only lasts that long. Allographyne Scrap, whose amount is not known, only needs a wreck in reach.
+	 */
+	static paidBySalvage(salvage: readonly PlacementSalvage[], payback: number): boolean {
+		return salvage.every((x) => (x.hours === undefined ? x.wrecks > 0 : x.hours >= payback));
+	}
+
 	/** The weighted share of the chain's mined wares within reach; 1 without any. */
 	static resourceCoverage(resources: readonly PlacementResource[]): number {
 		return resources.length ? resources.reduce((sum, x) => sum + x.weight, 0) / resources.length : 1;
@@ -168,9 +210,15 @@ export class PlacementScorer {
 						.map((x) => ({ ware: x.ware, amount: x.amount * modules }))
 				)
 			: [];
+		const used = closed ? context.recipes.costs.minedPerModule(recipe) : recipe.inputs;
+		const salvage = PlacementScorer.salvage(context, sector, options.jumps, used, modules);
 		const minerCost = PlacementMiners.cost(miners);
 		const buildCost = PlacementCosts.total(cost, modules, info.sunlight) + minerCost;
 		const crPerHour = Math.min(modules * moduleOutput, absorbable) * margin;
+		const payback = PlacementReturns.payback(buildCost, crPerHour);
+		if (!PlacementScorer.paidBySalvage(salvage, payback)) {
+			return undefined;
+		}
 		const efficiency = PlacementReturns.efficiency(context, recipe, cost, options.loop, info.sunlight);
 		return {
 			ware,
@@ -183,9 +231,10 @@ export class PlacementScorer {
 			crPerHour,
 			sunlight: info.sunlight,
 			buildCost,
+			salvage,
 			miners,
 			minerCost,
-			payback: PlacementReturns.payback(buildCost, crPerHour),
+			payback,
 			efficiency,
 			score: crPerHour * PlacementScorer.factor(coverage) * efficiency,
 			coverage,

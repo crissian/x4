@@ -30,7 +30,8 @@ interface SectorStations {
 export class SupplyDemandMapComponent {
 	private readonly wares = inject(WareService);
 	protected readonly store = inject(SupplyDemandStore);
-	protected readonly mined = computed(() => !!this.store.selected()?.mined);
+	/** Mined and salvaged wares: what supplies them is not counted, so the map shows what is used. */
+	protected readonly mined = computed(() => !!this.store.selected()?.mined || !!this.store.selected()?.salvaged);
 	protected readonly reach = computed(() => this.store.mapMode() === 'reach');
 	/** The faction and player parts of the scope: what the colours count; the centre only outlines. */
 	private readonly counted = computed(() => {

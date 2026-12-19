@@ -59,6 +59,11 @@ describe('Diagnoses', () => {
 		expect(Diagnoses.of(0.5, undefined, true).kind).toBe('balanced');
 	});
 
+	it('calls a market-only ware tight when it is wanted and none is on sale where only stations sell it', () => {
+		expect(Diagnoses.of(0, undefined, true, true)).toEqual({ kind: 'tight', severity: 'severe', marketOnly: true });
+		expect(Diagnoses.of(-0.5, undefined, false, true).kind).toBe('short');
+	});
+
 	it('ranks by kind, then the more severe first', () => {
 		const order = [
 			Diagnoses.of(-0.5, 120, false),

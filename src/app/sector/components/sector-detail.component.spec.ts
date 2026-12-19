@@ -67,6 +67,9 @@ describe('SectorDetailComponent', () => {
 		const text = (fixture.nativeElement as HTMLElement).textContent?.replace(/\s+/g, ' ');
 		expect(text).toContain("4 ship wrecks in your save (S 3, M 1): Xenon 3, Kha'ak 1");
 		expect(text).toContain('Salvaging them gives: Raw Scrap, Allographyne Scrap');
+		expect(text).toMatch(
+			/About [\d,]+ Raw Scrap, worth what the ships took to build: enough for [\d.]+ h of one Scrap Processor\. New wrecks/
+		);
 	});
 });
 

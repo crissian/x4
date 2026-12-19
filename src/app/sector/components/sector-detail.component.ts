@@ -11,6 +11,7 @@ import { FactionService } from '../../shared/services/faction.service';
 import { Planet, Sector, SectorResource } from '../../shared/services/model/model';
 import { GAME_VERSIONS } from '../../shared/services/constants';
 import { ClusterService, SectorService } from '../../shared/services/universe.service';
+import { ModuleService } from '../../shared/services/module.service';
 import { WareService } from '../../shared/services/ware.service';
 import { PlanetPopulation } from '../planet-population';
 import { SectorMapComponent } from './sector-map.component';
@@ -22,6 +23,7 @@ import { ShowOnMapLinkComponent } from '../../shared/components/show-on-map-link
 import { TerraformingBodies } from '../../terraforming/terraforming-bodies';
 import { ActiveSave } from '../../savegame/active-save';
 import { SectorWrecks } from '../../savegame/map/sector-wrecks';
+import { WreckScrapService } from '../../savegame/map/wreck-scrap.service';
 import { MapSaveMarkers } from '../../map/canvas/map-save-markers';
 
 /** `terraformable`: the game's scripts set the planet or moon up for terraforming */
@@ -149,7 +151,12 @@ export class SectorDetailComponent extends EntityDetailPage<Sector> {
 	});
 
 	private readonly saveMap = inject(ActiveSave).map;
-	/** The ship wrecks of the active save in the sector, with the raw scrap wares salvaging them gives. */
+	private readonly scrap = inject(WreckScrapService);
+	private readonly modules = inject(ModuleService);
+	/**
+	 * The ship wrecks of the active save in the sector, with the raw scrap wares salvaging them gives and about how
+	 * much Raw Scrap that is (Kha'ak wrecks left out), with the hours it keeps one Scrap Processor module busy.
+	 */
 	protected readonly wrecks = computed(() => {
 		const byOwner = this.saveMap()?.wrecks[this.id()];
 		const summary = SectorWrecks.summary(byOwner);
@@ -159,11 +166,16 @@ export class SectorDetailComponent extends EntityDetailPage<Sector> {
 		const name = (id: string) => this.factions.getEntity(id)?.name ?? id;
 		const wares = new Set(Object.keys(byOwner ?? {}).map((x) => SectorWrecks.scrapWare(x)));
 		const scrap = [SectorWrecks.RAW_SCRAP, SectorWrecks.RAW_KHAAK_SCRAP].filter((x) => wares.has(x));
+		const rawScrap = this.scrap.scrap.units(byOwner);
 		return {
 			total: summary.total,
 			sizes: MapSaveMarkers.sizeSplit(summary.bySize),
 			split: SectorWrecks.split(summary, name),
 			scrap: scrap.map((id) => ({ id, name: this.wares.getEntity(id)?.name ?? id })),
+			rawScrap,
+			rawScrapName: this.wares.getEntity(SectorWrecks.RAW_SCRAP)?.name ?? SectorWrecks.RAW_SCRAP,
+			hours: this.scrap.scrap.hours(rawScrap),
+			processor: this.modules.getEntity(this.scrap.scrap.processor ?? '')?.name ?? '',
 		};
 	});
 

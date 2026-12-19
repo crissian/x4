@@ -1,4 +1,5 @@
 import { BuildingMaterials as GameBuildingMaterials } from '../shared/services/data/building-materials-data';
+import { ProductionMethods } from '../shared/services/data/production-method-data';
 import type { Ware } from '../shared/services/model/model';
 
 /** What a ware is for the supply and demand calculation. */
@@ -9,6 +10,8 @@ export interface WareClass {
 	building: boolean;
 	/** used to build ships and station modules and also consumed by factories: the real demand is higher */
 	partlyBuilding: boolean;
+	/** processed from salvage: the processors make only what tugs bring, so their output is not counted */
+	salvaged: boolean;
 }
 
 /** The wares that ships and station modules are built from. */
@@ -20,7 +23,7 @@ export interface BuildingMaterials {
 }
 
 interface Recipes {
-	production?: readonly { wares: readonly { ware: string }[] }[];
+	production?: readonly { method?: string; wares: readonly { ware: string }[] }[];
 }
 
 /** What a ship or a station module needs to be built. */
@@ -40,6 +43,15 @@ export class WareClasses {
 			return false;
 		}
 		return (ware.production ?? []).length === 0 || WareClasses.MINED_GROUPS.includes(ware.group?.id ?? '');
+	}
+
+	/**
+	 * A ware made only by processing salvage (scrap metal from the raw scrap of wrecks): a scrap processor makes as
+	 * much as the tugs bring, which the save doesn't tell, so its full output would be far too high.
+	 */
+	static isSalvaged(ware: Recipes): boolean {
+		const production = ware.production ?? [];
+		return production.length > 0 && production.every((x) => x.method === ProductionMethods.processing);
 	}
 
 	/** Races whose ships the player can't build, so their materials say nothing. */

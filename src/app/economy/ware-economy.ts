@@ -20,12 +20,18 @@ export class WareEconomies {
 	/**
 	 * One row per ware that the stations make, use or offer, in no particular order.
 	 * @param averagePrice the ware's average price in Cr; undefined for an unknown ware, which gets no row
-	 * @param classOf mined and building wares are diagnosed from the market only, and have no value when mined
+	 * @param classOf mined, building and salvaged wares are diagnosed from the market only; mined and salvaged ones
+	 * have no balance or value, as what supplies them is not counted
 	 */
 	static rows(
 		stations: readonly StationFlows[],
 		averagePrice: (ware: string) => number | undefined,
-		classOf: (ware: string) => WareClass = () => ({ mined: false, building: false, partlyBuilding: false })
+		classOf: (ware: string) => WareClass = () => ({
+			mined: false,
+			building: false,
+			partlyBuilding: false,
+			salvaged: false,
+		})
 	): WareEconomy[] {
 		const wares = new Map<string, Accumulator>();
 		const get = (ware: string) => {
@@ -70,16 +76,21 @@ export class WareEconomies {
 			}
 			const net = item.produced - item.consumed;
 			const priceIndex = item.stock > 0 && price > 0 ? (item.sellValue / item.stock / price) * 100 : undefined;
-			const { mined, building, partlyBuilding } = classOf(ware);
-			const marketBased = mined || building;
-			const balance = mined ? 0 : SectorBalances.ratio({ produced: item.produced, consumed: item.consumed, net });
+			const { mined, building, partlyBuilding, salvaged } = classOf(ware);
+			const marketBased = mined || building || salvaged;
+			const uncounted = mined || salvaged;
+			const balance = uncounted
+				? 0
+				: SectorBalances.ratio({ produced: item.produced, consumed: item.consumed, net });
+			// only stations sell salvaged wares: none on sale while some are wanted means the processors are starved
+			const unoffered = salvaged && item.stock === 0 && item.wanted > 0;
 			rows.push({
 				ware,
 				produced: item.produced,
 				consumed: item.consumed,
 				net,
 				balance,
-				value: mined ? 0 : net * price,
+				value: uncounted ? 0 : net * price,
 				producers: item.producers,
 				consumers: item.consumers,
 				stock: item.stock,
@@ -90,8 +101,9 @@ export class WareEconomies {
 				mined,
 				building,
 				partlyBuilding,
+				salvaged,
 				marketBased,
-				diagnosis: Diagnoses.of(balance, priceIndex, marketBased),
+				diagnosis: Diagnoses.of(balance, priceIndex, marketBased, unoffered),
 			});
 		}
 		return rows;

@@ -72,9 +72,14 @@ export class Diagnoses {
 	 * @param balance net divided by the larger of produced and consumed, -1..1
 	 * @param priceIndex average sell offer price as % of the ware's average price; undefined without sell offers,
 	 * which makes a ware built short `short` (nothing covers it)
-	 * @param marketOnly mined and building wares, whose capacity is not known: only the market counts
+	 * @param marketOnly mined, building and salvaged wares, whose capacity is not known: only the market counts
+	 * @param unoffered a market-only ware that stations want while none is on sale, where only stations sell it
+	 * (salvaged wares): as tight as a market gets
 	 */
-	static of(balance: number, priceIndex: number | undefined, marketOnly: boolean): Diagnosis {
+	static of(balance: number, priceIndex: number | undefined, marketOnly: boolean, unoffered = false): Diagnosis {
+		if (marketOnly && unoffered) {
+			return { kind: 'tight', severity: 'severe', marketOnly };
+		}
 		const market = Diagnoses.market(priceIndex);
 		const marketSeverity = Diagnoses.marketSeverity(priceIndex);
 		if (marketOnly || Math.abs(balance) <= Diagnoses.BALANCED) {

@@ -1411,6 +1411,23 @@
     "5096001102296269325": "Par taille",
     "2063625011080974036": "Par propriétaire",
     "1728459476655738383": "Ferraille",
-    "1898285170860805617": "Les épaves kha'aks donnent {$khaakScrap}, toutes les autres {$rawScrap}."
+    "1898285170860805617": "Les épaves kha'aks donnent {$khaakScrap}, toutes les autres {$rawScrap}.",
+    "321736197273387037": " Environ {$INTERPOLATION} {$INTERPOLATION_1}, la valeur de construction des vaisseaux : de quoi occuper un {$INTERPOLATION_3} pendant {$INTERPOLATION_2} h. De nouvelles épaves ne viennent que de nouveaux combats. ",
+    "8858025174366850548": "Récupéré par vos remorqueurs, non comptés :",
+    "3567060363720295811": "épaves à portée",
+    "1787113363306695442": "aucune épave à portée",
+    "3238676957220869777": "La récupération n’est pas comptée : les transformateurs ne produisent que ce qu’apportent les remorqueurs",
+    "744021593891566373": " La récupération n’est pas comptée : la carte montre donc ce qui est utilisé autour de chaque secteur. ",
+    "6802622866095801500": "La récupération n’est pas comptée : les transformateurs de ferraille ne produisent que ce qu’apportent les remorqueurs, seul le marché renseigne donc.",
+    "4223952335514525979": "Rien n’est en vente alors que des stations en veulent",
+    "7436272551009180128": "Transformateur de ferraille",
+    "7629060196790060835": "Une épave donne du {$rawScrap} à hauteur de ce qu’a coûté la construction de son vaisseau : la moyenne des vaisseaux de sa taille. Les épaves kha’ak sont exclues, leur ferraille n’est pas connue.",
+    "3077726804802357172": "environ {$hours} h d’un {$processor}",
+    "3054989960516847694": "Récupération, environ",
+    "7414650017818889588": "Transformateur h",
+    "6327983366869907245": "Heures pendant lesquelles le {$rawScrap} occupe un {$processor}",
+    "8889290941615233736": "{$INTERPOLATION} épaves à portée donnent du {$INTERPOLATION_1} ; la quantité n’est pas connue, donc on ne sait pas non plus si elles paient la station.",
+    "1050842944022999741": "{$INTERPOLATION} épaves à portée donnent environ {$INTERPOLATION_1} {$INTERPOLATION_2} : de quoi occuper cette station pendant {$INTERPOLATION_3} h, ce qui la rembourse.",
+    "5437585724271255160": "Les épaves s’épuisent : ensuite, la station ne gagne que si des combats proches en laissent de nouvelles. Ses remorqueurs ne sont pas dans le coût de construction."
   }
 }

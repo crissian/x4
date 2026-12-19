@@ -1411,6 +1411,23 @@
     "5096001102296269325": "Por tamanho",
     "2063625011080974036": "Por dono",
     "1728459476655738383": "Sucata",
-    "1898285170860805617": "Destroços kha'ak dão {$khaakScrap}; todos os outros, {$rawScrap}."
+    "1898285170860805617": "Destroços kha'ak dão {$khaakScrap}; todos os outros, {$rawScrap}.",
+    "321736197273387037": " Cerca de {$INTERPOLATION} de {$INTERPOLATION_1}, o valor de construção das naves: o bastante para {$INTERPOLATION_2} h de um {$INTERPOLATION_3}. Novos destroços só vêm de novos combates. ",
+    "8858025174366850548": "Recuperado pelos seus rebocadores, que não são contados:",
+    "3567060363720295811": "destroços ao alcance",
+    "1787113363306695442": "sem destroços ao alcance",
+    "3238676957220869777": "O salvamento não é contado: os processadores só fazem o que os rebocadores trazem",
+    "744021593891566373": " O salvamento não é contado, então o mapa mostra quanto é usado ao redor de cada setor. ",
+    "6802622866095801500": "O salvamento não é contado: os processadores de sucata só fazem o que os rebocadores trazem, então só o mercado informa.",
+    "4223952335514525979": "Nada está à venda enquanto as estações querem",
+    "7436272551009180128": "Processador de sucata",
+    "7629060196790060835": "Um destroço dá {$rawScrap} no valor do que custou construir sua nave: a média das naves do seu tamanho. Destroços kha'ak ficam de fora, sua sucata não é conhecida.",
+    "3077726804802357172": "cerca de {$hours} h de um {$processor}",
+    "3054989960516847694": "Salvamento, aprox.",
+    "7414650017818889588": "Processador h",
+    "6327983366869907245": "Horas que o {$rawScrap} mantém um {$processor} ocupado",
+    "8889290941615233736": "{$INTERPOLATION} destroços ao alcance dão {$INTERPOLATION_1}; não se sabe quanto, então também não se sabe se pagam a estação.",
+    "1050842944022999741": "{$INTERPOLATION} destroços ao alcance dão cerca de {$INTERPOLATION_1} de {$INTERPOLATION_2}: o bastante para {$INTERPOLATION_3} h desta estação, o que a paga.",
+    "5437585724271255160": "Os destroços acabam: depois, a estação só lucra enquanto combates próximos deixarem novos. Seus rebocadores não entram no custo de construção."
   }
 }

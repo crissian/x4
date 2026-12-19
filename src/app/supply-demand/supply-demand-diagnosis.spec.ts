@@ -21,6 +21,7 @@ describe('SupplyDemandDiagnosis', () => {
 			mined: false,
 			building: false,
 			partlyBuilding: false,
+			salvaged: false,
 			marketBased: marketOnly,
 			diagnosis: Diagnoses.of(balance, priceIndex, marketOnly),
 			...extra,
@@ -42,6 +43,10 @@ describe('SupplyDemandDiagnosis', () => {
 		expect(SupplyDemandDiagnosis.explanation(row(0, 110, { mined: true, marketBased: true }))).toContain('Mining');
 		expect(SupplyDemandDiagnosis.explanation(row(0, 110, { building: true, marketBased: true }))).toContain(
 			'Ship and station building'
+		);
+		const starved = row(0, undefined, { salvaged: true, marketBased: true, wanted: 100 });
+		expect(SupplyDemandDiagnosis.explanation(starved)).toBe(
+			'Nothing is on sale while stations want it. Salvage is not counted: scrap processors make only what tugs bring, so only the market tells.'
 		);
 		expect(SupplyDemandDiagnosis.explanation(row(-0.4, 130))).toBe(
 			'Not enough is built, and prices are high or nothing is on sale'

@@ -24,12 +24,13 @@
 			<input type="checkbox" [formField]="discoveredOnlyForm" />
 			<ng-container i18n>Discovered only</ng-container>
 		</label>
-		<div class="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-5">
+		<div class="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-6">
 			<app-stat-tile i18n-label label="Wrecks" [value]="sum.total" [detail]="sizeSplit()" />
 			<app-stat-tile i18n-label label="Sectors" [value]="rows().length" />
 			<app-stat-tile i18n-label label="Xenon" [value]="sum.xenon" />
 			<app-stat-tile i18n-label label="Kha'ak" [value]="sum.khaak" />
 			<app-stat-tile i18n-label label="Other" [value]="sum.other" />
+			<app-stat-tile [label]="rawScrapName" [value]="whole(sum.rawScrap)" [detail]="processorHours()" />
 		</div>
 		@if (rows().length) {
 			<div class="mt-4">

@@ -1411,6 +1411,23 @@
     "5096001102296269325": "Według rozmiaru",
     "2063625011080974036": "Według właściciela",
     "1728459476655738383": "Złom",
-    "1898285170860805617": "Wraki Kha'aków dają {$khaakScrap}, wszystkie inne {$rawScrap}."
+    "1898285170860805617": "Wraki Kha'aków dają {$khaakScrap}, wszystkie inne {$rawScrap}.",
+    "321736197273387037": " Około {$INTERPOLATION} {$INTERPOLATION_1}, tyle, ile kosztowała budowa statków: wystarczy na {$INTERPOLATION_2} h jednego modułu {$INTERPOLATION_3}. Nowe wraki dają tylko nowe walki. ",
+    "8858025174366850548": "Odzyskiwane przez twoje holowniki, które nie są liczone:",
+    "3567060363720295811": "wraki w zasięgu",
+    "1787113363306695442": "brak wraków w zasięgu",
+    "3238676957220869777": "Odzysk nie jest liczony: przetwórnie wytwarzają tylko to, co przywiozą holowniki",
+    "744021593891566373": " Odzysk nie jest liczony, więc mapa pokazuje, ile zużywa się wokół każdego sektora. ",
+    "6802622866095801500": "Odzysk nie jest liczony: przetwórnie złomu wytwarzają tylko to, co przywiozą holowniki, więc liczy się tylko rynek.",
+    "4223952335514525979": "Nic nie jest na sprzedaż, choć stacje tego chcą",
+    "7436272551009180128": "Przetwórnia złomu",
+    "7629060196790060835": "Wrak daje {$rawScrap} o wartości tego, ile kosztowała budowa jego statku: średnia statków jego rozmiaru. Wraki Kha'aków są pominięte, ich złom nie jest znany.",
+    "3077726804802357172": "około {$hours} h jednego modułu {$processor}",
+    "3054989960516847694": "Odzysk, około",
+    "7414650017818889588": "Przetwórnia h",
+    "6327983366869907245": "Godziny, przez które {$rawScrap} zajmie jeden moduł {$processor}",
+    "8889290941615233736": "{$INTERPOLATION} wraków w zasięgu daje {$INTERPOLATION_1}; ile, nie wiadomo, więc nie wiadomo też, czy spłacą stację.",
+    "1050842944022999741": "{$INTERPOLATION} wraków w zasięgu daje około {$INTERPOLATION_1} {$INTERPOLATION_2}: wystarczy na {$INTERPOLATION_3} h tej stacji, co ją spłaca.",
+    "5437585724271255160": "Wraki się kończą: potem stacja zarabia tylko, gdy walki w pobliżu zostawiają nowe. Jej holowniki nie są w koszcie budowy."
   }
 }

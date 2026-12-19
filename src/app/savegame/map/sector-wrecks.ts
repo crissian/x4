@@ -72,6 +72,11 @@ export class SectorWrecks {
 	}
 
 	/** The raw scrap a wreck of the owner's ship gives when processed. */
+	/** A raw scrap ware: salvaged from wrecks by tugs, not mined. */
+	static isScrap(ware: string): boolean {
+		return ware === SectorWrecks.RAW_SCRAP || ware === SectorWrecks.RAW_KHAAK_SCRAP;
+	}
+
 	static scrapWare(owner: string): string {
 		return owner === 'khaak' ? SectorWrecks.RAW_KHAAK_SCRAP : SectorWrecks.RAW_SCRAP;
 	}

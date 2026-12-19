@@ -1411,6 +1411,23 @@
     "5096001102296269325": "Boyuta göre",
     "2063625011080974036": "Sahibine göre",
     "1728459476655738383": "Hurda",
-    "1898285170860805617": "Kha'ak enkazları {$khaakScrap}, diğerleri {$rawScrap} verir."
+    "1898285170860805617": "Kha'ak enkazları {$khaakScrap}, diğerleri {$rawScrap} verir.",
+    "321736197273387037": " Yaklaşık {$INTERPOLATION} {$INTERPOLATION_1}, gemilerin yapım değeri kadar: bir {$INTERPOLATION_3} için {$INTERPOLATION_2} saat yeter. Yeni enkazlar ancak yeni çatışmalardan gelir. ",
+    "8858025174366850548": "Römorkörlerinizin kurtardığı (römorkörler hesaba katılmaz):",
+    "3567060363720295811": "menzilde enkaz var",
+    "1787113363306695442": "menzilde enkaz yok",
+    "3238676957220869777": "Kurtarma hesaba katılmaz: işleyiciler yalnızca römorkörlerin getirdiğini üretir",
+    "744021593891566373": " Kurtarma hesaba katılmaz, bu yüzden harita her sektörün çevresinde ne kadar kullanıldığını gösterir. ",
+    "6802622866095801500": "Kurtarma hesaba katılmaz: hurda işleyiciler yalnızca römorkörlerin getirdiğini üretir, bu yüzden yalnızca piyasa belirleyicidir.",
+    "4223952335514525979": "İstasyonlar isterken satışta hiç yok",
+    "7436272551009180128": "Hurda İşleyici",
+    "7629060196790060835": "Bir enkaz, gemisinin yapım maliyeti değerinde {$rawScrap} verir: kendi boyutundaki gemilerin ortalaması. Kha'ak enkazları dahil değildir, hurdaları bilinmiyor.",
+    "3077726804802357172": "bir {$processor} için yaklaşık {$hours} saat",
+    "3054989960516847694": "Kurtarma, yaklaşık",
+    "7414650017818889588": "İşleyici sa",
+    "6327983366869907245": "{$rawScrap} bir {$processor} birimini kaç saat meşgul eder",
+    "8889290941615233736": "Menzildeki {$INTERPOLATION} enkaz {$INTERPOLATION_1} verir; ne kadar olduğu bilinmediğinden istasyonun masrafını karşılayıp karşılamayacakları da bilinmiyor.",
+    "1050842944022999741": "Menzildeki {$INTERPOLATION} enkaz yaklaşık {$INTERPOLATION_1} {$INTERPOLATION_2} verir: bu istasyona {$INTERPOLATION_3} saat yeter, bu da masrafını karşılar.",
+    "5437585724271255160": "Enkazlar tükenir: sonrasında istasyon yalnızca yakındaki çatışmalar yenilerini bıraktıkça kazanır. Römorkörleri yapım maliyetine dahil değildir."
   }
 }

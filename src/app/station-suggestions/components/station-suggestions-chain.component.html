@@ -12,12 +12,21 @@
 		@if (chain.workforce) {
 			<p class="mt-1 text-fg-muted" i18n>Workforce at full staffing: {{ chain.workforce | number: '1.0-0' }}</p>
 		}
-		@if (chain.mined.length) {
+		@if (mined().length) {
 			<p class="mt-2" data-chain-mined>
 				<ng-container i18n>Mined by your ships:</ng-container>
-				@for (mined of chain.mined; track mined.ware; let last = $last) {
+				@for (mined of mined(); track mined.ware; let last = $last) {
 					<a class="ml-1" [routerLink]="['/wares', mined.ware]">{{ store.wareName(mined.ware) }}</a>
 					{{ mined.amount | number: '1.0-0' }}/h{{ last ? '' : ',' }}
+				}
+			</p>
+		}
+		@if (salvaged().length) {
+			<p class="mt-2" data-chain-salvaged>
+				<ng-container i18n>Salvaged by your tugs, which are not counted:</ng-container>
+				@for (item of salvaged(); track item.ware; let last = $last) {
+					<a class="ml-1" [routerLink]="['/wares', item.ware]">{{ store.wareName(item.ware) }}</a>
+					{{ item.amount | number: '1.0-0' }}/h{{ last ? '' : ',' }}
 				}
 			</p>
 		}
