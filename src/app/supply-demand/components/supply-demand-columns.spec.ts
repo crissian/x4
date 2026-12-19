@@ -22,6 +22,7 @@ describe('SupplyDemandColumns', () => {
 			mined: false,
 			building: false,
 			partlyBuilding: false,
+			salvaged: false,
 			marketBased: false,
 			diagnosis: Diagnoses.of(0.5, undefined, false),
 			...extra,
@@ -37,5 +38,15 @@ describe('SupplyDemandColumns', () => {
 			expect(column(key).title!(row({ building: true }))).toContain('Excludes ship and station building');
 			expect(column(key).title!(row({ partlyBuilding: true }))).toContain('real demand is higher');
 		}
+	});
+
+	it('leaves out the capacity numbers of salvaged wares, and says why', () => {
+		const scrap = row({ salvaged: true, marketBased: true });
+		for (const key of ['produced', 'net', 'balance']) {
+			expect(column(key).display!(scrap)).toBe('—');
+			expect(column(key).title!(scrap)).toContain('Salvage is not counted');
+		}
+		expect(column('value').display!(scrap)).toBe('');
+		expect(column('consumed').display!(scrap)).toBe('100');
 	});
 });

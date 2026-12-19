@@ -5,6 +5,7 @@ import { EconomyTesting } from './economy-testing';
 
 const FOOD = 'foodrations';
 const ENERGY = 'energycells';
+const SCRAP = 'scrapmetal';
 
 /** a: plant (15000 cells/h), teladi; b: half-lit plant (7500), argon; c: player hull parts; x: a wreck. */
 function economy() {
@@ -77,6 +78,27 @@ describe('economy', () => {
 		expect(food.priceIndex).toBeCloseTo(150);
 		expect(food.balance).toBeLessThan(-0.02);
 		expect(food.diagnosis).toMatchObject({ kind: 'short', marketOnly: false });
+	});
+
+	it('does not count what scrap processors make, and calls their market tight when nothing is on sale', () => {
+		const processor = { modules: ['proc_gen_scrapworks'], owner: 'scavenger' };
+		const starved = EconomyTesting.economy([
+			EconomyTesting.station('S', 'a', processor),
+			EconomyTesting.station('T', 'b', {}, [TradeRouteTesting.buy(SCRAP, 300, 5000)]),
+		]);
+		const scrap = row(starved.rows(), SCRAP);
+		expect(scrap.produced).toBeGreaterThan(0);
+		expect(scrap).toMatchObject({ salvaged: true, marketBased: true, balance: 0, value: 0 });
+		expect(scrap.diagnosis).toEqual({ kind: 'tight', severity: 'severe', marketOnly: true });
+
+		const selling = EconomyTesting.economy([
+			EconomyTesting.station('S', 'a', processor, [
+				TradeRouteTesting.sell(SCRAP, EconomyTesting.price(SCRAP), 100),
+			]),
+			EconomyTesting.station('T', 'b', {}, [TradeRouteTesting.buy(SCRAP, 300, 5000)]),
+		]);
+		expect(row(selling.rows(), SCRAP).diagnosis.kind).toBe('balanced');
+		expect(row(economy().rows(), ENERGY).salvaged).toBe(false);
 	});
 
 	it('sums the net of the sectors within some jumps', () => {

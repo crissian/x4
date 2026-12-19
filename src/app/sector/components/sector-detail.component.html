@@ -127,6 +127,13 @@
 									>{{ last ? '' : ', ' }}
 								}
 							</p>
+							@if (wrecks.rawScrap > 0) {
+								<p class="mt-1 text-sm text-fg-muted" data-raw-scrap i18n>
+									About {{ wrecks.rawScrap | number: '1.0-0' }} {{ wrecks.rawScrapName }}, worth what the
+									ships took to build: enough for {{ wrecks.hours | number: '1.0-1' }} h of one
+									{{ wrecks.processor }}. New wrecks only come from new fights.
+								</p>
+							}
 						</div>
 					}
 				}

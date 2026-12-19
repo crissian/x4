@@ -7,6 +7,7 @@ import { PlacementContext } from '../economy/placement-context';
 import type { PlacementOptions, PlacementResult } from '../economy/placement-model';
 import { PlacementRanking } from '../economy/placement-ranking';
 import { PlacementRecipes } from '../economy/placement-recipes';
+import { WreckScrapService } from '../savegame/map/wreck-scrap.service';
 import { WareClasses } from '../economy/ware-classes';
 import { ActiveSave } from '../savegame/active-save';
 import { FilterLookups } from '../shared/services/filter-lookups';
@@ -34,6 +35,7 @@ export class StationSuggestionsStore {
 	private readonly wareService = inject(WareService);
 	private readonly moduleService = inject(ModuleService);
 	private readonly shipService = inject(ShipListService);
+	private readonly wreckScrap = inject(WreckScrapService);
 
 	readonly save = this.activeSave.save;
 	readonly saveMap = this.activeSave.map;
@@ -63,7 +65,8 @@ export class StationSuggestionsStore {
 			map,
 			this.relations(),
 			materials,
-			this.shipService.getEntities()
+			this.shipService.getEntities(),
+			this.wreckScrap.scrap
 		);
 	});
 	/** The wares a factory can be suggested for, by name. */

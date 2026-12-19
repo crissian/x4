@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { SaveMap } from '../savegame/map/save-map-model';
+import type { WreckScrap } from '../savegame/map/wreck-scrap';
 import { WreckRows } from './wreck-rows';
+
+/** 100 Raw Scrap a wreck, Kha'ak ones left out; one processor takes 100 an hour. */
+const ESTIMATE = {
+	units: (byOwner: Record<string, number[]>) =>
+		Object.entries(byOwner)
+			.filter(([owner]) => owner !== 'khaak')
+			.reduce((sum, [, counts]) => sum + counts.reduce((a, b) => a + b, 0) * 100, 0),
+	hours: (units: number) => units / 100,
+} as unknown as WreckScrap;
 
 describe('WreckRows', () => {
 	const map: SaveMap = {
@@ -19,7 +29,8 @@ describe('WreckRows', () => {
 	const rows = WreckRows.of(
 		map,
 		(id) => id.toUpperCase(),
-		(ware) => `[${ware}]`
+		(ware) => `[${ware}]`,
+		ESTIMATE
 	);
 
 	it('makes a row per sector with wrecks, by size and owner group, with the scrap they give', () => {
@@ -38,6 +49,8 @@ describe('WreckRows', () => {
 				khaak: 0,
 				other: 1,
 				scrap: '[rawscrap]',
+				rawScrap: 400,
+				hours: 4,
 			},
 			{
 				id: 'b',
@@ -53,6 +66,8 @@ describe('WreckRows', () => {
 				khaak: 1,
 				other: 0,
 				scrap: '[rawkhaakscrap]',
+				rawScrap: 0,
+				hours: 0,
 			},
 		]);
 	});
@@ -63,12 +78,13 @@ describe('WreckRows', () => {
 			WreckRows.of(
 				mixed,
 				(id) => id,
-				(ware) => ware
+				(ware) => ware,
+				ESTIMATE
 			)[0].scrap
 		).toBe('rawscrap, rawkhaakscrap');
 	});
 
 	it('adds the rows up', () => {
-		expect(WreckRows.total(rows)).toEqual({ total: 5, xenon: 3, khaak: 1, other: 1 });
+		expect(WreckRows.total(rows)).toEqual({ total: 5, xenon: 3, khaak: 1, other: 1, rawScrap: 400, hours: 4 });
 	});
 });

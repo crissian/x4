@@ -1411,6 +1411,23 @@
     "5096001102296269325": "Nach Größe",
     "2063625011080974036": "Nach Besitzer",
     "1728459476655738383": "Schrott",
-    "1898285170860805617": "Kha'ak-Wracks liefern {$khaakScrap}, alle anderen {$rawScrap}."
+    "1898285170860805617": "Kha'ak-Wracks liefern {$khaakScrap}, alle anderen {$rawScrap}.",
+    "321736197273387037": " Etwa {$INTERPOLATION} {$INTERPOLATION_1}, so viel wert wie der Bau der Schiffe: genug, um einen {$INTERPOLATION_3} {$INTERPOLATION_2} h zu beschäftigen. Neue Wracks entstehen nur in neuen Kämpfen. ",
+    "8858025174366850548": "Von Ihren Schleppern geborgen, die nicht mitgezählt werden:",
+    "3567060363720295811": "Wracks in Reichweite",
+    "1787113363306695442": "keine Wracks in Reichweite",
+    "3238676957220869777": "Bergung wird nicht mitgezählt: die Verarbeiter stellen nur her, was Schlepper bringen",
+    "744021593891566373": " Bergung wird nicht mitgezählt, daher zeigt die Karte, wie viel rund um jeden Sektor verbraucht wird. ",
+    "6802622866095801500": "Bergung wird nicht mitgezählt: Schrottverarbeiter stellen nur her, was Schlepper bringen, daher zählt nur der Markt.",
+    "4223952335514525979": "Nichts ist im Angebot, obwohl Stationen es wollen",
+    "7436272551009180128": "Schrottverarbeiter",
+    "7629060196790060835": "Ein Wrack liefert {$rawScrap} im Wert dessen, was der Bau seines Schiffs kostete: der Durchschnitt der Schiffe seiner Größe. Kha'ak-Wracks fehlen, ihr Schrott ist nicht bekannt.",
+    "3077726804802357172": "etwa {$hours} h für einen {$processor}",
+    "3054989960516847694": "Bergung, etwa",
+    "7414650017818889588": "Verarbeiter h",
+    "6327983366869907245": "Stunden, die der {$rawScrap} einen {$processor} beschäftigt",
+    "8889290941615233736": "{$INTERPOLATION} Wracks in Reichweite liefern {$INTERPOLATION_1}; wie viel, ist nicht bekannt, also auch nicht, ob sie die Station bezahlen.",
+    "1050842944022999741": "{$INTERPOLATION} Wracks in Reichweite liefern etwa {$INTERPOLATION_1} {$INTERPOLATION_2}: genug für {$INTERPOLATION_3} h dieser Station, was sie bezahlt.",
+    "5437585724271255160": "Wracks gehen zur Neige: danach verdient die Station nur, solange Kämpfe in der Nähe neue hinterlassen. Ihre Schlepper sind nicht in den Baukosten."
   }
 }

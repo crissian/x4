@@ -204,7 +204,7 @@ export const appRoutes: Routes = [
 		path: 'wrecks',
 		loadComponent: () =>
 			GameText.withTexts(
-				[...TEXTS.base, ...TEXTS.universe],
+				[...TEXTS.base, ...TEXTS.universe, 'modules'],
 				() => import('./wrecks/components/wrecks-page.component')
 			),
 		title: `${BASE_TITLE} - ${$localize`Wrecks`}`,

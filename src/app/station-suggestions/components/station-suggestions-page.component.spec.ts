@@ -186,4 +186,23 @@ describe('StationSuggestionsPageComponent', () => {
 		expect(values).toEqual([...values].sort((a, b) => b - a));
 		expect(element.querySelector('[data-chain]')).toBeNull();
 	});
+
+	it('shows the wrecks a scrap processor salvages, and that tugs bring them', async () => {
+		// recyclers use 9000 Scrap Metal an hour: one Scrap Processor's worth, fed by big wrecks in Argon Prime
+		const map: SaveMap = {
+			...MAP,
+			stations: [station('REC', ARGON_PRIME, ['prod_gen_scrap_recycler'], [4])],
+			wrecks: { [ARGON_PRIME]: { argon: [0, 0, 0, 2, 4] } },
+		};
+		const { element, store } = await setup('/station-suggestions?ware=scrapmetal', map);
+		expect(store.selected()?.salvage[0]).toMatchObject({ ware: 'rawscrap', wrecks: 6 });
+		const text = (selector: string) => element.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
+		expect(text('[data-salvage]')).toMatch(
+			/^6 wrecks within reach give about [\d,]+ Raw Scrap: enough for [\d.]+ h of this station, which pays it back\. Wrecks run out/
+		);
+		expect(text('[data-chain-salvaged]')).toMatch(
+			/^Salvaged by your tugs, which are not counted: ?Raw Scrap 9,000\/h$/
+		);
+		expect(element.querySelector('[data-chain-mined]')).toBeNull();
+	});
 });

@@ -69,13 +69,17 @@ export class SupplyDemandDiagnosis {
 		}
 		const reason = row.mined
 			? $localize`Mining is not counted, so only the market tells.`
-			: $localize`Ship and station building is not counted, so only the market tells.`;
+			: row.salvaged
+				? $localize`Salvage is not counted: scrap processors make only what tugs bring, so only the market tells.`
+				: $localize`Ship and station building is not counted, so only the market tells.`;
 		const market =
-			diagnosis.kind === 'tight'
-				? $localize`Prices are high`
-				: diagnosis.kind === 'glut'
-					? $localize`Offers are cheap`
-					: $localize`Prices are normal`;
+			row.salvaged && row.stock === 0 && row.wanted > 0
+				? $localize`Nothing is on sale while stations want it`
+				: diagnosis.kind === 'tight'
+					? $localize`Prices are high`
+					: diagnosis.kind === 'glut'
+						? $localize`Offers are cheap`
+						: $localize`Prices are normal`;
 		return `${market}. ${reason}`;
 	}
 

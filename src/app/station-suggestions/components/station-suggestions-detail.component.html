@@ -34,6 +34,28 @@
 			</p>
 		}
 
+		@for (item of row.salvage; track item.ware) {
+			<p class="mt-2 text-warning" data-salvage>
+				@if (item.units === undefined) {
+					<ng-container i18n
+						>{{ item.wrecks }} wrecks within reach give {{ store.wareName(item.ware) }}; how much is not
+						known, so neither is whether they pay for the station.</ng-container
+					>
+				} @else {
+					<ng-container i18n
+						>{{ item.wrecks }} wrecks within reach give about {{ item.units | number: '1.0-0' }}
+						{{ store.wareName(item.ware) }}: enough for {{ item.hours | number: '1.0-1' }} h of this
+						station, which pays it back.</ng-container
+					>
+				}
+				{{ ' '
+				}}<ng-container i18n
+					>Wrecks run out: past that the station earns only while fights nearby leave new ones. Its tugs are
+					not in the build cost.</ng-container
+				>
+			</p>
+		}
+
 		<h6 class="mt-3 text-sm" i18n>Demand within reach, after the nearby supply (weighted per hour)</h6>
 		<p class="text-fg-muted" data-settlement i18n>
 			Sectors that make more than they use first supply the short sectors nearest to them, up to
@@ -89,7 +111,13 @@
 					<li class="flex justify-between gap-2">
 						<a [routerLink]="['/wares', input.ware]">{{ store.wareName(input.ware) }}</a>
 						<span [class]="input.covered ? 'text-success' : 'text-danger'">
-							@if (input.mined) {
+							@if (input.mined && isScrap(input.ware)) {
+								@if (input.covered) {
+									<ng-container i18n>wrecks in reach</ng-container>
+								} @else {
+									<ng-container i18n>no wrecks in reach</ng-container>
+								}
+							} @else if (input.mined) {
 								@if (input.covered) {
 									<ng-container i18n>mined in reach</ng-container>
 								} @else {

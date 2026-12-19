@@ -1411,6 +1411,23 @@
     "5096001102296269325": "Por tamaño",
     "2063625011080974036": "Por propietario",
     "1728459476655738383": "Chatarra",
-    "1898285170860805617": "Los restos kha'ak dan {$khaakScrap}; todos los demás, {$rawScrap}."
+    "1898285170860805617": "Los restos kha'ak dan {$khaakScrap}; todos los demás, {$rawScrap}.",
+    "321736197273387037": " Unos {$INTERPOLATION} de {$INTERPOLATION_1}, lo que costó construir las naves: suficiente para {$INTERPOLATION_2} h de un {$INTERPOLATION_3}. Solo los nuevos combates dejan restos nuevos. ",
+    "8858025174366850548": "Recuperado por tus remolcadores, que no se cuentan:",
+    "3567060363720295811": "restos al alcance",
+    "1787113363306695442": "sin restos al alcance",
+    "3238676957220869777": "El salvamento no se cuenta: los procesadores solo producen lo que traen los remolcadores",
+    "744021593891566373": " El salvamento no se cuenta, así que el mapa muestra cuánto se usa alrededor de cada sector. ",
+    "6802622866095801500": "El salvamento no se cuenta: los procesadores de chatarra solo producen lo que traen los remolcadores, así que solo informa el mercado.",
+    "4223952335514525979": "No hay nada a la venta aunque las estaciones lo quieren",
+    "7436272551009180128": "Procesador de chatarra",
+    "7629060196790060835": "Un resto da {$rawScrap} por el valor de lo que costó construir su nave: la media de las naves de su tamaño. Los restos kha'ak quedan fuera, su chatarra no se conoce.",
+    "3077726804802357172": "unas {$hours} h de un {$processor}",
+    "3054989960516847694": "Salvamento, aprox.",
+    "7414650017818889588": "Procesador h",
+    "6327983366869907245": "Horas que el {$rawScrap} mantiene ocupado un {$processor}",
+    "8889290941615233736": "{$INTERPOLATION} restos al alcance dan {$INTERPOLATION_1}; no se sabe cuánto, así que tampoco si pagan la estación.",
+    "1050842944022999741": "{$INTERPOLATION} restos al alcance dan unos {$INTERPOLATION_1} de {$INTERPOLATION_2}: suficiente para {$INTERPOLATION_3} h de esta estación, lo que la paga.",
+    "5437585724271255160": "Los restos se agotan: después, la estación solo gana mientras los combates cercanos dejen otros nuevos. Sus remolcadores no entran en el coste de construcción."
   }
 }

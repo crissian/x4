@@ -1411,6 +1411,23 @@
     "5096001102296269325": "Podle velikosti",
     "2063625011080974036": "Podle vlastníka",
     "1728459476655738383": "Šrot",
-    "1898285170860805617": "Vraky Kha'aků dávají {$khaakScrap}, všechny ostatní {$rawScrap}."
+    "1898285170860805617": "Vraky Kha'aků dávají {$khaakScrap}, všechny ostatní {$rawScrap}.",
+    "321736197273387037": " Přibližně {$INTERPOLATION} {$INTERPOLATION_1} v hodnotě stavby lodí: stačí na {$INTERPOLATION_2} h jednoho {$INTERPOLATION_3}. Nové vraky přibývají jen z nových bojů. ",
+    "8858025174366850548": "Sbírají vaše vlečné lodě, které se nepočítají:",
+    "3567060363720295811": "vraky v dosahu",
+    "1787113363306695442": "v dosahu nejsou vraky",
+    "3238676957220869777": "Sběr vraků se nepočítá: zpracovny vyrobí jen to, co přivezou vlečné lodě",
+    "744021593891566373": " Sběr vraků se nepočítá, proto mapa ukazuje, kolik se kolem každého sektoru spotřebuje. ",
+    "6802622866095801500": "Sběr vraků se nepočítá: zpracovny šrotu vyrobí jen to, co přivezou vlečné lodě, proto vypovídá jen trh.",
+    "4223952335514525979": "Nic není na prodej, ačkoli to stanice chtějí",
+    "7436272551009180128": "Zpracovna šrotu",
+    "7629060196790060835": "Vrak dává {$rawScrap} v hodnotě toho, co stála stavba jeho lodi: průměr lodí jeho velikosti. Vraky Kha'aků jsou vynechány, jejich šrot není znám.",
+    "3077726804802357172": "přibližně {$hours} h jednoho modulu {$processor}",
+    "3054989960516847694": "Sběr, přibližně",
+    "7414650017818889588": "Zpracovna h",
+    "6327983366869907245": "Kolik hodin {$rawScrap} zaměstná jeden modul {$processor}",
+    "8889290941615233736": "{$INTERPOLATION} vraků v dosahu dává {$INTERPOLATION_1}; kolik, není známo, a tedy ani to, zda stanici zaplatí.",
+    "1050842944022999741": "{$INTERPOLATION} vraků v dosahu dává přibližně {$INTERPOLATION_1} {$INTERPOLATION_2}: stačí na {$INTERPOLATION_3} h této stanice, což ji zaplatí.",
+    "5437585724271255160": "Vraky dojdou: potom stanice vydělává, jen když boje v okolí zanechají nové. Její vlečné lodě nejsou v ceně stavby."
   }
 }

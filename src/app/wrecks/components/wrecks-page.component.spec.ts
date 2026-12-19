@@ -61,6 +61,21 @@ describe('WrecksPageComponent', () => {
 		expect([...(filter?.options ?? [])].map((x) => x.text.trim())).toContain('None');
 	});
 
+	it('estimates the Raw Scrap of the wrecks and how long it feeds a Scrap Processor', async () => {
+		const element = await render();
+		const headers = [...element.querySelectorAll('thead th')].map((x) => x.textContent?.trim());
+		expect(headers).toContain('Raw Scrap');
+		expect(headers).toContain('Processor h');
+		const tile = [...element.querySelectorAll('app-stat-tile')].find((x) => x.textContent?.includes('Raw Scrap'));
+		expect(tile?.textContent).toMatch(/about [\d.,]+ h of one Scrap Processor$/);
+		const rawScrap = [...element.querySelectorAll('tbody tr')].map((x) =>
+			x.querySelectorAll('td')[11]?.textContent?.trim()
+		);
+		// The Void has only Kha'ak wrecks, whose scrap is not known; Argon Prime's give some
+		expect(rawScrap[0]).toBe('0');
+		expect(Number(rawScrap[1]?.replace(/\D/g, ''))).toBeGreaterThan(0);
+	});
+
 	it('leaves out undiscovered sectors with Discovered only', async () => {
 		const element = await render(true);
 		expect(sectorCells(element)).toEqual(['Argon Prime']);

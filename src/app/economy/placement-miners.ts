@@ -1,4 +1,5 @@
 import { MinersNeeded } from '../map/mining/miners-needed';
+import { SectorWrecks } from '../savegame/map/sector-wrecks';
 import { Mining } from '../map/mining';
 import { RoutePlanner } from '../map/route-planner';
 import { Size } from '../shared/services/data/size-data';
@@ -66,29 +67,32 @@ export class PlacementMiners {
 	}
 
 	/**
-	 * The miners a station in `sector` needs for the mined wares it uses per hour; none without a ship list.
+	 * The miners a station in `sector` needs for the mined wares it uses per hour; none without a ship list. Raw
+	 * scrap is left out: tugs salvage it from wrecks, and they are not counted.
 	 * @param mined units per hour of each mined ware
 	 */
 	needs(sector: string, mined: readonly { ware: string; amount: number }[]): PlacementMinerNeed[] {
 		if (!this.ships.length) {
 			return [];
 		}
-		return mined.map(({ ware, amount }): PlacementMinerNeed => {
-			const miner = this.miner(ware);
-			const entity = this.ware(ware);
-			if (!miner || !entity) {
-				return { ware, count: Infinity, cost: Infinity };
-			}
-			const nearest = this.nearest(miner, sector, ware);
-			if (!nearest) {
-				return { ware, miner: miner.id, count: Infinity, cost: Infinity };
-			}
-			const capacity = Mining.minerCapacity(miner, entity);
-			const trip = Mining.miningTrip(nearest.time, capacity, entity, 0, PlacementMiners.FILL_MINUTES);
-			const { perMiner } = MinersNeeded.estimate(trip, amount, 0, trip.units);
-			const count = perMiner > 0 ? amount / perMiner : Infinity;
-			return { ware, miner: miner.id, field: nearest.sector, count, cost: count * miner.price.avg };
-		});
+		return mined
+			.filter((x) => !SectorWrecks.isScrap(x.ware))
+			.map(({ ware, amount }): PlacementMinerNeed => {
+				const miner = this.miner(ware);
+				const entity = this.ware(ware);
+				if (!miner || !entity) {
+					return { ware, count: Infinity, cost: Infinity };
+				}
+				const nearest = this.nearest(miner, sector, ware);
+				if (!nearest) {
+					return { ware, miner: miner.id, count: Infinity, cost: Infinity };
+				}
+				const capacity = Mining.minerCapacity(miner, entity);
+				const trip = Mining.miningTrip(nearest.time, capacity, entity, 0, PlacementMiners.FILL_MINUTES);
+				const { perMiner } = MinersNeeded.estimate(trip, amount, 0, trip.units);
+				const count = perMiner > 0 ? amount / perMiner : Infinity;
+				return { ware, miner: miner.id, field: nearest.sector, count, cost: count * miner.price.avg };
+			});
 	}
 
 	/** The field sector of the ware nearest to `sector` for the miner, and the one-way travel seconds. */

@@ -16,6 +16,12 @@ describe('WareClasses', () => {
 		}
 	});
 
+	it('tells the wares processed from salvage, and only those', () => {
+		const salvaged = EconomyTesting.wares.getEntities().filter((x) => WareClasses.isSalvaged(x));
+		expect(salvaged.map((x) => x.id).sort()).toEqual(['khaakscrapmetal', 'scrapmetal']);
+		expect(WareClasses.isSalvaged(ware('rawscrap'))).toBe(false);
+	});
+
 	it('treats a ware with no production in a mined group as mined, and a made one in it as not', () => {
 		expect(WareClasses.isMined({ group: { id: 'minerals' } as never, production: [] })).toBe(true);
 		const inputs = [{ wares: [{ ware: 'ore' }] }] as never;

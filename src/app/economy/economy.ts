@@ -118,6 +118,7 @@ export class Economy {
 			mined: !!entity && WareClasses.isMined(entity),
 			building: this.building.only.has(ware),
 			partlyBuilding: this.building.partly.has(ware),
+			salvaged: !!entity && WareClasses.isSalvaged(entity),
 		};
 	}
 

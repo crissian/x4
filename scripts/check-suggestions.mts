@@ -10,6 +10,7 @@ import { PlacementRanking } from '../src/app/economy/placement-ranking';
 import { PlacementRecipes } from '../src/app/economy/placement-recipes';
 import { PlacementScorer } from '../src/app/economy/placement-scorer';
 import { WareClasses } from '../src/app/economy/ware-classes';
+import { WreckScrap } from '../src/app/savegame/map/wreck-scrap';
 import { ModuleService } from '../src/app/shared/services/module.service';
 import { ShipService } from '../src/app/shared/services/ship.service';
 import { WareService } from '../src/app/shared/services/ware.service';
@@ -39,11 +40,8 @@ class CheckSuggestions {
 		const sectors = Sectors.all as unknown as Sector[];
 		const wares = new WareService();
 		const modules = new ModuleService();
-		const building = WareClasses.buildingMaterials(
-			new ShipService().getEntities(),
-			modules.getEntities(),
-			wares.getEntities()
-		);
+		const ships = new ShipService().getEntities();
+		const building = WareClasses.buildingMaterials(ships, modules.getEntities(), wares.getEntities());
 		const names = new Map(sectors.map((x) => [x.id, x.name]));
 		const name = (id: string) => names.get(id) ?? id;
 		const economy = new Economy(map, wares, modules, sectors, building);
@@ -57,7 +55,9 @@ class CheckSuggestions {
 			sectors,
 			map,
 			relations,
-			building.only
+			building.only,
+			[],
+			new WreckScrap(ships, (id) => wares.getEntity(id)?.price.avg ?? 0, modules.getEntities())
 		);
 		const candidates = context.candidates();
 		const where = PlacementRanking.where(context, candidates, CheckSuggestions.OPTIONS);

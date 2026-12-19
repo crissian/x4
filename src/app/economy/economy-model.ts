@@ -57,7 +57,9 @@ export interface WareEconomy extends WareMarket {
 	building: boolean;
 	/** also needed to build ships or station modules, besides the factories' use: the capacity undercounts the demand */
 	partlyBuilding: boolean;
-	/** the diagnosis comes from the market only (mined and building wares) */
+	/** processed from salvage: the processors' output is not counted, see `WareClasses.isSalvaged` */
+	salvaged: boolean;
+	/** the diagnosis comes from the market only (mined, building and salvaged wares) */
 	marketBased: boolean;
 	diagnosis: Diagnosis;
 }

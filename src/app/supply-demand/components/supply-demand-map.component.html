@@ -36,7 +36,11 @@
 			i18n-mapLabel
 			(sectorClick)="pick($event)"
 		/>
-		@if (mined()) {
+		@if (store.selected()?.salvaged) {
+			<p class="mt-1 text-sm text-fg-muted" i18n>
+				Salvage is not counted, so the map shows how much is used around each sector.
+			</p>
+		} @else if (mined()) {
 			<p class="mt-1 text-sm text-fg-muted" i18n>
 				Mining is not counted, so the map shows how much is used around each sector.
 			</p>

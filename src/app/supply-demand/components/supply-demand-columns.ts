@@ -35,8 +35,9 @@ export class SupplyDemandColumns {
 
 	private static readonly DASH = '—';
 
-	/** Mined wares have no capacity numbers; the table says so in a title. */
+	/** Mined and salvaged wares have no capacity numbers; the table says why in a title. */
 	private static readonly MINING = $localize`Mining is not counted`;
+	private static readonly SALVAGE = $localize`Salvage is not counted: the processors make only what tugs bring`;
 	private static readonly BUILDING = $localize`Excludes ship and station building`;
 	private static readonly PARTLY_BUILDING = $localize`Also used to build ships and stations; real demand is higher`;
 	private static readonly BALANCE = $localize`Net as a share of the larger of produced and consumed: how much of the demand is unmet, or of the output unused`;
@@ -57,13 +58,14 @@ export class SupplyDemandColumns {
 				group: SupplyDemandColumns.CAPACITY,
 				value: (x) => x.value,
 				display: (x) =>
-					x.mined ? '' : NumberFormats.compact(x.value, { signed: true }) + SupplyDemandColumns.mark(x),
+					SupplyDemandColumns.uncounted(x)
+						? ''
+						: NumberFormats.compact(x.value, { signed: true }) + SupplyDemandColumns.mark(x),
 				title: (x) =>
-					x.mined
-						? SupplyDemandColumns.MINING
-						: [NumberFormats.format(x.value, NET), SupplyDemandColumns.buildingNote(x)]
-								.filter(Boolean)
-								.join(' · '),
+					SupplyDemandColumns.uncounted(x) ??
+					[NumberFormats.format(x.value, NET), SupplyDemandColumns.buildingNote(x)]
+						.filter(Boolean)
+						.join(' · '),
 			},
 			SupplyDemandColumns.count('producers', $localize`Producers`),
 			SupplyDemandColumns.count('consumers', $localize`Consumers`),
@@ -85,23 +87,22 @@ export class SupplyDemandColumns {
 		];
 	}
 
-	/** Net as a share of the larger flow, as a signed percentage with a bar; mined wares have none. */
+	/** Net as a share of the larger flow, as a signed percentage with a bar; mined and salvaged wares have none. */
 	private static balance(): GridColumn<SupplyDemandRow> {
 		return {
 			key: 'balance',
 			caption: $localize`Balance`,
 			type: 'number',
 			group: SupplyDemandColumns.CAPACITY,
-			value: (x) => (x.mined ? undefined : x.balance * 100),
+			value: (x) => (SupplyDemandColumns.uncounted(x) ? undefined : x.balance * 100),
 			display: (x) =>
-				x.mined
+				SupplyDemandColumns.uncounted(x)
 					? SupplyDemandColumns.DASH
 					: NumberFormats.signedPercent(x.balance) + SupplyDemandColumns.mark(x),
-			bar: (x) => (x.mined ? undefined : x.balance),
+			bar: (x) => (SupplyDemandColumns.uncounted(x) ? undefined : x.balance),
 			title: (x) =>
-				x.mined
-					? SupplyDemandColumns.MINING
-					: [SupplyDemandColumns.BALANCE, SupplyDemandColumns.buildingNote(x)].filter(Boolean).join(' · '),
+				SupplyDemandColumns.uncounted(x) ??
+				[SupplyDemandColumns.BALANCE, SupplyDemandColumns.buildingNote(x)].filter(Boolean).join(' · '),
 		};
 	}
 
@@ -133,15 +134,26 @@ export class SupplyDemandColumns {
 		return row.partlyBuilding ? SupplyDemandColumns.PARTLY_BUILDING : undefined;
 	}
 
-	/** A per hour column: mined wares show a dash where mining isn't counted, building materials an asterisk. */
+	/** Why a ware has no capacity numbers: its mining or its salvage is not counted; undefined for other wares. */
+	static uncounted(row: Pick<SupplyDemandRow, 'mined' | 'salvaged'>): string | undefined {
+		if (row.mined) {
+			return SupplyDemandColumns.MINING;
+		}
+		return row.salvaged ? SupplyDemandColumns.SALVAGE : undefined;
+	}
+
+	/**
+	 * A per hour column: mined and salvaged wares show a dash where their supply isn't counted, building materials
+	 * an asterisk.
+	 */
 	private static capacity(
 		key: 'produced' | 'consumed' | 'net',
 		caption: string,
 		format: Intl.NumberFormatOptions,
-		minedBlank: boolean,
+		uncountedBlank: boolean,
 		hidden = false
 	): GridColumn<SupplyDemandRow> {
-		const blank = (x: SupplyDemandRow) => minedBlank && x.mined;
+		const blank = (x: SupplyDemandRow) => uncountedBlank && !!SupplyDemandColumns.uncounted(x);
 		return {
 			key,
 			caption,
@@ -154,7 +166,7 @@ export class SupplyDemandColumns {
 				blank(x)
 					? SupplyDemandColumns.DASH
 					: NumberFormats.format(x[key], format) + SupplyDemandColumns.mark(x),
-			title: (x) => (blank(x) ? SupplyDemandColumns.MINING : SupplyDemandColumns.buildingNote(x)),
+			title: (x) => (blank(x) ? SupplyDemandColumns.uncounted(x) : SupplyDemandColumns.buildingNote(x)),
 		};
 	}
 
