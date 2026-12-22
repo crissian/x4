@@ -89,3 +89,52 @@ describe('load layout batch delete', () => {
 		expect(TestBed.inject(LayoutService).getLayouts().length).toBe(3);
 	});
 });
+
+describe('load layout filter', () => {
+	beforeEach(() => {
+		localStorage.clear();
+		TestBed.configureTestingModule({ providers: [{ provide: DialogRef, useValue: { close: vi.fn() } }] });
+		const service = TestBed.inject(LayoutService);
+		service.saveLayout({ name: 'Warf - Food', config: [{ moduleId: 'module_arg_prod_foodrations_01', count: 2 }] });
+		service.saveLayout({ name: 'Warf - Hull', config: [{ moduleId: 'module_gen_prod_hullparts_01', count: 4 }] });
+		service.saveLayout({ name: 'Energy', config: [] });
+	});
+
+	function setup(text: string) {
+		const fixture = TestBed.createComponent(LoadLayoutComponent);
+		fixture.componentInstance.search.set({ text });
+		fixture.detectChanges();
+		return fixture;
+	}
+
+	const names = (fixture: ReturnType<typeof setup>) => fixture.componentInstance.visible().map((x) => x.name);
+
+	it('lists the layouts whose name matches', () => {
+		expect(names(setup('warf'))).toEqual(['Warf - Food', 'Warf - Hull']);
+	});
+
+	it('lists the layouts holding a module whose name matches', () => {
+		expect(names(setup('hull parts'))).toEqual(['Warf - Hull']);
+	});
+
+	it('select all checks only the matching layouts and delete removes only them', async () => {
+		const fixture = setup('warf');
+		const component = fixture.componentInstance;
+		component.selected.set(new Set(['Energy']));
+		component.toggleAll();
+		expect(component.allSelected()).toBe(true);
+		expect(component.visibleSelected()).toEqual(['Warf - Food', 'Warf - Hull']);
+
+		component.deleteSelected();
+		await fixture.whenStable();
+		document.querySelector<HTMLButtonElement>('.cdk-overlay-container .btn-primary')?.click();
+		await fixture.whenStable();
+
+		expect(
+			TestBed.inject(LayoutService)
+				.getLayouts()
+				.map((x) => x.name)
+		).toEqual(['Energy']);
+		document.querySelector('.cdk-overlay-container')?.replaceChildren();
+	});
+});

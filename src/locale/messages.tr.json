@@ -1428,6 +1428,12 @@
     "6327983366869907245": "{$rawScrap} bir {$processor} birimini kaç saat meşgul eder",
     "8889290941615233736": "Menzildeki {$INTERPOLATION} enkaz {$INTERPOLATION_1} verir; ne kadar olduğu bilinmediğinden istasyonun masrafını karşılayıp karşılamayacakları da bilinmiyor.",
     "1050842944022999741": "Menzildeki {$INTERPOLATION} enkaz yaklaşık {$INTERPOLATION_1} {$INTERPOLATION_2} verir: bu istasyona {$INTERPOLATION_3} saat yeter, bu da masrafını karşılar.",
-    "5437585724271255160": "Enkazlar tükenir: sonrasında istasyon yalnızca yakındaki çatışmalar yenilerini bıraktıkça kazanır. Römorkörleri yapım maliyetine dahil değildir."
+    "5437585724271255160": "Enkazlar tükenir: sonrasında istasyon yalnızca yakındaki çatışmalar yenilerini bıraktıkça kazanır. Römorkörleri yapım maliyetine dahil değildir.",
+    "6427296515204190145": "Plana, modüle veya mala göre filtrele",
+    "4295095399715187691": "İçe aktarılan planları filtrele",
+    "8262169240210609325": "Filtreyle eşleşen içe aktarılmış plan yok.",
+    "3014628201706175918": "Yerleşime, modüle veya mala göre filtrele",
+    "8001303629025384049": "Yerleşimleri filtrele",
+    "6154767770795129980": "Filtreyle eşleşen yerleşim yok."
   }
 }

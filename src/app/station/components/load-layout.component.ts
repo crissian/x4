@@ -1,5 +1,6 @@
 import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { Component, TemplateRef, computed, inject, signal, viewChild } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
 import { LucideDownload, LucideFolderOpen, LucideListPlus, LucideTrash, LucideUpload } from '@lucide/angular';
 import { ConfirmComponent, ConfirmData } from '../../shared/components/confirm.component';
 import { AppDialog } from '../../shared/components/modal/dialog';
@@ -7,6 +8,7 @@ import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { StationModule } from '../../shared/services/model/model';
 import { ModuleService } from '../../shared/services/module.service';
 import { ConstructionPlans } from '../services/construction-plans';
+import { LayoutSearch } from '../services/layout-search';
 import { LayoutService } from '../services/layout-service';
 import { FileDownload } from '../../core/file-download';
 
@@ -31,7 +33,7 @@ export interface LoadLayoutResult {
 }
 
 @Component({
-	imports: [ModalComponent, LucideDownload, LucideFolderOpen, LucideListPlus, LucideTrash, LucideUpload],
+	imports: [ModalComponent, FormField, LucideDownload, LucideFolderOpen, LucideListPlus, LucideTrash, LucideUpload],
 	templateUrl: './load-layout.component.html',
 })
 export class LoadLayoutComponent {
@@ -49,12 +51,32 @@ export class LoadLayoutComponent {
 	readonly importMessage = signal<{ error: boolean; text: string } | null>(null);
 	/** names of the layouts checked for a batch delete */
 	readonly selected = signal<ReadonlySet<string>>(new Set());
+	/** the filter text, matched against the layout, module and ware names */
+	readonly search = signal({ text: '' });
+	protected readonly searchForm = form(this.search);
+	/** the layouts that match the filter */
+	readonly visible = computed(() => {
+		const matches = LayoutSearch.matcher(this.search().text);
+		return this.entities().filter((x) =>
+			matches(
+				x.name,
+				x.modules.map((y) => y.module)
+			)
+		);
+	});
+	/** the checked layouts that match the filter: the ones select all and delete selected act on */
+	readonly visibleSelected = computed(() => {
+		const selected = this.selected();
+		return this.visible()
+			.map((x) => x.name)
+			.filter((name) => selected.has(name));
+	});
 	readonly allSelected = computed(
-		() => this.entities().length > 0 && this.selected().size === this.entities().length
+		() => this.visible().length > 0 && this.visibleSelected().length === this.visible().length
 	);
 
 	/** some, but not all, of the layouts are checked: the select all checkbox shows as partially selected */
-	readonly someSelected = computed(() => this.selected().size > 0 && !this.allSelected());
+	readonly someSelected = computed(() => this.visibleSelected().length > 0 && !this.allSelected());
 
 	getModules(item: LayoutData) {
 		const modules = item.modules.slice(0, 3);
@@ -80,12 +102,25 @@ export class LoadLayoutComponent {
 		});
 	}
 
+	/** checks every layout that matches the filter, or unchecks them when they are all checked */
 	toggleAll() {
-		this.selected.set(this.allSelected() ? new Set() : new Set(this.entities().map((x) => x.name)));
+		const names = this.visible().map((x) => x.name);
+		const all = this.allSelected();
+		this.selected.update((x) => {
+			const next = new Set(x);
+			for (const name of names) {
+				if (all) {
+					next.delete(name);
+				} else {
+					next.add(name);
+				}
+			}
+			return next;
+		});
 	}
 
 	deleteSelected() {
-		const names = [...this.selected()];
+		const names = this.visibleSelected();
 		if (names.length === 0) {
 			return;
 		}
@@ -140,9 +175,15 @@ export class LoadLayoutComponent {
 		try {
 			const count = this.layoutService.importLayouts(await file.text());
 			this.refresh();
-			this.importMessage.set({ error: false, text: $localize`Imported ${count}:count: layout(s) from ${file.name}:fileName:.` });
+			this.importMessage.set({
+				error: false,
+				text: $localize`Imported ${count}:count: layout(s) from ${file.name}:fileName:.`,
+			});
 		} catch {
-			this.importMessage.set({ error: true, text: $localize`${file.name}:fileName: is not an exported layouts file.` });
+			this.importMessage.set({
+				error: true,
+				text: $localize`${file.name}:fileName: is not an exported layouts file.`,
+			});
 		}
 	}
 

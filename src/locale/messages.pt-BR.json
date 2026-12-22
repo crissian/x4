@@ -1428,6 +1428,12 @@
     "6327983366869907245": "Horas que o {$rawScrap} mantém um {$processor} ocupado",
     "8889290941615233736": "{$INTERPOLATION} destroços ao alcance dão {$INTERPOLATION_1}; não se sabe quanto, então também não se sabe se pagam a estação.",
     "1050842944022999741": "{$INTERPOLATION} destroços ao alcance dão cerca de {$INTERPOLATION_1} de {$INTERPOLATION_2}: o bastante para {$INTERPOLATION_3} h desta estação, o que a paga.",
-    "5437585724271255160": "Os destroços acabam: depois, a estação só lucra enquanto combates próximos deixarem novos. Seus rebocadores não entram no custo de construção."
+    "5437585724271255160": "Os destroços acabam: depois, a estação só lucra enquanto combates próximos deixarem novos. Seus rebocadores não entram no custo de construção.",
+    "6427296515204190145": "Filtrar por plano, módulo ou mercadoria",
+    "4295095399715187691": "Filtrar planos importados",
+    "8262169240210609325": "Nenhum plano importado corresponde ao filtro.",
+    "3014628201706175918": "Filtrar por layout, módulo ou mercadoria",
+    "8001303629025384049": "Filtrar layouts",
+    "6154767770795129980": "Nenhum layout corresponde ao filtro."
   }
 }

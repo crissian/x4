@@ -1428,6 +1428,12 @@
     "6327983366869907245": "Horas que el {$rawScrap} mantiene ocupado un {$processor}",
     "8889290941615233736": "{$INTERPOLATION} restos al alcance dan {$INTERPOLATION_1}; no se sabe cuánto, así que tampoco si pagan la estación.",
     "1050842944022999741": "{$INTERPOLATION} restos al alcance dan unos {$INTERPOLATION_1} de {$INTERPOLATION_2}: suficiente para {$INTERPOLATION_3} h de esta estación, lo que la paga.",
-    "5437585724271255160": "Los restos se agotan: después, la estación solo gana mientras los combates cercanos dejen otros nuevos. Sus remolcadores no entran en el coste de construcción."
+    "5437585724271255160": "Los restos se agotan: después, la estación solo gana mientras los combates cercanos dejen otros nuevos. Sus remolcadores no entran en el coste de construcción.",
+    "6427296515204190145": "Filtrar por plano, módulo o mercancía",
+    "4295095399715187691": "Filtrar planos importados",
+    "8262169240210609325": "Ningún plano importado coincide con el filtro.",
+    "3014628201706175918": "Filtrar por diseño, módulo o mercancía",
+    "8001303629025384049": "Filtrar diseños",
+    "6154767770795129980": "Ningún diseño coincide con el filtro."
   }
 }

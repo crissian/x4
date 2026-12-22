@@ -3,6 +3,17 @@
 		<p class="mb-3" [class.text-danger]="message.error" [class.text-success]="!message.error">{{ message.text }}</p>
 	}
 	@if (entities().length > 0) {
+		<input
+			id="load-layout-search"
+			class="input mb-2"
+			type="search"
+			autocomplete="off"
+			i18n-placeholder
+			placeholder="Filter by layout, module or ware"
+			i18n-aria-label
+			aria-label="Filter layouts"
+			[formField]="searchForm.text"
+		/>
 		<div class="mb-2 flex items-center gap-3 text-sm">
 			<label class="flex cursor-pointer items-center gap-2">
 				<input
@@ -13,7 +24,12 @@
 				/>
 				<span i18n="@@selectAllLayouts">Select all</span>
 			</label>
-			<span class="text-fg-muted" i18n="@@selectedLayouts">{{ selected().size // i18n(ph="count") }} selected</span>
+			<span class="text-fg-muted" i18n="@@selectedLayouts"
+				>{{
+					visibleSelected().length // i18n(ph="count")
+				}}
+				selected</span
+			>
 			<button
 				type="button"
 				class="btn btn-danger ml-auto"
@@ -25,7 +41,7 @@
 		</div>
 	}
 	<div class="max-h-[60vh] divide-y divide-line overflow-y-auto rounded-md border border-line">
-		@for (entity of entities(); track entity.name) {
+		@for (entity of visible(); track entity.name) {
 			<div
 				class="cursor-pointer px-4 py-2.5 hover:bg-hover"
 				role="button"
@@ -75,7 +91,11 @@
 				<div class="text-xs text-fg-muted">{{ getModules(entity) }}</div>
 			</div>
 		} @empty {
-			<div class="px-4 py-3 text-fg-muted" i18n>No saved layouts.</div>
+			@if (entities().length) {
+				<div class="px-4 py-3 text-fg-muted" i18n>No layouts match the filter.</div>
+			} @else {
+				<div class="px-4 py-3 text-fg-muted" i18n>No saved layouts.</div>
+			}
 		}
 	</div>
 	<ng-container footer>
