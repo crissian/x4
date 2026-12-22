@@ -180,6 +180,18 @@ export class ResourceCalculator {
 		return { value: totalWorkforce + (isHq ? HQ_WORKFORCE : 0), capacity: workforce };
 	}
 
+	/**
+	 * How much the sunlight scales the production of a ware: only energy cells depend on it.
+	 * @param sunlight in percent, 100 = full; a missing or negative value counts as full
+	 */
+	static sunlightFactor(wareId: string, sunlight: number) {
+		if (wareId !== Wares.energycells.id) {
+			return 1;
+		}
+		const sun = parseInt(String(sunlight));
+		return isNaN(sun) || sun < 0 ? 1 : sun / 100;
+	}
+
 	static calculate(modules: StationModuleModel[], sunlight: number, partialWorkforce: number, isHq = false) {
 		const work = this.calculateWorkforce(modules, isHq);
 
@@ -230,15 +242,7 @@ export class ResourceCalculator {
 									: StationCalculatorModel.amountPerCycle(perCycle, effect.product * multiplier) /
 										perCycle;
 
-							if (production.ware.id === Wares.energycells.id) {
-								// add sunlight for energy cells
-								let sun = parseInt(String(sunlight));
-								if (isNaN(sun) || sun < 0) {
-									sun = 100;
-								}
-
-								efficiency = (efficiency * sun) / 100;
-							}
+							efficiency *= this.sunlightFactor(production.ware.id, sunlight);
 
 							values.push({
 								ware: production.ware,
