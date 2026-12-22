@@ -2,14 +2,27 @@
 	<app-alert [type]="status().type" (closed)="this.result.set(null)">
 		<div>{{ status().message }}</div>
 		@if (result.layouts.length) {
-			<div class="text-xs">
-				@for (item of result.layouts; track $index; let last = $last) {
+			<input
+				id="import-result-search"
+				class="input my-1 max-w-md"
+				type="search"
+				autocomplete="off"
+				i18n-placeholder
+				placeholder="Filter by plan, module or ware"
+				i18n-aria-label
+				aria-label="Filter imported plans"
+				[formField]="searchForm.text"
+			/>
+			<div class="max-h-40 overflow-y-auto text-xs">
+				@for (item of visible(); track $index; let last = $last) {
 					<button type="button" class="link-button text-link underline" (click)="selectPlan.emit(item)">
 						{{ item }}
 					</button>
 					@if (!last) {
 						<span> | </span>
 					}
+				} @empty {
+					<span class="text-fg-muted" i18n>No imported plans match the filter.</span>
 				}
 			</div>
 		}
