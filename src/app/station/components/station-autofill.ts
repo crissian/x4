@@ -46,8 +46,13 @@ export class StationAutofill {
 				if (module == null || !production) {
 					continue;
 				}
-				const count = Math.ceil(-resource.amount / (production.amount * (3600 / production.time)));
-				if (!(count > 0)) {
+				const perModule =
+					production.amount *
+					(3600 / production.time) *
+					ResourceCalculator.sunlightFactor(resource.ware.id, sunlight);
+				const count = Math.ceil(-resource.amount / perModule);
+				// a module that makes nothing here, such as solar at no sunlight, cannot cover the shortfall
+				if (!(count > 0) || !Number.isFinite(count)) {
 					continue;
 				}
 				const existing = result.find((m) => m.moduleId == module.id);

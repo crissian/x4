@@ -38,6 +38,28 @@ describe('station autofill', () => {
 		expect(solar(50)).toBeGreaterThan(solar(100));
 	});
 
+	it('adds no more solar modules than the sunlight needs', () => {
+		for (const sunlight of [200, 367]) {
+			const rows = StationAutofill.fill(wares, modules, [{ moduleId: HULL_PARTS, count: 40 }], sunlight, 0);
+			const solar = rows.find((x) => made(x.moduleId) === 'energycells');
+			const energy = (solarCount: number) =>
+				ResourceCalculator.calculate(
+					rows.map(
+						(x) => new StationModuleModel(wares, modules, x.moduleId, x === solar ? solarCount : x.count)
+					),
+					sunlight,
+					0
+				).find((x) => x.ware.id === 'energycells')?.amount ?? 0;
+			expect(energy(solar?.count ?? 0)).toBeGreaterThanOrEqual(0);
+			expect(energy((solar?.count ?? 0) - 1)).toBeLessThan(0);
+		}
+	});
+
+	it('adds no solar modules without sunlight', () => {
+		const rows = StationAutofill.fill(wares, modules, [{ moduleId: HULL_PARTS, count: 2 }], 0, 0);
+		expect(rows.find((x) => made(x.moduleId) === 'energycells')).toBeUndefined();
+	});
+
 	it('stops when the module of a short ware has no usable production', () => {
 		const recycler = (ware: string): StationModule =>
 			({
