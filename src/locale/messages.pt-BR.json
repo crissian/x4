@@ -1434,6 +1434,17 @@
     "8262169240210609325": "Nenhum plano importado corresponde ao filtro.",
     "3014628201706175918": "Filtrar por layout, módulo ou mercadoria",
     "8001303629025384049": "Filtrar layouts",
-    "6154767770795129980": "Nenhum layout corresponde ao filtro."
+    "6154767770795129980": "Nenhum layout corresponde ao filtro.",
+    "4101283387733366944": "Estações com este módulo",
+    "7983111983137895901": "Recarregue este jogo salvo para ver suas estações",
+    "466923685948991012": "Lista as estações de um jogo salvo que têm este módulo.",
+    "1395952784911605926": " No momento do salvamento, sem as suas próprias estações. Um módulo pode ainda estar em construção. ",
+    "7286286276254010587": "Mostrar estações não descobertas ({$INTERPOLATION})",
+    "4285562073500933587": "Mostrar apenas as primeiras {$INTERPOLATION} estações",
+    "7232092070413684978": "Mostrar todas as {$INTERPOLATION} estações",
+    "8077189411843888238": "Nenhuma estação descoberta tem este módulo.",
+    "4375146836078184820": "Nenhuma estação tem este módulo neste jogo salvo.",
+    "346696564567358412": "Projetos que você não possui: {$INTERPOLATION}",
+    "7194236223501776045": "Projeto não adquirido"
   }
 }

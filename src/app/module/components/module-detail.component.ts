@@ -13,6 +13,7 @@ import { ModuleService } from '../../shared/services/module.service';
 import { Production } from '../../shared/services/production';
 import { ResearchNeededComponent } from '../../research/components/research-needed.component';
 import { ResearchUnlocks } from '../../research/research-unlocks';
+import { ModuleStationsComponent } from '../stations/module-stations.component';
 
 @Component({
 	imports: [
@@ -25,6 +26,7 @@ import { ResearchUnlocks } from '../../research/research-unlocks';
 		SellersComponent,
 		EnumLabelPipe,
 		ResearchNeededComponent,
+		ModuleStationsComponent,
 	],
 	templateUrl: './module-detail.component.html',
 })

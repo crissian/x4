@@ -1434,6 +1434,17 @@
     "8262169240210609325": "Żaden zaimportowany plan nie pasuje do filtra.",
     "3014628201706175918": "Filtruj według układu, modułu lub towaru",
     "8001303629025384049": "Filtruj układy",
-    "6154767770795129980": "Żaden układ nie pasuje do filtra."
+    "6154767770795129980": "Żaden układ nie pasuje do filtra.",
+    "4101283387733366944": "Stacje z tym modułem",
+    "7983111983137895901": "Wczytaj ten zapis ponownie, aby zobaczyć jego stacje",
+    "466923685948991012": "Wyświetla stacje z zapisu gry, które mają ten moduł.",
+    "1395952784911605926": " Stan z chwili zapisu, bez twoich własnych stacji. Moduł może być jeszcze w budowie. ",
+    "7286286276254010587": "Pokaż nieodkryte stacje ({$INTERPOLATION})",
+    "4285562073500933587": "Pokaż tylko pierwsze stacje ({$INTERPOLATION})",
+    "7232092070413684978": "Pokaż wszystkie stacje ({$INTERPOLATION})",
+    "8077189411843888238": "Żadna odkryta stacja nie ma tego modułu.",
+    "4375146836078184820": "Żadna stacja w tym zapisie nie ma tego modułu.",
+    "346696564567358412": "Schematy, których nie posiadasz: {$INTERPOLATION}",
+    "7194236223501776045": "Brak schematu"
   }
 }

@@ -1,0 +1,107 @@
+<app-save-page
+	heading="Stations with this module"
+	i18n-heading
+	[status]="finder.status()"
+	[experimental]="false"
+	reloadText="Reload this save to see its stations"
+	i18n-reloadText
+>
+	<p intro class="text-fg-muted" i18n>Lists the stations of a savegame that have this module.</p>
+	<ng-template>
+		<p class="mb-2 text-sm text-fg-muted" i18n>
+			As of save time, without your own stations. A module may still be under construction.
+		</p>
+		<div class="flex flex-wrap items-end gap-x-4 gap-y-2 text-sm">
+			<app-sector-input
+				class="w-full max-w-sm"
+				inputId="module-stations-from"
+				i18n-label
+				label="From sector"
+				i18n-placeholder
+				placeholder="Pick a sector to sort by travel time"
+				[sectors]="origin.sectors()"
+				[formField]="origin.form.from"
+			/>
+			<label class="flex items-center gap-2 pb-2">
+				<input type="checkbox" [formField]="finder.form.undiscovered" />
+				<ng-container i18n>Show undiscovered stations ({{ finder.undiscovered() }})</ng-container>
+			</label>
+		</div>
+		@if (origin.from()) {
+			<p class="my-2 text-xs text-fg-muted" i18n
+				>Travel times at {{ speed }} m/s travel speed with a {{ charge }} s charge per flight.</p
+			>
+		}
+
+		@if (finder.rows(); as rows) {
+			@if (rows.length) {
+				<div class="mt-2 overflow-x-auto">
+					<table class="table text-sm">
+						<thead>
+							<tr>
+								<th scope="col" i18n>Station</th>
+								<th scope="col" i18n>Owner</th>
+								<th scope="col" i18n>Sector</th>
+								<th scope="col" class="text-right" i18n="@@count">Count</th>
+								@if (origin.from()) {
+									<th scope="col" class="text-right" i18n>Jumps</th>
+									<th scope="col" class="text-right" i18n>Time</th>
+								}
+							</tr>
+						</thead>
+						<tbody>
+							@for (row of list.visible(); track $index) {
+								<tr>
+									<td>
+										<span class="flex items-center gap-2">
+											<app-station-type-badge [type]="row.type" />
+											<a [routerLink]="['/sectors', row.sectorId]" [queryParams]="{ station: row.id }">{{
+												row.name
+											}}</a>
+											<span class="text-xs text-fg-muted">{{ row.id }}</span>
+										</span>
+										@if (!row.known) {
+											<div class="text-xs text-fg-muted" i18n>Undiscovered</div>
+										}
+									</td>
+									<td>
+										<app-faction-label [faction]="row.faction">{{ row.owner }}</app-faction-label>
+									</td>
+									<td>
+										@if (row.sector; as sector) {
+											<a [routerLink]="['/sectors', sector.id]">{{ sector.name }}</a>
+										} @else {
+											{{ row.sectorId }}
+										}
+									</td>
+									<td class="text-right">{{ row.count }}</td>
+									@if (origin.from()) {
+										<td class="text-right">{{ row.jumps ?? '-' }}</td>
+										<td class="text-right whitespace-nowrap">
+											{{ row.time != null ? duration(row.time) : '-' }}
+										</td>
+									}
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+				@if (list.hiddenCount()) {
+					<button type="button" class="link-button mt-2 text-sm text-link" (click)="list.toggle()">
+						@if (list.expanded()) {
+							<ng-container i18n>Show the first {{ list.limit }} stations only</ng-container>
+						} @else {
+							<ng-container i18n>Show all {{ rows.length }} stations</ng-container>
+						}
+					</button>
+				}
+			} @else if (finder.undiscovered()) {
+				<p class="mt-2 text-fg-muted" i18n>No discovered station has this module.</p>
+			} @else {
+				<p class="mt-2 text-fg-muted" i18n>No station has this module in this save.</p>
+			}
+		} @else {
+			<p class="mt-2 text-fg-muted" role="status" i18n>Loading stations…</p>
+		}
+	</ng-template>
+</app-save-page>

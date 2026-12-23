@@ -1434,6 +1434,17 @@
     "8262169240210609325": "Filtru neodpovídají žádné importované plány.",
     "3014628201706175918": "Filtrovat podle rozvržení, modulu nebo zboží",
     "8001303629025384049": "Filtrovat rozvržení",
-    "6154767770795129980": "Filtru neodpovídá žádné rozvržení."
+    "6154767770795129980": "Filtru neodpovídá žádné rozvržení.",
+    "4101283387733366944": "Stanice s tímto modulem",
+    "7983111983137895901": "Načtěte tuto uloženou hru znovu, abyste viděli její stanice",
+    "466923685948991012": "Vypíše stanice z uložené hry, které mají tento modul.",
+    "1395952784911605926": " Stav v době uložení, bez vašich vlastních stanic. Modul může být ještě ve výstavbě. ",
+    "7286286276254010587": "Zobrazit neobjevené stanice ({$INTERPOLATION})",
+    "4285562073500933587": "Zobrazit jen prvních {$INTERPOLATION} stanic",
+    "7232092070413684978": "Zobrazit všechny stanice ({$INTERPOLATION})",
+    "8077189411843888238": "Žádná objevená stanice nemá tento modul.",
+    "4375146836078184820": "Žádná stanice v této uložené hře nemá tento modul.",
+    "346696564567358412": "Plány, které nevlastníte: {$INTERPOLATION}",
+    "7194236223501776045": "Plán nevlastníte"
   }
 }

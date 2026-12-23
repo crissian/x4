@@ -6,9 +6,16 @@ import {
 	CdkDropList,
 	moveItemInArray,
 } from '@angular/cdk/drag-drop';
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { FieldTree, FormField } from '@angular/forms/signals';
-import { LucideGripVertical, LucideTrash, LucideSquarePlus, LucideWandSparkles } from '@lucide/angular';
+import {
+	LucideGripVertical,
+	LucideTrash,
+	LucideSquarePlus,
+	LucideTriangleAlert,
+	LucideWandSparkles,
+} from '@lucide/angular';
+import { BlueprintOwnership } from '../../blueprints/blueprint-ownership';
 import { AllModuleTypes, ModuleTypes } from '../../shared/services/data/module-types-data';
 import { StationModule, WareGroup } from '../../shared/services/model/model';
 import { ModuleService } from '../../shared/services/module.service';
@@ -30,6 +37,7 @@ import { ModuleRow, StationModuleModel, WareGroupModel, StationCalculatorModel }
 		LucideGripVertical,
 		LucideTrash,
 		LucideSquarePlus,
+		LucideTriangleAlert,
 		LucideWandSparkles,
 	],
 	templateUrl: './station-modules.component.html',
@@ -38,11 +46,17 @@ import { ModuleRow, StationModuleModel, WareGroupModel, StationCalculatorModel }
 export class StationModulesComponent {
 	private readonly moduleService = inject(ModuleService);
 	private readonly wareService = inject(WareService);
+	protected readonly blueprints = inject(BlueprintOwnership);
 
 	readonly rows = input.required<FieldTree<ModuleRow[]>>();
 	readonly modules = input.required<StationModuleModel[]>();
 	readonly sunlight = input(100);
 	readonly partialWorkforce = input(0);
+
+	/** How many of the modules need a blueprint the active save lacks, each counted once. */
+	protected readonly missingBlueprints = computed(
+		() => new Set(this.modules().flatMap((x) => (this.blueprints.isMissing(x.moduleId) ? [x.moduleId] : []))).size
+	);
 
 	protected readonly selectText = $localize`:@@select:( Select )`;
 	/** the production modules by ware group, then the other modules by type; all listed, as the old picker did */
