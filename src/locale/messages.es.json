@@ -1443,6 +1443,8 @@
     "4285562073500933587": "Mostrar solo las primeras {$INTERPOLATION} estaciones",
     "7232092070413684978": "Mostrar las {$INTERPOLATION} estaciones",
     "8077189411843888238": "Ninguna estación descubierta tiene este módulo.",
-    "4375146836078184820": "Ninguna estación tiene este módulo en esta partida."
+    "4375146836078184820": "Ninguna estación tiene este módulo en esta partida.",
+    "346696564567358412": "Planos que no posees: {$INTERPOLATION}",
+    "7194236223501776045": "Plano no poseído"
   }
 }

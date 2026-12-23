@@ -1,3 +1,6 @@
+@if (missingBlueprints(); as count) {
+	<p class="mb-2 text-sm text-warning" i18n>Blueprints you don't own: {{ count }}</p>
+}
 <table class="table table-hover">
 	<thead>
 		<tr>
@@ -14,14 +17,29 @@
 					<div *cdkDragPreview class="rounded-md bg-raised px-5 py-4 text-fg-strong shadow-2xl">
 						{{ modules()[i]?.module?.name || selectText }}
 					</div>
-					<app-searchable-select
-						i18n-label="@@module"
-						label="Module"
-						[hideLabel]="true"
-						[options]="moduleOptions"
-						[limit]="allModules"
-						[formField]="row.moduleId"
-					/>
+					<div class="flex items-center gap-2">
+						<app-searchable-select
+							class="min-w-0 flex-1"
+							i18n-label="@@module"
+							label="Module"
+							[hideLabel]="true"
+							[options]="moduleOptions"
+							[limit]="allModules"
+							[formField]="row.moduleId"
+						/>
+						@if (blueprints.isMissing(row.moduleId().value())) {
+							<span
+								class="shrink-0 text-warning"
+								role="img"
+								i18n-title
+								title="Blueprint not owned"
+								i18n-aria-label
+								aria-label="Blueprint not owned"
+							>
+								<svg lucideTriangleAlert />
+							</span>
+						}
+					</div>
 				</td>
 				<td>
 					<input

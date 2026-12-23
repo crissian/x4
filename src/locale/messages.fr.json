@@ -1443,6 +1443,8 @@
     "4285562073500933587": "Afficher seulement les {$INTERPOLATION} premières stations",
     "7232092070413684978": "Afficher les {$INTERPOLATION} stations",
     "8077189411843888238": "Aucune station découverte ne possède ce module.",
-    "4375146836078184820": "Aucune station ne possède ce module dans cette sauvegarde."
+    "4375146836078184820": "Aucune station ne possède ce module dans cette sauvegarde.",
+    "346696564567358412": "Plans que vous ne possédez pas : {$INTERPOLATION}",
+    "7194236223501776045": "Plan non possédé"
   }
 }

@@ -1,7 +1,9 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import * as urlon from 'urlon';
 import { describe, expect, it } from 'vitest';
+import { SavegameStore } from '../../savegame/savegame-store';
 import { ModuleService } from '../../shared/services/module.service';
 import { WareService } from '../../shared/services/ware.service';
 import { StationLayoutLink } from '../station-layout-link';
@@ -223,5 +225,38 @@ describe('station calculator', () => {
 		expect(rows.map((x) => modules.getEntity(x.moduleId)?.product?.[0].id)).toEqual(
 			expect.arrayContaining(['energycells', 'graphene', 'refinedmetals'])
 		);
+	});
+
+	describe('blueprints of the active save', () => {
+		async function setup(data: Record<string, unknown> | undefined, moduleIds: string[]) {
+			const active = signal(data ? { id: 'x', data } : null);
+			TestBed.configureTestingModule({
+				providers: [provideRouter([]), { provide: SavegameStore, useValue: { active } }],
+			});
+			const fixture = TestBed.createComponent(StationCalculatorComponent);
+			fixture.componentInstance.rows.set(moduleIds.map((moduleId) => ({ moduleId, count: 1 })));
+			await fixture.whenStable();
+			return fixture.nativeElement as HTMLElement;
+		}
+		const marks = (element: HTMLElement) =>
+			[...element.querySelectorAll('app-station-modules tbody tr')].map(
+				(x) => !!x.querySelector('[aria-label="Blueprint not owned"]')
+			);
+
+		it('marks the modules whose blueprint the player does not own', async () => {
+			const element = await setup({ blueprints: [HULL_PARTS] }, [HULL_PARTS, HABITAT, '']);
+			expect(marks(element)).toEqual([false, true, false]);
+		});
+
+		it('counts each missing blueprint once', async () => {
+			const element = await setup({ blueprints: [] }, [HULL_PARTS, HABITAT, HABITAT]);
+			expect(element.textContent).toContain('Blueprints you don\'t own: 2');
+		});
+
+		it('marks nothing without a save', async () => {
+			const element = await setup(undefined, [HULL_PARTS]);
+			expect(marks(element)).toEqual([false]);
+			expect(element.textContent).not.toContain('Blueprints you don\'t own');
+		});
 	});
 });

@@ -1443,6 +1443,8 @@
     "4285562073500933587": "Mostra solo le prime {$INTERPOLATION} stazioni",
     "7232092070413684978": "Mostra tutte le {$INTERPOLATION} stazioni",
     "8077189411843888238": "Nessuna stazione scoperta ha questo modulo.",
-    "4375146836078184820": "Nessuna stazione ha questo modulo in questo salvataggio."
+    "4375146836078184820": "Nessuna stazione ha questo modulo in questo salvataggio.",
+    "346696564567358412": "Progetti che non possiedi: {$INTERPOLATION}",
+    "7194236223501776045": "Progetto non posseduto"
   }
 }

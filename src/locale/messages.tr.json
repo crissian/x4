@@ -1443,6 +1443,8 @@
     "4285562073500933587": "Yalnızca ilk {$INTERPOLATION} istasyonu göster",
     "7232092070413684978": "{$INTERPOLATION} istasyonun tümünü göster",
     "8077189411843888238": "Keşfedilmiş hiçbir istasyonda bu modül yok.",
-    "4375146836078184820": "Bu kayıttaki hiçbir istasyonda bu modül yok."
+    "4375146836078184820": "Bu kayıttaki hiçbir istasyonda bu modül yok.",
+    "346696564567358412": "Sahip olmadığınız planlar: {$INTERPOLATION}",
+    "7194236223501776045": "Plana sahip değilsiniz"
   }
 }

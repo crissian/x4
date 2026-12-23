@@ -1443,6 +1443,8 @@
     "4285562073500933587": "Nur die ersten {$INTERPOLATION} Stationen zeigen",
     "7232092070413684978": "Alle {$INTERPOLATION} Stationen zeigen",
     "8077189411843888238": "Keine entdeckte Station hat dieses Modul.",
-    "4375146836078184820": "Keine Station in diesem Spielstand hat dieses Modul."
+    "4375146836078184820": "Keine Station in diesem Spielstand hat dieses Modul.",
+    "346696564567358412": "Baupläne, die du nicht besitzt: {$INTERPOLATION}",
+    "7194236223501776045": "Bauplan nicht im Besitz"
   }
 }

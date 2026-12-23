@@ -1443,6 +1443,8 @@
     "4285562073500933587": "Mostrar apenas as primeiras {$INTERPOLATION} estações",
     "7232092070413684978": "Mostrar todas as {$INTERPOLATION} estações",
     "8077189411843888238": "Nenhuma estação descoberta tem este módulo.",
-    "4375146836078184820": "Nenhuma estação tem este módulo neste jogo salvo."
+    "4375146836078184820": "Nenhuma estação tem este módulo neste jogo salvo.",
+    "346696564567358412": "Projetos que você não possui: {$INTERPOLATION}",
+    "7194236223501776045": "Projeto não adquirido"
   }
 }
