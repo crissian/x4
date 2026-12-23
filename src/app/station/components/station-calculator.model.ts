@@ -304,4 +304,9 @@ export class StationCalculatorModel {
 	static amountPerCycle(amount: number, bonus: number) {
 		return amount + Math.floor(amount * bonus);
 	}
+
+	/** The m³ per hour an hourly amount takes up; undefined when the amount shows as 0. */
+	static flowVolume(ware: Ware, amount: number): number | undefined {
+		return Math.round(Math.abs(amount)) === 0 ? undefined : Math.abs(amount) * ware.volume;
+	}
 }

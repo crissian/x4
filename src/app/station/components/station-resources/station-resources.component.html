@@ -17,11 +17,20 @@
 			>
 				<td>
 					@if (isExpanded) {<svg lucideChevronsUp class="mr-1" />} @else {<svg lucideChevronsDown class="mr-1" />}
-					{{ item.ware.name }}
+					<app-station-ware-link [ware]="item.ware" [amount]="item.amount" />
 				</td>
 				<td class="text-right">{{ item.amount | number: '1.0-0' }}</td>
 			</tr>
 			@if (isExpanded) {
+				<tr class="text-fg-muted">
+					<td class="pl-8" colspan="2">
+						{{ item.ware.transport | enumLabel }} ·
+						<ng-container i18n="@@volumeEach">{{ item.ware.volume | number }} m³ each</ng-container>
+						@if (flowVolume(item.ware, item.amount); as flow) {
+							· {{ flow | number: '1.0-0' }} m³/h
+						}
+					</td>
+				</tr>
 				@for (moduleRes of item.items; track $index) {
 					<tr [class.text-danger]="moduleRes.total < 0" [class.text-success]="moduleRes.total > 0">
 						<td class="pl-8">
