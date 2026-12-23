@@ -1434,6 +1434,15 @@
     "8262169240210609325": "Nessun piano importato corrisponde al filtro.",
     "3014628201706175918": "Filtra per layout, modulo o merce",
     "8001303629025384049": "Filtra i layout",
-    "6154767770795129980": "Nessun layout corrisponde al filtro."
+    "6154767770795129980": "Nessun layout corrisponde al filtro.",
+    "4101283387733366944": "Stazioni con questo modulo",
+    "7983111983137895901": "Ricarica questo salvataggio per vedere le sue stazioni",
+    "466923685948991012": "Elenca le stazioni di un salvataggio che hanno questo modulo.",
+    "1395952784911605926": " Al momento del salvataggio, senza le tue stazioni. Un modulo può essere ancora in costruzione. ",
+    "7286286276254010587": "Mostra le stazioni non scoperte ({$INTERPOLATION})",
+    "4285562073500933587": "Mostra solo le prime {$INTERPOLATION} stazioni",
+    "7232092070413684978": "Mostra tutte le {$INTERPOLATION} stazioni",
+    "8077189411843888238": "Nessuna stazione scoperta ha questo modulo.",
+    "4375146836078184820": "Nessuna stazione ha questo modulo in questo salvataggio."
   }
 }

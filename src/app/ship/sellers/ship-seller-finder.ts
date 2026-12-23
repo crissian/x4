@@ -1,8 +1,6 @@
 import { Injectable, Signal, computed, inject, signal } from '@angular/core';
-import { form } from '@angular/forms/signals';
-import { LocalStorage } from '../../core/services/local-storage';
-import { RoutePlanner, TravelTimes } from '../../map/route-planner';
 import { SaveStationNames } from '../../map/save/save-station-names';
+import { TravelOrigin } from '../../map/travel-origin';
 import { ActiveSave } from '../../savegame/active-save';
 import type { StationTypeInfo } from '../../shared/services/constants';
 import { FactionService, LicenseRequirement } from '../../shared/services/faction.service';
@@ -30,11 +28,6 @@ export interface SellerRow {
 	standing: Standing;
 }
 
-export interface ShipSellerModel {
-	/** the from sector's name, as typed */
-	from: string;
-}
-
 /**
  * The stations selling a ship, nearest first from a sector the player picks: those of the active save when it has
  * map data, else the stations the game creates at the start. Provided by the card.
@@ -60,28 +53,13 @@ export class ShipSellerFinder {
 	/** The save has relations, so the standing is checked. */
 	readonly withStanding = computed(() => !!this.relations());
 
-	readonly model = LocalStorage.persistedSignal<ShipSellerModel>(
-		'ship-sellers-from',
-		{ from: '' },
-		{ parse: (x) => (typeof (x as ShipSellerModel)?.from === 'string' ? (x as ShipSellerModel) : undefined) }
-	);
-	readonly form = form(this.model);
-
-	/** The sectors to pick from and route through: the save's, else all, by name. */
-	readonly sectors = computed<Sector[]>(() =>
-		this.saveMap()
-			? this.activeSave.sectors()
-			: [...this.sectorService.getEntities()].sort((a, b) => a.name.localeCompare(b.name))
-	);
+	private readonly origin = new TravelOrigin();
+	readonly model = this.origin.model;
+	readonly form = this.origin.form;
+	/** The sectors to pick from. */
+	readonly sectors = this.origin.sectors;
 	/** The picked from sector, when the text names one. */
-	readonly from = computed(() => {
-		const key = this.model().from.trim().toLowerCase();
-		return key ? this.sectors().find((x) => x.name.toLowerCase() === key) : undefined;
-	});
-	private readonly travel = computed<TravelTimes | undefined>(() => {
-		const from = this.from();
-		return from ? RoutePlanner.travelTimes(this.sectors(), from.id, RoutePlanner.DEFAULT_OPTIONS) : undefined;
-	});
+	readonly from = this.origin.from;
 
 	/** The rows, nearest first (or by owner and sector without a from sector); null while loading. */
 	readonly rows = computed<SellerRow[] | null>(() => {
@@ -95,7 +73,7 @@ export class ShipSellerFinder {
 		}
 		const requirements = new Map(this.factions.sellers(ship.owners, ship.license).map((x) => [x.faction.id, x]));
 		const rows = stations.map((x) => this.row(x, requirements.get(x.station.owner)));
-		return this.travel() ? rows.sort(ShipSellerFinder.byTime) : rows.sort(ShipSellerFinder.byPlace);
+		return this.from() ? rows.sort(ShipSellerFinder.byTime) : rows.sort(ShipSellerFinder.byPlace);
 	});
 
 	/** Lists the sellers of the given ship (the card's input). */
@@ -127,8 +105,6 @@ export class ShipSellerFinder {
 		{ station, name }: { station: SellerStation; name: string },
 		requirement?: LicenseRequirement
 	): SellerRow {
-		const travel = this.travel();
-		const time = travel?.time.get(station.sector);
 		const faction = requirement?.faction ?? this.factions.getEntity(station.owner);
 		return {
 			id: station.id,
@@ -139,8 +115,7 @@ export class ShipSellerFinder {
 			sectorId: station.sector,
 			sector: this.sectorService.getEntity(station.sector),
 			known: station.known,
-			time,
-			jumps: time != null ? travel!.route(station.sector)?.jumps : undefined,
+			...this.origin.to(station.sector),
 			requirement,
 			standing: requirement
 				? SellerStanding.of(requirement, this.relations(), this.licences())

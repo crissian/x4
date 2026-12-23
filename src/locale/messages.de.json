@@ -1434,6 +1434,15 @@
     "8262169240210609325": "Keine importierten Pläne entsprechen dem Filter.",
     "3014628201706175918": "Nach Layout, Modul oder Ware filtern",
     "8001303629025384049": "Layouts filtern",
-    "6154767770795129980": "Keine Layouts entsprechen dem Filter."
+    "6154767770795129980": "Keine Layouts entsprechen dem Filter.",
+    "4101283387733366944": "Stationen mit diesem Modul",
+    "7983111983137895901": "Lade diesen Spielstand neu, um seine Stationen zu sehen",
+    "466923685948991012": "Listet die Stationen eines Spielstands auf, die dieses Modul haben.",
+    "1395952784911605926": " Zum Zeitpunkt des Speicherns, ohne deine eigenen Stationen. Ein Modul kann noch im Bau sein. ",
+    "7286286276254010587": "Unentdeckte Stationen anzeigen ({$INTERPOLATION})",
+    "4285562073500933587": "Nur die ersten {$INTERPOLATION} Stationen zeigen",
+    "7232092070413684978": "Alle {$INTERPOLATION} Stationen zeigen",
+    "8077189411843888238": "Keine entdeckte Station hat dieses Modul.",
+    "4375146836078184820": "Keine Station in diesem Spielstand hat dieses Modul."
   }
 }

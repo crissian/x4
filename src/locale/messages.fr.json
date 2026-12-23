@@ -1434,6 +1434,15 @@
     "8262169240210609325": "Aucun plan importé ne correspond au filtre.",
     "3014628201706175918": "Filtrer par disposition, module ou marchandise",
     "8001303629025384049": "Filtrer les dispositions",
-    "6154767770795129980": "Aucune disposition ne correspond au filtre."
+    "6154767770795129980": "Aucune disposition ne correspond au filtre.",
+    "4101283387733366944": "Stations avec ce module",
+    "7983111983137895901": "Rechargez cette sauvegarde pour voir ses stations",
+    "466923685948991012": "Liste les stations d'une sauvegarde qui possèdent ce module.",
+    "1395952784911605926": " Au moment de la sauvegarde, sans vos propres stations. Un module peut être encore en construction. ",
+    "7286286276254010587": "Afficher les stations non découvertes ({$INTERPOLATION})",
+    "4285562073500933587": "Afficher seulement les {$INTERPOLATION} premières stations",
+    "7232092070413684978": "Afficher les {$INTERPOLATION} stations",
+    "8077189411843888238": "Aucune station découverte ne possède ce module.",
+    "4375146836078184820": "Aucune station ne possède ce module dans cette sauvegarde."
   }
 }

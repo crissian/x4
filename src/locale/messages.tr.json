@@ -1434,6 +1434,15 @@
     "8262169240210609325": "Filtreyle eşleşen içe aktarılmış plan yok.",
     "3014628201706175918": "Yerleşime, modüle veya mala göre filtrele",
     "8001303629025384049": "Yerleşimleri filtrele",
-    "6154767770795129980": "Filtreyle eşleşen yerleşim yok."
+    "6154767770795129980": "Filtreyle eşleşen yerleşim yok.",
+    "4101283387733366944": "Bu modüle sahip istasyonlar",
+    "7983111983137895901": "İstasyonlarını görmek için bu kaydı yeniden yükleyin",
+    "466923685948991012": "Bir kayıttaki bu modüle sahip istasyonları listeler.",
+    "1395952784911605926": " Kayıt anındaki durum, kendi istasyonlarınız hariç. Bir modül hâlâ yapım aşamasında olabilir. ",
+    "7286286276254010587": "Keşfedilmemiş istasyonları göster ({$INTERPOLATION})",
+    "4285562073500933587": "Yalnızca ilk {$INTERPOLATION} istasyonu göster",
+    "7232092070413684978": "{$INTERPOLATION} istasyonun tümünü göster",
+    "8077189411843888238": "Keşfedilmiş hiçbir istasyonda bu modül yok.",
+    "4375146836078184820": "Bu kayıttaki hiçbir istasyonda bu modül yok."
   }
 }

@@ -1434,6 +1434,15 @@
     "8262169240210609325": "Ningún plano importado coincide con el filtro.",
     "3014628201706175918": "Filtrar por diseño, módulo o mercancía",
     "8001303629025384049": "Filtrar diseños",
-    "6154767770795129980": "Ningún diseño coincide con el filtro."
+    "6154767770795129980": "Ningún diseño coincide con el filtro.",
+    "4101283387733366944": "Estaciones con este módulo",
+    "7983111983137895901": "Vuelve a cargar esta partida para ver sus estaciones",
+    "466923685948991012": "Muestra las estaciones de una partida guardada que tienen este módulo.",
+    "1395952784911605926": " En el momento de guardar, sin tus propias estaciones. Un módulo puede estar aún en construcción. ",
+    "7286286276254010587": "Mostrar estaciones no descubiertas ({$INTERPOLATION})",
+    "4285562073500933587": "Mostrar solo las primeras {$INTERPOLATION} estaciones",
+    "7232092070413684978": "Mostrar las {$INTERPOLATION} estaciones",
+    "8077189411843888238": "Ninguna estación descubierta tiene este módulo.",
+    "4375146836078184820": "Ninguna estación tiene este módulo en esta partida."
   }
 }
