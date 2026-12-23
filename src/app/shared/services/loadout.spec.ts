@@ -30,6 +30,17 @@ describe('loadout', () => {
 		}
 	});
 
+	// the game files give these no ware group (#180)
+	it('offers the Terran engines and the Split weapons', () => {
+		const engine = get('engine_ter_l_travel_01_mk1');
+		const weapon = get('weapon_spl_s_gatling_01_mk1');
+		const destroyer = ships.getEntity('ship_arg_l_destroyer_01_a')!;
+		const fighter = ships.getEntity('ship_arg_s_fighter_01_a')!;
+
+		expect(Loadouts.slotGroups(destroyer, all).find((g) => g.kind === 'engines')!.options).toContain(engine);
+		expect(Loadouts.slotGroups(fighter, all).some((g) => g.kind === 'weapons' && g.options.includes(weapon))).toBe(true);
+	});
+
 	it('computes speed as thrust / drag', () => {
 		const ship = ships.getEntity('ship_arg_s_fighter_01_a')!;
 		const engine = get('engine_arg_s_allround_01_mk1');
