@@ -1,14 +1,21 @@
-import { signal } from '@angular/core';
+import { Location } from '@angular/common';
+import { provideLocationMocks } from '@angular/common/testing';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { NavigationEnd, Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { filter, firstValueFrom } from 'rxjs';
 import * as urlon from 'urlon';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { SavegameStore } from '../../savegame/savegame-store';
 import { ModuleService } from '../../shared/services/module.service';
 import { WareService } from '../../shared/services/ware.service';
+import { LayoutService } from '../services/layout-service';
+import { StationDrafts } from '../station-draft';
 import { StationLayoutLink } from '../station-layout-link';
 import StationCalculatorComponent from './station-calculator.component';
 import {
+	DEFAULT_STATION_SETTINGS,
 	HQ_WORKFORCE,
 	ResourceCalculator,
 	StationModuleModel,
@@ -17,6 +24,9 @@ import {
 
 const HULL_PARTS = 'module_gen_prod_hullparts_01';
 const HABITAT = 'module_arg_hab_m_01';
+
+@Component({ template: '' })
+class PageComponent {}
 
 function model(moduleId: string, count: number) {
 	return new StationModuleModel(TestBed.inject(WareService), TestBed.inject(ModuleService), moduleId, count);
@@ -27,6 +37,11 @@ function share(rows: { module: string; count: number }[]) {
 }
 
 describe('station calculator', () => {
+	beforeEach(() => {
+		localStorage.clear();
+		sessionStorage.clear();
+	});
+
 	it('reads shared layout links', () => {
 		const value = share([
 			{ module: HULL_PARTS, count: 4 },
@@ -257,6 +272,167 @@ describe('station calculator', () => {
 			const element = await setup(undefined, [HULL_PARTS]);
 			expect(marks(element)).toEqual([false]);
 			expect(element.textContent).not.toContain('Blueprints you don\'t own');
+		});
+	});
+
+	describe('kept layout', () => {
+		const PLAIN = '/station-calculator';
+		const PARAM_1 = share([{ module: HULL_PARTS, count: 1 }]);
+		const LINK_1 = `${PLAIN}?l=${PARAM_1}`;
+		const LINK_2 = `${PLAIN}?l=${share([{ module: HABITAT, count: 2 }])}`;
+		const ROWS_1 = [{ moduleId: HULL_PARTS, count: 1 }];
+		const EDITED = [{ moduleId: HULL_PARTS, count: 7 }];
+		const EMPTY = [{ moduleId: '', count: 1 }];
+
+		let harness: RouterTestingHarness;
+
+		/** Opens an address like a click on a link does. */
+		const visit = async (url: string) => {
+			await harness.navigateByUrl(url);
+			await harness.fixture.whenStable();
+		};
+		const back = async () => {
+			const router = TestBed.inject(Router);
+			const end = firstValueFrom(router.events.pipe(filter((x) => x instanceof NavigationEnd)));
+			TestBed.inject(Location).back();
+			await end;
+			await harness.fixture.whenStable();
+		};
+		const calculator = () => harness.routeDebugElement!.componentInstance as StationCalculatorComponent;
+		/** The rows without the keys the form tags them with. */
+		const rowsShown = () => calculator().rows().map(({ moduleId, count }) => ({ moduleId, count }));
+		const edit = async () => {
+			calculator().rows.set(EDITED.map((x) => ({ ...x })));
+			await harness.fixture.whenStable();
+		};
+
+		beforeEach(async () => {
+			TestBed.configureTestingModule({
+				providers: [
+					provideRouter(
+						[
+							{ path: 'station-calculator', component: StationCalculatorComponent },
+							{ path: 'wares', component: PageComponent },
+						],
+						withComponentInputBinding()
+					),
+					provideLocationMocks(),
+				],
+			});
+			// the app does this with its first navigation; without it Back is not seen
+			TestBed.inject(Router).setUpLocationChangeListener();
+			harness = await RouterTestingHarness.create();
+		});
+
+		it('restores the edits on a refresh of a layout link', async () => {
+			StationDrafts.write({ ...StationDrafts.empty(), rows: EDITED, link: StationDrafts.linkKey(PARAM_1) });
+			await visit(LINK_1);
+			expect(rowsShown()).toEqual(EDITED);
+		});
+
+		it('opens a loaded link when the draft came from elsewhere', async () => {
+			StationDrafts.write({ ...StationDrafts.empty(), rows: EDITED });
+			await visit(LINK_1);
+			expect(rowsShown()).toEqual(ROWS_1);
+		});
+
+		describe('after another page', () => {
+			beforeEach(() => visit('/wares'));
+
+			it('keeps the layout when coming back from another page', async () => {
+				const rows = [
+					{ moduleId: HULL_PARTS, count: 4 },
+					{ moduleId: HABITAT, count: 2 },
+				];
+				TestBed.inject(LayoutService).saveLayout({ name: 'Mine', config: rows });
+				await visit(PLAIN);
+				calculator().onSelectPlan('Mine');
+				calculator().settings.update((x) => ({
+					...x,
+					sunlight: 50,
+					autoWorkforce: false,
+					partialWorkforce: 600,
+				}));
+				await harness.fixture.whenStable();
+				const settings = calculator().settings();
+
+				await visit('/wares');
+				await visit(PLAIN);
+				expect(rowsShown()).toEqual(rows);
+				expect(calculator().settings()).toEqual(settings);
+				expect(calculator().settings().partialWorkforce).toBe(600);
+				expect(calculator().layout()?.name).toBe('Mine');
+			});
+
+			it('opens a clicked layout link as linked', async () => {
+				await visit(LINK_1);
+				await edit();
+				await visit('/wares');
+				await visit(LINK_1);
+				expect(rowsShown()).toEqual(ROWS_1);
+			});
+
+			it('resets the settings for a clicked layout link', async () => {
+				await visit(PLAIN);
+				calculator().layout.set({ name: 'Mine', config: [] });
+				calculator().settings.update((x) => ({ ...x, sunlight: 50 }));
+				await harness.fixture.whenStable();
+				await visit('/wares');
+				await visit(LINK_1);
+				expect(calculator().settings()).toMatchObject({ ...DEFAULT_STATION_SETTINGS });
+				expect(calculator().layout()).toBeNull();
+			});
+
+			it('restores the edits when going back to a layout link', async () => {
+				await visit(LINK_1);
+				await edit();
+				await visit('/wares');
+				await back();
+				expect(rowsShown()).toEqual(EDITED);
+			});
+
+			it('opens the linked layout when the draft came from another link', async () => {
+				await visit(LINK_1);
+				await edit();
+				await visit(LINK_2);
+				expect(rowsShown()).toEqual([{ moduleId: HABITAT, count: 2 }]);
+				await back();
+				expect(rowsShown()).toEqual(ROWS_1);
+			});
+
+			it('keeps the layout when the menu entry is clicked on a layout link', async () => {
+				await visit(LINK_1);
+				await edit();
+				await visit(PLAIN);
+				expect(rowsShown()).toEqual(EDITED);
+			});
+
+			it('finds the edits again after the menu entry', async () => {
+				await visit(LINK_1);
+				await edit();
+				await visit(PLAIN);
+				await back();
+				expect(rowsShown()).toEqual(EDITED);
+			});
+
+			it('does not show another layout under an old link', async () => {
+				await visit(LINK_1);
+				await visit(PLAIN);
+				calculator().newLayout();
+				await harness.fixture.whenStable();
+				await back();
+				expect(rowsShown()).toEqual(ROWS_1);
+			});
+
+			it('starts empty after New', async () => {
+				await visit(PLAIN);
+				await edit();
+				calculator().newLayout();
+				await harness.fixture.whenStable();
+				await visit('/wares');
+				await visit(PLAIN);
+				expect(rowsShown()).toEqual(EMPTY);
+			});
 		});
 	});
 });

@@ -21,6 +21,7 @@ import {
 	LucideImport,
 	LucideDownload,
 } from '@lucide/angular';
+import { Router } from '@angular/router';
 import { MessagesComponent } from '../../shared/components/messages.component';
 import { AppDialog } from '../../shared/components/modal/dialog';
 import { Message, MessageType } from '../../shared/services/message';
@@ -28,6 +29,7 @@ import { Layout, ModuleConfig } from '../../shared/services/module-config';
 import { ModuleService } from '../../shared/services/module.service';
 import { WareService } from '../../shared/services/ware.service';
 import { LayoutService } from '../services/layout-service';
+import { StationDraft, StationDrafts } from '../station-draft';
 import { StationLayoutLink } from '../station-layout-link';
 import { ExportPlanComponent } from './export-plan.component';
 import { ImportPlanResultComponent } from './import-plan-result.component';
@@ -77,6 +79,7 @@ export default class StationCalculatorComponent {
 	private readonly layoutService = inject(LayoutService);
 	private readonly wareService = inject(WareService);
 	private readonly moduleService = inject(ModuleService);
+	private readonly router = inject(Router);
 	private readonly savedMessage = viewChild.required<TemplateRef<{ $implicit: string }>>('savedMessage');
 
 	/** Shared layout from the `l` query parameter. */
@@ -88,15 +91,33 @@ export default class StationCalculatorComponent {
 	/** `1` for the player headquarters, from the `hq` query parameter. */
 	readonly hq = input<string>();
 
-	readonly layout = signal<Layout | null>(null);
+	/** The layout link the page is open at, if any. */
+	private readonly linkKey = computed(() => StationDrafts.linkKey(this.l(), this.sun(), this.wf(), this.hq()));
+	/** What the page opens with: the linked layout, or the draft of this tab. */
+	private readonly opened = computed<StationDraft>(() => {
+		const link = this.linkKey();
+		return untracked(() => {
+			const draft = StationDrafts.read((id) => !!this.moduleService.getEntity(id));
+			if (link === undefined) {
+				return draft ?? StationDrafts.empty();
+			}
+			return draft?.link === link && this.canRestore() ? draft : this.linkedDraft(link);
+		});
+	});
+	/** The layout link the current layout belongs to: going back to that link finds the edits again. */
+	private readonly origin = linkedSignal(() => this.opened().link);
+
+	/** The open saved layout. */
+	readonly layout = linkedSignal<Layout | null>(() => {
+		const { name, rows } = this.opened();
+		return name ? { name, config: rows } : null;
+	});
 	protected readonly stationModulesTitle = $localize`Station Modules`;
 	readonly messages = signal<Message[]>([]);
 	readonly importResult = signal<ImportResult | null>(null);
 
 	/** Station layout rows */
-	readonly rows = linkedSignal<ModuleRow[]>(
-		() => StationCalculatorComponent.parseSharedLayout(this.l()) ?? [{ ...EMPTY_ROW }]
-	);
+	readonly rows = linkedSignal<ModuleRow[]>(() => this.opened().rows);
 	readonly rowsForm = form(this.rows, (row) => {
 		applyEach(row, (item) => {
 			min(item.count, 0);
@@ -104,7 +125,7 @@ export default class StationCalculatorComponent {
 	});
 
 	/** Station settings: sun light, workforce and prices */
-	readonly settings = signal<StationSettings>({ ...DEFAULT_STATION_SETTINGS });
+	readonly settings = linkedSignal<StationSettings>(() => this.opened().settings);
 	readonly settingsForm = form(this.settings, (settings) => {
 		min(settings.sunlight, 0);
 		min(settings.partialWorkforce, 0);
@@ -141,32 +162,15 @@ export default class StationCalculatorComponent {
 	});
 
 	constructor() {
-		// a shared layout sized for a sector's sunlight opens with that sunlight
-		effect(() => {
-			const sunlight = StationLayoutLink.parseSunlight(this.sun());
-			if (sunlight !== undefined) {
-				untracked(() => this.settings.update((settings) => ({ ...settings, sunlight })));
-			}
-		});
-		// the player headquarters of a save opens with the Headquarters setting
-		effect(() => {
-			if (this.hq() === '1') {
-				untracked(() => this.settings.update((settings) => ({ ...settings, isHq: true })));
-			}
-		});
-		// a station of a save opens with the workers it really has
-		effect(() => {
-			const workforce = StationLayoutLink.parseWorkforce(this.wf());
-			if (workforce !== undefined) {
-				untracked(() =>
-					this.settings.update((settings) => ({
-						...settings,
-						autoWorkforce: false,
-						partialWorkforce: workforce,
-					}))
-				);
-			}
-		});
+		// keep the layout for when the user comes back to the page
+		effect(() =>
+			StationDrafts.write({
+				rows: this.rows(),
+				settings: this.settings(),
+				name: this.layout()?.name ?? '',
+				link: this.origin(),
+			})
+		);
 		// keep the workforce slider in line with the calculated value
 		effect(() => {
 			const partialWorkforce = this.partialWorkforce();
@@ -261,6 +265,33 @@ export default class StationCalculatorComponent {
 		}
 	}
 
+	/**
+	 * Whether a layout link may show the edits made to it before: after Back, Forward or loading the page. A clicked
+	 * link always opens the layout it links to.
+	 */
+	private canRestore(): boolean {
+		const navigation = this.router.currentNavigation() ?? this.router.lastSuccessfulNavigation();
+		return !navigation || navigation.id === 1 || navigation.trigger !== 'imperative';
+	}
+
+	/** The layout of the link, at the sunlight, workers and Headquarters setting it was made for. */
+	private linkedDraft(link: string): StationDraft {
+		const { rows, settings, name } = StationDrafts.empty();
+		const workforce = StationLayoutLink.parseWorkforce(this.wf());
+		return {
+			rows: StationCalculatorComponent.parseSharedLayout(this.l()) ?? rows,
+			settings: {
+				...settings,
+				sunlight: StationLayoutLink.parseSunlight(this.sun()) ?? settings.sunlight,
+				isHq: this.hq() === '1',
+				autoWorkforce: workforce === undefined,
+				partialWorkforce: workforce ?? settings.partialWorkforce,
+			},
+			name,
+			link,
+		};
+	}
+
 	private saveLayoutInternal(name: string) {
 		const settings = this.settings();
 		const layout: Layout = {
@@ -286,6 +317,8 @@ export default class StationCalculatorComponent {
 
 	private loadLayoutInternal(layout: Layout) {
 		this.layout.set(layout);
+		// a layout loaded after leaving a link doesn't belong to that link
+		this.origin.set(this.linkKey());
 		this.rows.set(layout.config.map((x) => ({ moduleId: x.moduleId ?? '', count: x.count })));
 		this.settings.update((settings) => ({
 			...settings,
