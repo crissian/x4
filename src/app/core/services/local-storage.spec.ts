@@ -3,7 +3,16 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { LocalStorage } from './local-storage';
 
 describe('LocalStorage', () => {
-	beforeEach(() => localStorage.clear());
+	beforeEach(() => {
+		localStorage.clear();
+		sessionStorage.clear();
+	});
+
+	it('keeps session values apart from local ones', () => {
+		LocalStorage.write('k', 1, 'session');
+		expect(LocalStorage.read('k', 0, undefined, 'session')).toBe(1);
+		expect(LocalStorage.read('k', 0)).toBe(0);
+	});
 
 	it('builds ticks at the default except the changed keys', () => {
 		expect(LocalStorage.ticks(['a', 'b', 'c'], false, ['b'])).toEqual({ a: false, b: true, c: false });

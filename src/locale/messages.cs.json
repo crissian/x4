@@ -1451,6 +1451,8 @@
     "8077189411843888238": "Žádná objevená stanice nemá tento modul.",
     "4375146836078184820": "Žádná stanice v této uložené hře nemá tento modul.",
     "346696564567358412": "Plány, které nevlastníte: {$INTERPOLATION}",
-    "7194236223501776045": "Plán nevlastníte"
+    "7194236223501776045": "Plán nevlastníte",
+    "volumeEach": "každý {$INTERPOLATION} m³",
+    "8888491308706722034": "Průtok"
   }
 }

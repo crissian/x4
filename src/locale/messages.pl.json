@@ -1451,6 +1451,8 @@
     "8077189411843888238": "Żadna odkryta stacja nie ma tego modułu.",
     "4375146836078184820": "Żadna stacja w tym zapisie nie ma tego modułu.",
     "346696564567358412": "Schematy, których nie posiadasz: {$INTERPOLATION}",
-    "7194236223501776045": "Brak schematu"
+    "7194236223501776045": "Brak schematu",
+    "volumeEach": "{$INTERPOLATION} m³ za sztukę",
+    "8888491308706722034": "Przepływ"
   }
 }

@@ -1,0 +1,35 @@
+<a
+	#link
+	class="!text-inherit"
+	[routerLink]="['/wares', ware().id]"
+	[attr.aria-describedby]="open() ? cardId : null"
+	(pointerenter)="onPointerEnter($event)"
+	(pointerleave)="close()"
+	(focus)="onFocus()"
+	(blur)="close()"
+	(click)="onClick($event)"
+	>{{ ware().name }}</a
+>
+@if (open()) {
+	<div
+		#card
+		popover="manual"
+		role="tooltip"
+		[id]="cardId"
+		class="pointer-events-none fixed inset-auto m-0 rounded-md border border-line bg-nav px-3 py-2 text-sm text-nav-fg shadow-lg"
+	>
+		<div class="mb-1 font-semibold text-fg-strong">{{ ware().name }}</div>
+		<dl class="grid grid-cols-[auto_auto] gap-x-4 gap-y-0.5">
+			<dt class="text-fg-muted" i18n>Transport</dt>
+			<dd class="text-right">{{ ware().transport | enumLabel }}</dd>
+			<dt class="text-fg-muted" i18n>Volume</dt>
+			<dd class="text-right">{{ ware().volume | number }} m³</dd>
+			<dt class="text-fg-muted" i18n>Price</dt>
+			<dd class="text-right">{{ ware().price | priceRange }}</dd>
+			@if (flow(); as flow) {
+				<dt class="text-fg-muted" i18n>Flow</dt>
+				<dd class="text-right">{{ flow | number: '1.0-0' }} m³/h</dd>
+			}
+		</dl>
+	</div>
+}
