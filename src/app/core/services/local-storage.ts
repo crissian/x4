@@ -1,5 +1,8 @@
 import { WritableSignal, effect, signal } from '@angular/core';
 
+/** `local` is shared by the tabs and kept; `session` belongs to one tab and ends with it. */
+export type StorageArea = 'local' | 'session';
+
 export interface PersistedOptions<T> {
 	/** Validates or converts the stored JSON; return undefined to use the default. */
 	parse?: (value: unknown) => T | undefined;
@@ -8,13 +11,18 @@ export interface PersistedOptions<T> {
 }
 
 /**
- * Safe access to local storage: it can be missing or throw (private windows, blocked site data),
+ * Safe access to local storage, or to session storage where asked for: it can be missing or throw (private windows, blocked site data),
  * so every read falls back to a default and every write is best effort.
  */
 export class LocalStorage {
-	static read<T>(key: string, fallback: T, parse: (value: unknown) => T | undefined = (x) => x as T): T {
+	static read<T>(
+		key: string,
+		fallback: T,
+		parse: (value: unknown) => T | undefined = (x) => x as T,
+		area: StorageArea = 'local'
+	): T {
 		try {
-			const json = localStorage.getItem(key);
+			const json = LocalStorage.storage(area).getItem(key);
 			if (json == null) {
 				return fallback;
 			}
@@ -24,12 +32,12 @@ export class LocalStorage {
 		}
 	}
 
-	static write(key: string, value: unknown) {
+	static write(key: string, value: unknown, area: StorageArea = 'local') {
 		try {
 			if (value === undefined) {
-				localStorage.removeItem(key);
+				LocalStorage.storage(area).removeItem(key);
 			} else {
-				localStorage.setItem(key, JSON.stringify(value));
+				LocalStorage.storage(area).setItem(key, JSON.stringify(value));
 			}
 		} catch {
 			// storage unavailable: the value is kept for this page only
@@ -68,5 +76,10 @@ export class LocalStorage {
 		changed: readonly unknown[] = []
 	): Record<K, boolean> {
 		return Object.fromEntries(keys.map((x) => [x, changed.includes(x) !== byDefault])) as Record<K, boolean>;
+	}
+
+	/** Reading the property can throw by itself, so only call it where errors are caught. */
+	private static storage(area: StorageArea): Storage {
+		return area === 'session' ? sessionStorage : localStorage;
 	}
 }
