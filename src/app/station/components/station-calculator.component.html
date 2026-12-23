@@ -18,6 +18,9 @@
 		<button (click)="importPlans()" class="btn btn-dark" type="button">
 			<svg lucideImport /><span i18n="@@import">Import</span>
 		</button>
+		<button (click)="exportPlan()" class="btn btn-dark" type="button" [disabled]="!hasModules()">
+			<svg lucideDownload /><span i18n="@@exportPlan">Export</span>
+		</button>
 	</div>
 	<div class="card-body">
 		<app-messages [(messages)]="messages" />

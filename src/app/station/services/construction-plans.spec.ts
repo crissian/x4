@@ -97,3 +97,73 @@ describe('importConstructionPlans', () => {
 		expect(result.error).toBeTruthy();
 	});
 });
+
+describe('exportConstructionPlan', () => {
+	const moduleService = new ModuleService();
+	const [moduleA] = moduleService.getModulesByMacro('prod_arg_medicalsupplies_macro');
+	const [moduleB] = moduleService.getModulesByMacro('dockarea_arg_m_station_02_macro');
+	const exportXml = (layout: Layout) => ConstructionPlans.exportConstructionPlan(layout, moduleService);
+	const entries = (xml: string) =>
+		Array.from(new DOMParser().parseFromString(xml, 'application/xml').querySelectorAll('plans > plan > entry')).map(
+			(x) => [x.getAttribute('index'), x.getAttribute('macro')]
+		);
+
+	it('writes one numbered entry for each module', () => {
+		const xml = exportXml({
+			name: 'medgoods',
+			config: [
+				{ moduleId: moduleA.id, count: 2 },
+				{ moduleId: moduleB.id, count: 1 },
+			],
+		});
+
+		expect(entries(xml)).toEqual([
+			['1', moduleA.macro],
+			['2', moduleA.macro],
+			['3', moduleB.macro],
+		]);
+	});
+
+	it('skips the rows without a module', () => {
+		const xml = exportXml({
+			name: 'rows',
+			config: [
+				{ moduleId: '', count: 3 },
+				{ moduleId: moduleA.id, count: 1 },
+			],
+		});
+
+		expect(entries(xml)).toEqual([['1', moduleA.macro]]);
+	});
+
+	it('imports back as the same layout, special characters and headquarters included', () => {
+		const layout: Layout = {
+			name: `Tom & "Jerry's" <Energy> 能源`,
+			isHeadquarters: true,
+			config: [
+				{ moduleId: moduleA.id, count: 2 },
+				{ moduleId: moduleB.id, count: 1 },
+			],
+		};
+		const saved: Layout[] = [];
+
+		ConstructionPlans.importConstructionPlans(exportXml(layout), moduleService, (x) => saved.push(x));
+
+		expect(saved).toEqual([layout]);
+	});
+
+	it('starts with the fixed headquarters building, like the plans of the game', () => {
+		const xml = exportXml({ name: 'hq', isHeadquarters: true, config: [{ moduleId: moduleA.id, count: 1 }] });
+		const [hq, module] = Array.from(
+			new DOMParser().parseFromString(xml, 'application/xml').querySelectorAll('entry')
+		);
+
+		expect(hq.getAttribute('macro')).toBe(PLAYER_HQ_MACRO);
+		expect(hq.getAttribute('fixed')).toBe('1');
+		expect(module.hasAttribute('fixed')).toBe(false);
+	});
+
+	it('names the file after the plan, without the characters Windows refuses', () => {
+		expect(ConstructionPlans.fileName('Food: A/B?')).toBe('Food_ A_B_.xml');
+	});
+});

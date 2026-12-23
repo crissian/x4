@@ -66,6 +66,46 @@ export class ConstructionPlans {
 		return { error, layouts };
 	}
 
+	/**
+	 * Writes a layout as a construction plan the game can import. The calculator does not know where the modules
+	 * go, so the entries have no offset nor predecessor: the game loads them all in the same spot.
+	 */
+	static exportConstructionPlan(layout: Layout, moduleService: Pick<ModuleService, 'getEntity'>): string {
+		const macros: string[] = [];
+		for (const { moduleId, count } of layout.config) {
+			const module = moduleId ? moduleService.getEntity(moduleId) : undefined;
+			if (module) {
+				macros.push(...Array<string>(Math.max(0, Math.floor(Number(count) || 0))).fill(module.macro));
+			}
+		}
+
+		const entries = macros.map((macro) => `macro="${ConstructionPlans.escape(macro)}"`);
+		if (layout.isHeadquarters) {
+			// the plans of the game start with the headquarters building, fixed in place
+			entries.unshift(`macro="${PLAYER_HQ_MACRO}" fixed="1"`);
+		}
+
+		const id = `player_${Math.floor(Date.now() / 1000)}`;
+		return [
+			'<?xml version="1.0" encoding="UTF-8"?>',
+			'<plans>',
+			`\t<plan id="${id}" name="${ConstructionPlans.escape(layout.name)}" description="">`,
+			...entries.map((entry, i) => `\t\t<entry index="${i + 1}" ${entry}/>`),
+			'\t</plan>',
+			'</plans>',
+			'',
+		].join('\n');
+	}
+
+	/** The file name of an exported plan, without the characters Windows refuses. */
+	static fileName(name: string): string {
+		return `${name.replace(/[\\/:*?"<>|]/g, '_')}.xml`;
+	}
+
+	private static escape(value: string): string {
+		return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+	}
+
 	private static toArray<T>(value: T | T[]): T[] {
 		if (value == null) {
 			return [];

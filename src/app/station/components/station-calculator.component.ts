@@ -19,6 +19,7 @@ import {
 	LucideFolderOpen,
 	LucideShare2,
 	LucideImport,
+	LucideDownload,
 } from '@lucide/angular';
 import { MessagesComponent } from '../../shared/components/messages.component';
 import { AppDialog } from '../../shared/components/modal/dialog';
@@ -28,6 +29,7 @@ import { ModuleService } from '../../shared/services/module.service';
 import { WareService } from '../../shared/services/ware.service';
 import { LayoutService } from '../services/layout-service';
 import { StationLayoutLink } from '../station-layout-link';
+import { ExportPlanComponent } from './export-plan.component';
 import { ImportPlanResultComponent } from './import-plan-result.component';
 import { ImportPlansComponent, ImportResult } from './import-plans.component';
 import { LoadLayoutComponent, LoadLayoutResult, LoadLayoutType } from './load-layout.component';
@@ -55,6 +57,7 @@ const EMPTY_ROW: ModuleRow = { moduleId: '', count: 1 };
 		LucideFolderOpen,
 		LucideShare2,
 		LucideImport,
+		LucideDownload,
 		FormField,
 		MessagesComponent,
 		ImportPlanResultComponent,
@@ -240,6 +243,15 @@ export default class StationCalculatorComponent {
 				this.importResult.set(result);
 			}
 		});
+	}
+
+	exportPlan() {
+		const data: Layout = {
+			name: this.layout()?.name ?? '',
+			isHeadquarters: this.settings().isHq,
+			config: this.rows(),
+		};
+		AppDialog.open(this.dialog, ExportPlanComponent, { data });
 	}
 
 	onSelectPlan(name: string) {

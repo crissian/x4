@@ -1,0 +1,30 @@
+<app-modal i18n-title="@@exportPlanTitle" title="Export Construction Plan">
+	<p i18n="@@exportPlanHint">Download the modules of this station as a construction plan for X4.</p>
+	<form class="mt-3" (submit)="$event.preventDefault(); exportPlan()">
+		<input
+			class="input"
+			i18n-aria-label="@@planName"
+			aria-label="Plan name"
+			i18n-placeholder="@@planName"
+			placeholder="Plan name"
+			[formField]="exportForm.name"
+		/>
+	</form>
+	<ul class="mt-3 list-inside list-disc text-xs text-fg-muted">
+		<li>
+			<ng-container i18n="@@exportPlanFolder">Place the file in the folder:</ng-container>
+			<span class="text-info italic"> Documents\Egosoft\X4\[12345678]\constructionplan</span>
+		</li>
+		<li i18n="@@exportPlanAssembly">
+			The plan has no module positions: the game loads all the modules in the same spot. Use "Shuffle Modules" in
+			the settings of the station editor to arrange them. If the game refuses them, turn on "Allow module overlap"
+			there.
+		</li>
+	</ul>
+	<ng-container footer>
+		<button type="button" class="btn btn-success" (click)="exportPlan()" [disabled]="exportForm().invalid()">
+			<svg lucideDownload /><span i18n="@@exportPlan">Export</span>
+		</button>
+		<button type="button" class="btn btn-secondary" (click)="dialogRef.close()" i18n="@@cancel">Cancel</button>
+	</ng-container>
+</app-modal>
