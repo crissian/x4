@@ -13,15 +13,12 @@
 			<span class="text-info italic">Documents\Egosoft\X4\[12345678]\constructionplan\[name].xml</span>
 		</li>
 	</ul>
-	<div class="mt-3 flex flex-wrap items-center gap-2">
-		<input #file type="file" accept=".xml,text/xml,application/xml" class="hidden" (change)="loadFile($event)" />
-		<button type="button" class="btn btn-info" (click)="file.click()">
-			<svg lucideUpload /><span i18n>Choose file</span>
-		</button>
+	<app-file-drop class="mt-3 block" accept=".xml,text/xml,application/xml" (files)="loadFile($event)">
+		<span class="font-medium text-fg-strong" i18n>Drop a construction plans file here or click to choose one</span>
 		@if (fileName(); as name) {
-			<span class="text-xs text-fg-muted">{{ name }}</span>
+			<span class="text-sm text-fg-muted">{{ name }}</span>
 		}
-	</div>
+	</app-file-drop>
 	<textarea
 		class="input mt-2 font-mono text-xs"
 		rows="10"
