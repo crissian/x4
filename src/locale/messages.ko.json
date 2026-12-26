@@ -682,6 +682,7 @@
     "2269073296993820107": "모듈 자동 채우기",
     "resources": "자원",
     "amountPerHour": "시간당",
+    "7147365902089441023": "{$module} 추가",
     "atEfficiency": " (효율 {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG})",
     "atCapacity": " (수용률 {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG})",
     "stationCosts": "스테이션 비용",

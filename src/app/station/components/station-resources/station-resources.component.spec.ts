@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Ware } from '../../../shared/services/model/model';
+import { ModuleService } from '../../../shared/services/module.service';
 import { WareService } from '../../../shared/services/ware.service';
 import { StationCalculatorModel } from '../station-calculator.model';
 import { StationResourcesComponent } from './station-resources.component';
@@ -70,6 +71,20 @@ describe('station resources', () => {
 		expect(fixture.componentInstance.expanded()).toEqual({});
 		element.querySelector<HTMLElement>('tbody td.text-right')!.click();
 		expect(fixture.componentInstance.expanded()).toEqual({ hullparts: true });
+	});
+
+	it('offers the module of a missing ware without expanding the row', () => {
+		render(-AMOUNT);
+		expect(element.querySelector('button')).toBeNull();
+
+		const module = TestBed.inject(ModuleService).getModuleByWare('hullparts')!;
+		const added = vi.fn();
+		fixture.componentInstance.addModule.subscribe(added);
+		fixture.componentRef.setInput('producers', new Map([['hullparts', module]]));
+		fixture.detectChanges();
+		element.querySelector('button')!.click();
+		expect(added).toHaveBeenCalledExactlyOnceWith(module);
+		expect(fixture.componentInstance.expanded()).toEqual({});
 	});
 
 	it('shows the card after a short hover', () => {

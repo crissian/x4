@@ -682,6 +682,7 @@
     "2269073296993820107": "Automaticky doplnit moduly",
     "resources": "Surovina",
     "amountPerHour": "Za hodinu",
+    "7147365902089441023": "Přidat {$module}",
     "atEfficiency": " při {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG} efektivitě",
     "atCapacity": " při {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG} obsazenosti",
     "stationCosts": "Náklady stanice",

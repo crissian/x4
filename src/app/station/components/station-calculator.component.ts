@@ -26,6 +26,7 @@ import { MessagesComponent } from '../../shared/components/messages.component';
 import { AppDialog } from '../../shared/components/modal/dialog';
 import { Message, MessageType } from '../../shared/services/message';
 import { Layout, ModuleConfig } from '../../shared/services/module-config';
+import { StationModule } from '../../shared/services/model/model';
 import { ModuleService } from '../../shared/services/module.service';
 import { WareService } from '../../shared/services/ware.service';
 import { LayoutService } from '../services/layout-service';
@@ -37,6 +38,7 @@ import { ImportPlansComponent, ImportResult } from './import-plans.component';
 import { LoadLayoutComponent, LoadLayoutResult, LoadLayoutType } from './load-layout.component';
 import { SaveLayoutComponent } from './save-layout.component';
 import { ShareLayoutComponent } from './share-layout.component';
+import { StationAutofill } from './station-autofill';
 import {
 	DEFAULT_STATION_SETTINGS,
 	ModuleRow,
@@ -161,6 +163,11 @@ export default class StationCalculatorComponent {
 		return ResourceCalculator.calculate(this.modules(), settings.sunlight, this.partialWorkforce(), settings.isHq);
 	});
 
+	/** The modules that make the wares the station is short of, by ware id. */
+	protected readonly producers = computed(() =>
+		StationAutofill.producers(this.moduleService, this.modules(), this.resources(), this.settings().sunlight)
+	);
+
 	constructor() {
 		// keep the layout for when the user comes back to the page
 		effect(() =>
@@ -179,6 +186,11 @@ export default class StationCalculatorComponent {
 				field.value.set(partialWorkforce);
 			}
 		});
+	}
+
+	/** Adds one of a module that makes a missing ware. */
+	protected addModule(module: StationModule) {
+		this.rows.update((rows) => StationAutofill.add(rows, module.id, 1));
 	}
 
 	shareLayout() {

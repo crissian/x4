@@ -3,7 +3,7 @@ import type { StationModule } from '../../shared/services/model/model';
 import { ModuleService } from '../../shared/services/module.service';
 import { WareService } from '../../shared/services/ware.service';
 import { StationAutofill } from './station-autofill';
-import { ResourceCalculator, StationModuleModel } from './station-calculator.model';
+import { ModuleRow, ResourceCalculator, StationModuleModel } from './station-calculator.model';
 
 const HULL_PARTS = 'module_gen_prod_hullparts_01';
 const wares = new WareService();
@@ -58,6 +58,30 @@ describe('station autofill', () => {
 	it('adds no solar modules without sunlight', () => {
 		const rows = StationAutofill.fill(wares, modules, [{ moduleId: HULL_PARTS, count: 2 }], 0, 0);
 		expect(rows.find((x) => made(x.moduleId) === 'energycells')).toBeUndefined();
+	});
+
+	it('offers a module for the short wares that have one', () => {
+		const offered = (rows: ModuleRow[], sunlight = 100) => {
+			const models = rows.map((x) => new StationModuleModel(wares, modules, x.moduleId, x.count));
+			const resources = ResourceCalculator.calculate(models, sunlight, 0);
+			return StationAutofill.producers(modules, models, resources, sunlight);
+		};
+		const hullParts = { moduleId: HULL_PARTS, count: 1 };
+		expect([...offered([hullParts]).keys()].sort()).toEqual(['energycells', 'graphene', 'refinedmetals']);
+		expect(offered([hullParts], 0).has('energycells')).toBe(false);
+
+		// mined wares have no module
+		const graphene = offered([hullParts]).get('graphene')!;
+		const withGraphene = offered([hullParts, { moduleId: graphene.id, count: 1 }]);
+		expect(withGraphene.has('graphene')).toBe(false);
+		expect(withGraphene.has('methane')).toBe(false);
+
+		// a habitat picks the modules of its race
+		const terran = modules.getEntities().find((x) => x.type === 'Habitation' && x.makerRace?.id === 'terran')!;
+		const byRace = offered([hullParts, { moduleId: terran.id, count: 1 }]);
+		expect(byRace.get('energycells')).toBe(
+			modules.getModuleByWare('energycells', 'terran') ?? modules.getModuleByWare('energycells')
+		);
 	});
 
 	it('stops when the module of a short ware has no usable production', () => {

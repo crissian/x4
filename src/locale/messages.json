@@ -1197,6 +1197,7 @@
     "volumeEach": "{$INTERPOLATION} m³ each",
     "atEfficiency": " at {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG} efficiency",
     "atCapacity": " at {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG} capacity",
+    "7147365902089441023": "Add {$module}",
     "1032539711043211945": "Transport",
     "434404492084234684": "Volume",
     "8888491308706722034": "Flow",

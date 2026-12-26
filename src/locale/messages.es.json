@@ -682,6 +682,7 @@
     "2269073296993820107": "Autocompletar módulos",
     "resources": "Recurso",
     "amountPerHour": "Por hora",
+    "7147365902089441023": "Añadir {$module}",
     "atEfficiency": " al {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG} de eficiencia",
     "atCapacity": " al {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG} de capacidad",
     "stationCosts": "Costes de la estación",

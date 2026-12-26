@@ -682,6 +682,7 @@
     "2269073296993820107": "自动填充模块",
     "resources": "资源",
     "amountPerHour": "每小时",
+    "7147365902089441023": "添加{$module}",
     "atEfficiency": " (效率 {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG})",
     "atCapacity": " (容量 {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG})",
     "stationCosts": "空间站成本",

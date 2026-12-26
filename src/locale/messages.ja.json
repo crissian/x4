@@ -682,6 +682,7 @@
     "2269073296993820107": "モジュールを自動追加",
     "resources": "資源",
     "amountPerHour": "毎時",
+    "7147365902089441023": "{$module} を追加",
     "atEfficiency": " (効率 {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG})",
     "atCapacity": " (収容率 {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG})",
     "stationCosts": "ステーションの費用",

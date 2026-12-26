@@ -60,7 +60,11 @@
 						its inputs. Or Load a saved layout, or Import construction plans from your game.
 					</p>
 				}
-				<app-station-resources [resources]="resources()" />
+				<app-station-resources
+					[resources]="resources()"
+					[producers]="producers()"
+					(addModule)="addModule($event)"
+				/>
 			</section>
 			<section>
 				<h6 i18n>Station Summary</h6>

@@ -682,6 +682,7 @@
     "2269073296993820107": "Module automatisch ergänzen",
     "resources": "Ressource",
     "amountPerHour": "Pro Stunde",
+    "7147365902089441023": "{$module} hinzufügen",
     "atEfficiency": " bei {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG} Effizienz",
     "atCapacity": " bei {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG} Auslastung",
     "stationCosts": "Stationskosten",
