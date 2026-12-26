@@ -10,6 +10,7 @@ import { ToneDotComponent } from '../tone-dot/tone-dot.component';
 import type { GridCell, GridColumn, GridGroup, SortState } from './grid-column';
 import { GridCsv } from './grid-csv';
 import { GridValues, PreparedRow } from './grid-values';
+import { GridViewState } from './grid-view-state';
 import {
 	LucideArrowUpNarrowWide,
 	LucideArrowDownWideNarrow,
@@ -67,6 +68,8 @@ export class DataGridComponent<T> {
 	 * the page size.
 	 */
 	readonly storageKey = input<string>();
+	/** With a `storageKey`, comes back with the filters, sorting and page it was left with in this tab. */
+	readonly keepView = input(false);
 	/** Templates rendering the cells of some columns, by column key, in place of their text; filters and sorts still
 	 * use the column's value. */
 	readonly cells = input<Readonly<Record<string, TemplateRef<GridCell<T>>>>>({});
@@ -74,6 +77,13 @@ export class DataGridComponent<T> {
 	readonly rowClick = output<T>();
 	/** Offers an Export CSV button; the file is named after it and the day. */
 	readonly exportName = input<string>();
+
+	private readonly viewKey = computed(() => (this.keepView() ? this.storageKey() : undefined));
+	/** The view the grid was left with, if any. */
+	private readonly savedView = computed(() => {
+		const key = this.viewKey();
+		return key ? GridViewState.read(key, this.columns()) : null;
+	});
 
 	private readonly hintPrefix = GridGroups.nextPrefix();
 
@@ -121,13 +131,13 @@ export class DataGridComponent<T> {
 
 	/** Filter values per column key, edited through a signal form. */
 	readonly filterModel = linkedSignal<Record<string, string>>(() =>
-		Object.fromEntries(this.columns().map((c) => [c.key, '']))
+		Object.fromEntries(this.columns().map((c) => [c.key, this.savedView()?.filters[c.key] ?? '']))
 	);
 	readonly filterForm = form(this.filterModel);
 
 	readonly sorts = linkedSignal<SortState[]>(() => {
 		const sort = this.sort();
-		return sort ? [sort] : [];
+		return this.savedView()?.sorts ?? (sort ? [sort] : []);
 	});
 	/** Sorts on the visible columns only, so hiding a column drops its sort. */
 	private readonly activeSorts = computed(() => {
@@ -198,10 +208,10 @@ export class DataGridComponent<T> {
 
 	readonly pageCount = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.pageSize())));
 
-	/** Current page, reset whenever filters, sorting or page size change. */
-	readonly page = linkedSignal({
+	/** Current page, starting at the saved one and reset whenever filters, sorting or page size change. */
+	readonly page = linkedSignal<unknown[], number>({
 		source: () => [this.filterModel(), this.activeSorts(), this.pageSize()],
-		computation: () => 0,
+		computation: (_, previous) => (previous ? 0 : (this.savedView()?.page ?? 0)),
 	});
 
 	readonly visibleRows = computed(() => {
@@ -219,6 +229,13 @@ export class DataGridComponent<T> {
 			const shown = this.visibleColumns().map((c) => c.key);
 			if (key) {
 				untracked(() => GridColumnPrefs.write(key, columns, shown));
+			}
+		});
+
+		effect(() => {
+			const key = this.viewKey();
+			if (key) {
+				GridViewState.write(key, { filters: this.filterModel(), sorts: this.sorts(), page: this.page() });
 			}
 		});
 
