@@ -682,6 +682,7 @@
     "2269073296993820107": "Automatycznie dodaj moduły",
     "resources": "Surowiec",
     "amountPerHour": "Na godzinę",
+    "7147365902089441023": "Dodaj {$module}",
     "atEfficiency": " przy {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG} wydajności",
     "atCapacity": " przy {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG} obłożenia",
     "stationCosts": "Koszty stacji",

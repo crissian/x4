@@ -242,6 +242,34 @@ describe('station calculator', () => {
 		);
 	});
 
+	it('adds one module of a missing ware from its button', async () => {
+		TestBed.configureTestingModule({ providers: [provideRouter([])] });
+		const fixture = TestBed.createComponent(StationCalculatorComponent);
+		fixture.componentRef.setInput('l', share([{ module: HULL_PARTS, count: 60 }]));
+		await fixture.whenStable();
+
+		const graphene = TestBed.inject(ModuleService).getModuleByWare('graphene')!;
+		const element = fixture.nativeElement as HTMLElement;
+		const button = () =>
+			element.querySelector<HTMLButtonElement>(`app-station-resources button[aria-label="Add ${graphene.name}"]`);
+		button()!.click();
+		await fixture.whenStable();
+		expect(fixture.componentInstance.rows()).toMatchObject([
+			{ moduleId: HULL_PARTS, count: 60 },
+			{ moduleId: graphene.id, count: 1 },
+		]);
+
+		// still short: the listed module counts up
+		button()!.click();
+		await fixture.whenStable();
+		expect(fixture.componentInstance.rows()[1]).toMatchObject({ moduleId: graphene.id, count: 2 });
+
+		// until the station makes enough
+		fixture.componentInstance.rows.update(([hullParts, row]) => [hullParts, { ...row, count: 500 }]);
+		await fixture.whenStable();
+		expect(button()).toBeNull();
+	});
+
 	describe('blueprints of the active save', () => {
 		async function setup(data: Record<string, unknown> | undefined, moduleIds: string[]) {
 			const active = signal(data ? { id: 'x', data } : null);
@@ -265,13 +293,13 @@ describe('station calculator', () => {
 
 		it('counts each missing blueprint once', async () => {
 			const element = await setup({ blueprints: [] }, [HULL_PARTS, HABITAT, HABITAT]);
-			expect(element.textContent).toContain('Blueprints you don\'t own: 2');
+			expect(element.textContent).toContain("Blueprints you don't own: 2");
 		});
 
 		it('marks nothing without a save', async () => {
 			const element = await setup(undefined, [HULL_PARTS]);
 			expect(marks(element)).toEqual([false]);
-			expect(element.textContent).not.toContain('Blueprints you don\'t own');
+			expect(element.textContent).not.toContain("Blueprints you don't own");
 		});
 	});
 
@@ -300,7 +328,10 @@ describe('station calculator', () => {
 		};
 		const calculator = () => harness.routeDebugElement!.componentInstance as StationCalculatorComponent;
 		/** The rows without the keys the form tags them with. */
-		const rowsShown = () => calculator().rows().map(({ moduleId, count }) => ({ moduleId, count }));
+		const rowsShown = () =>
+			calculator()
+				.rows()
+				.map(({ moduleId, count }) => ({ moduleId, count }));
 		const edit = async () => {
 			calculator().rows.set(EDITED.map((x) => ({ ...x })));
 			await harness.fixture.whenStable();

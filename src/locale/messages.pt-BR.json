@@ -682,6 +682,7 @@
     "2269073296993820107": "Preencher módulos automaticamente",
     "resources": "Recurso",
     "amountPerHour": "Por hora",
+    "7147365902089441023": "Adicionar {$module}",
     "atEfficiency": " a {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG} de eficiência",
     "atCapacity": " a {$START_TAG_STRONG}{$INTERPOLATION}%{$CLOSE_TAG_STRONG} de capacidade",
     "stationCosts": "Custos da estação",

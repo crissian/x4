@@ -16,8 +16,23 @@
 				(click)="toggleExpanded(item)"
 			>
 				<td>
-					@if (isExpanded) {<svg lucideChevronsUp class="mr-1" />} @else {<svg lucideChevronsDown class="mr-1" />}
+					@if (isExpanded) {
+						<svg lucideChevronsUp class="mr-1" />
+					} @else {
+						<svg lucideChevronsDown class="mr-1" />
+					}
 					<app-station-ware-link [ware]="item.ware" [amount]="item.amount" />
+					@if (producers().get(item.ware.id); as module) {
+						<button
+							type="button"
+							class="ml-2 cursor-pointer text-fg-muted hover:text-success"
+							[title]="addLabel(module)"
+							[attr.aria-label]="addLabel(module)"
+							(click)="addModule.emit(module); $event.stopPropagation()"
+						>
+							<svg lucideSquarePlus />
+						</button>
+					}
 				</td>
 				<td class="text-right">{{ item.amount | number: '1.0-0' }}</td>
 			</tr>
@@ -37,12 +52,14 @@
 							<strong>{{ moduleRes.count }}</strong> x <strong>{{ moduleRes.name }}</strong>
 							@if (moduleRes.total > 0) {
 								<ng-container i18n="@@atEfficiency"
-									>&nbsp;at&nbsp;<strong>{{ moduleRes.efficiency | number: '1.0-0' }}%</strong>&nbsp;efficiency</ng-container
+									>&nbsp;at&nbsp;<strong>{{ moduleRes.efficiency | number: '1.0-0' }}%</strong
+									>&nbsp;efficiency</ng-container
 								>
 							}
 							@if (moduleRes.type === 'Habitation') {
 								<ng-container i18n="@@atCapacity"
-									>&nbsp;at&nbsp;<strong>{{ moduleRes.efficiency | number: '1.0-0' }}%</strong>&nbsp;capacity</ng-container
+									>&nbsp;at&nbsp;<strong>{{ moduleRes.efficiency | number: '1.0-0' }}%</strong
+									>&nbsp;capacity</ng-container
 								>
 							}
 						</td>
