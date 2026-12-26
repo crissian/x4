@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, Type, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -101,11 +101,20 @@ class ExportHostComponent {
 	];
 }
 
-describe('DataGridComponent', () => {
-	beforeEach(() => localStorage.clear());
+@Component({
+	imports: [DataGridComponent],
+	template: `<app-data-grid [data]="rows" [columns]="columns" storageKey="kept" [keepView]="true" />`,
+})
+class KeptHostComponent extends HostComponent {}
 
-	async function setup() {
-		const fixture = TestBed.createComponent(HostComponent);
+describe('DataGridComponent', () => {
+	beforeEach(() => {
+		localStorage.clear();
+		sessionStorage.clear();
+	});
+
+	async function setup(host: Type<HostComponent> = HostComponent) {
+		const fixture = TestBed.createComponent(host);
 		await fixture.whenStable();
 		const element: HTMLElement = fixture.nativeElement;
 		const stable = () => fixture.whenStable();
@@ -228,6 +237,35 @@ describe('DataGridComponent', () => {
 		const { firstColumn } = await setup();
 		expect(firstColumn().length).toBe(25);
 		expect(localStorage.getItem('grid-page-size:test')).toBe('30');
+	});
+
+	it('comes back with the filters, sorting and page it was left with', async () => {
+		const first = await setup(KeptHostComponent);
+		await first.set('select:not([aria-label])', '10');
+		await first.set('select[aria-label="Filter Size"]', 'large');
+		await first.click(first.headerCells()[2]);
+		await first.click(first.headerCells()[2]);
+		await first.click(first.element.querySelector('button[aria-label="Next page"]')!);
+		expect(first.firstColumn()).toEqual(['Item 5', 'Item 3', 'Item 1']);
+		first.fixture.destroy();
+
+		const second = await setup(KeptHostComponent);
+		expect(second.firstColumn()).toEqual(['Item 5', 'Item 3', 'Item 1']);
+		expect(second.element.querySelector<HTMLSelectElement>('select[aria-label="Filter Size"]')!.value).toBe(
+			'large'
+		);
+
+		// a new filter starts at the first page again
+		await second.set('select[aria-label="Filter Size"]', '');
+		expect(second.firstColumn()[0]).toBe('Item 25');
+	});
+
+	it('starts afresh without keepView', async () => {
+		const first = await setup();
+		await first.set('select[aria-label="Filter Size"]', 'large');
+		first.fixture.destroy();
+		expect((await setup()).footer()).toBe('Count: 25');
+		expect(sessionStorage.length).toBe(0);
 	});
 
 	it('remembers the chosen columns', async () => {
