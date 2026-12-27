@@ -1,0 +1,45 @@
+/* The colour gets stronger the further the reputation is from 0. */
+.relation {
+	--tone: transparent;
+	--strength: 0.7;
+	background: color-mix(in oklab, var(--tone) calc(var(--strength) * 45%), transparent);
+}
+.relation[data-tone='hostile'] {
+	--tone: var(--app-danger);
+}
+.relation[data-tone='friendly'] {
+	--tone: var(--app-success);
+}
+.swatch {
+	width: 1rem;
+	height: 1rem;
+	border: 1px solid var(--app-line-strong);
+	border-radius: 0.25rem;
+}
+td,
+th {
+	padding: 0.25rem 0.375rem;
+	border: 1px solid var(--app-line);
+	white-space: nowrap;
+}
+td {
+	min-width: 2.75rem;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+/* the faction itself */
+td:not([data-tone]) {
+	background: var(--app-surface-2);
+}
+/* the names stay in view while the grid scrolls sideways */
+th[scope='row'],
+.corner {
+	position: sticky;
+	left: 0;
+	background: var(--app-surface);
+	text-align: left;
+	font-weight: normal;
+}
+tr:hover > th[scope='row'] {
+	background: var(--app-surface-2);
+}

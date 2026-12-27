@@ -201,6 +201,15 @@ export const appRoutes: Routes = [
 		title: `${BASE_TITLE} - ${$localize`Faction Forces`}`,
 	},
 	{
+		path: 'faction-relations',
+		loadComponent: () =>
+			GameText.withTexts(
+				[...TEXTS.base],
+				() => import('./faction-relations/components/faction-relations-page.component')
+			),
+		title: `${BASE_TITLE} - ${$localize`Faction Relations`}`,
+	},
+	{
 		path: 'wrecks',
 		loadComponent: () =>
 			GameText.withTexts(

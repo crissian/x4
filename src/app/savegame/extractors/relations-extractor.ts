@@ -1,6 +1,7 @@
 import { XmlExtractor } from '../../core/xml/xml-extractor';
 import { XmlAttributes } from '../../core/xml/xml-stream-scanner';
 import { SaveRelations } from '../map/save-map-model';
+import { RelationSums } from './relation-sums';
 
 const PLAYER_FACTION = 'player';
 
@@ -9,8 +10,7 @@ export class RelationsExtractor implements XmlExtractor<SaveRelations> {
 	/** The key of the extracted data in the save's data. */
 	static readonly KEY = 'relations';
 	readonly key = RelationsExtractor.KEY;
-	private readonly base: SaveRelations = {};
-	private readonly boost: SaveRelations = {};
+	private readonly sums = new RelationSums();
 	private inPlayer = false;
 	private finished = false;
 
@@ -19,20 +19,9 @@ export class RelationsExtractor implements XmlExtractor<SaveRelations> {
 			this.inPlayer = path[3] === 'faction' && attrs()['id'] === PLAYER_FACTION;
 			return;
 		}
-		if (!this.inPlayer || path.length !== 6 || path[4] !== 'relations') {
-			return;
+		if (this.inPlayer && path.length === 6 && path[4] === 'relations') {
+			this.sums.add(name, attrs);
 		}
-		if (name !== 'relation' && name !== 'booster') {
-			return;
-		}
-		const a = attrs();
-		const faction = a['faction'];
-		const value = Number(a['relation']);
-		if (!faction || !Number.isFinite(value)) {
-			return;
-		}
-		const target = name === 'relation' ? this.base : this.boost;
-		target[faction] = (target[faction] ?? 0) + value;
 	}
 
 	close(name: string, path: readonly string[]): void {
@@ -47,11 +36,6 @@ export class RelationsExtractor implements XmlExtractor<SaveRelations> {
 	}
 
 	result(): SaveRelations {
-		const result: SaveRelations = {};
-		for (const faction of new Set([...Object.keys(this.base), ...Object.keys(this.boost)])) {
-			const sum = (this.base[faction] ?? 0) + (this.boost[faction] ?? 0);
-			result[faction] = Math.max(-1, Math.min(1, sum));
-		}
-		return result;
+		return this.sums.result();
 	}
 }

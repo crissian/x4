@@ -6,6 +6,7 @@ import { DiplomacyExtractor } from './extractors/diplomacy-extractor';
 import { EmpireExtractor } from './extractors/empire-extractor';
 import { ForcesExtractor } from './extractors/forces-extractor';
 import { TerraformingExtractor } from './extractors/terraforming-extractor';
+import { FactionRelationsExtractor } from './extractors/faction-relations-extractor';
 import { InfoExtractor } from './extractors/info-extractor';
 import { MapExtractor } from './extractors/map-extractor';
 import { LicencesExtractor } from './extractors/licences-extractor';
@@ -61,6 +62,7 @@ export class SavegameReader {
 			new InfoExtractor(),
 			new MapExtractor(),
 			new RelationsExtractor(),
+			new FactionRelationsExtractor(),
 			new LicencesExtractor(),
 			new BlueprintsExtractor(),
 			new RepresentativesExtractor(),

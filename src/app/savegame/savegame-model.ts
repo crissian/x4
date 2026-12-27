@@ -1,4 +1,4 @@
-export const SAVEGAME_SCHEMA_VERSION = 14;
+export const SAVEGAME_SCHEMA_VERSION = 15;
 
 export interface SavegameExtension {
 	id: string;

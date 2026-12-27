@@ -5,6 +5,7 @@ import { SectorService } from '../shared/services/universe.service';
 import { BlueprintsExtractor } from './extractors/blueprints-extractor';
 import { DiplomacyExtractor, type SaveDiplomacy } from './extractors/diplomacy-extractor';
 import { EmpireExtractor } from './extractors/empire-extractor';
+import { FactionRelationsExtractor } from './extractors/faction-relations-extractor';
 import { ForcesExtractor } from './extractors/forces-extractor';
 import { LicencesExtractor } from './extractors/licences-extractor';
 import { LogExtractor } from './extractors/log-extractor';
@@ -17,6 +18,7 @@ import { SaveTerraforming, TerraformingExtractor } from './extractors/terraformi
 import { SaveVaults, VaultsExtractor } from './extractors/vaults-extractor';
 import type {
 	SaveBlueprints,
+	SaveFactionRelations,
 	SaveLicences,
 	SaveMap,
 	SaveRelations,
@@ -44,6 +46,8 @@ export class ActiveSave {
 	readonly save = this.savegames.active;
 	readonly map = this.data<SaveMap>(MapExtractor.KEY);
 	readonly relations = this.data<SaveRelations>(RelationsExtractor.KEY);
+	/** The relations between all factions; undefined for a save read before they were. */
+	readonly factionRelations = this.data<SaveFactionRelations>(FactionRelationsExtractor.KEY);
 	readonly licences = this.data<SaveLicences>(LicencesExtractor.KEY);
 	readonly blueprints = this.data<SaveBlueprints>(BlueprintsExtractor.KEY);
 	readonly representatives = this.data<SaveRepresentatives>(RepresentativesExtractor.KEY);

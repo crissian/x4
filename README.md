@@ -36,6 +36,7 @@ and runs entirely in the browser.
   their stalled production lines wait for.
 - **Blueprints**: which blueprints you own, and where to buy or earn the rest.
 - **Event Log**: your save's logbook, with losses and other events.
+- **Faction Relations**: how every faction stands with every other, and which of your partners are in conflict.
 
 ### Languages
 
