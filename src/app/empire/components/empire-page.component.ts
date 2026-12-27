@@ -12,14 +12,16 @@ import { EmpireBalanceComponent } from './empire-balance.component';
 import { EmpireFiltersComponent } from './empire-filters.component';
 import { EmpireShipsComponent } from './empire-ships.component';
 import { EmpireStationsComponent } from './empire-stations.component';
+import { EmpireThreatsComponent } from './empire-threats.component';
 
-/** Everything the player owns in the active save: summary tiles, then their ships and stations in tabs. */
+/** Everything the player owns in the active save: summary tiles, then their ships, stations and the threats to them in tabs. */
 @Component({
 	imports: [
 		EmpireBalanceComponent,
 		EmpireFiltersComponent,
 		EmpireShipsComponent,
 		EmpireStationsComponent,
+		EmpireThreatsComponent,
 		LucideMap,
 		RouterLink,
 		SavePageComponent,
@@ -37,6 +39,11 @@ export default class EmpirePageComponent {
 		{ id: 'ships', label: $localize`:empire tab:Ships`, count: this.store.filteredShips().length },
 		{ id: 'stations', label: $localize`:empire tab:Stations`, count: this.store.filteredStations().length },
 		{ id: 'balance', label: $localize`:empire tab:Production balance`, count: this.store.filteredBalance().length },
+		{
+			id: 'threats',
+			label: $localize`:empire tab:Threats`,
+			count: this.store.threatStatus() === 'ready' ? this.store.filteredThreats().length : undefined,
+		},
 	]);
 
 	/** The ship counts by size, e.g. "Large 3 · Small 12". */

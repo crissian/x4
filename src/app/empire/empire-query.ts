@@ -2,8 +2,9 @@ import type { ParamMap, Params } from '@angular/router';
 import { QueryParams } from '../shared/services/query-params';
 import type { EmpireBalanceRow } from './empire-balance';
 import type { EmpireShipRow, EmpireStationRow } from './empire-model';
+import type { EmpireThreatRow } from './empire-threats';
 
-export type EmpireTab = 'ships' | 'stations' | 'balance';
+export type EmpireTab = 'ships' | 'stations' | 'balance' | 'threats';
 
 /** The filter form of the empire page. */
 export interface EmpireModel {
@@ -26,7 +27,7 @@ export interface EmpireState {
 
 /** Reads the empire page's tab and filters from the URL query params, writes them back, and applies the filters. */
 export class EmpireQuery {
-	static readonly TABS: readonly EmpireTab[] = ['ships', 'stations', 'balance'];
+	static readonly TABS: readonly EmpireTab[] = ['ships', 'stations', 'balance', 'threats'];
 	static readonly DEFAULTS: Readonly<EmpireModel> = { search: '', sector: '', size: '', role: '', station: '' };
 
 	static read(params: ParamMap): EmpireState {
@@ -76,6 +77,19 @@ export class EmpireQuery {
 	static balance(rows: readonly EmpireBalanceRow[], model: EmpireModel): EmpireBalanceRow[] {
 		const search = model.search.trim().toLowerCase();
 		return search ? rows.filter((x) => x.name.toLowerCase().includes(search)) : [...rows];
+	}
+
+	/** Threats in the sector or to a station there, whose sector, faction or stations have the search text. */
+	static threats(rows: readonly EmpireThreatRow[], model: EmpireModel): EmpireThreatRow[] {
+		const search = model.search.trim().toLowerCase();
+		return rows.filter(
+			(x) =>
+				(!model.sector || x.sector === model.sector || x.stations.some((s) => s.sector === model.sector)) &&
+				(!search ||
+					[x.sectorName, x.faction.name, ...x.stations.map((s) => s.name)].some((text) =>
+						text.toLowerCase().includes(search)
+					))
+		);
 	}
 
 	static stations(rows: readonly EmpireStationRow[], model: EmpireModel): EmpireStationRow[] {

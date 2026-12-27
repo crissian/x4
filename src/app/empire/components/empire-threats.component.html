@@ -1,0 +1,34 @@
+@switch (store.threatStatus()) {
+	@case ('ready') {
+		<p class="mb-2 text-sm text-fg-muted" i18n>
+			Hostile warships at save time, in the sectors where you have stations and in the sectors next to them. A
+			faction is hostile at a reputation of -10 or lower. Strength counts a small ship as 1, a medium one as 3, a
+			large one as 10 and an extra large one as 30.
+		</p>
+		<label class="mb-2 flex w-fit items-center gap-2 text-sm">
+			<input id="empire-threats-discovered" type="checkbox" [formField]="store.discoveredOnlyForm" />
+			<ng-container i18n>Only sectors you have discovered</ng-container>
+		</label>
+		@if (store.threats().length) {
+			<app-data-grid
+				exportName="empire-threats"
+				[data]="store.filteredThreats()"
+				[columns]="columns"
+				[cells]="{ sectorName: sectorCell, faction: factionCell }"
+				[trackBy]="trackBy"
+				[compact]="true"
+				storageKey="empire-threats"
+			/>
+		} @else {
+			<p class="text-fg-muted" i18n>No hostile warships near your stations.</p>
+		}
+	}
+	@case ('loading') {
+		<p class="text-fg-muted" role="status" i18n>Loading save…</p>
+	}
+	@default {
+		<p><a routerLink="/saves" i18n>Reload this save to see the threats to your stations</a></p>
+	}
+}
+<ng-template #sectorCell let-row><app-sector-map-link [sector]="row.sector" [name]="row.sectorName" /></ng-template>
+<ng-template #factionCell let-row><app-faction-label [faction]="row.faction" /></ng-template>

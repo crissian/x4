@@ -32,8 +32,8 @@ and runs entirely in the browser.
 - **Savegames**: drop an `.xml.gz` or `.xml` save to load it. Saves are parsed in a web worker and stay in your
   browser; nothing is uploaded. On Windows they are in `Documents\Egosoft\X4\<id>\save\` (sometimes under
   `OneDrive\Documents\...`).
-- **Empire**: your ships, stations, fleets and their orders, with the production balance of your stations and what
-  their stalled production lines wait for.
+- **Empire**: your ships, stations, fleets and their orders, with the production balance of your stations, what
+  their stalled production lines wait for, and the hostile warships near them.
 - **Blueprints**: which blueprints you own, and where to buy or earn the rest.
 - **Event Log**: your save's logbook, with losses and other events.
 - **Faction Relations**: how every faction stands with every other, and which of your partners are in conflict.

@@ -2,7 +2,8 @@ import { convertToParamMap } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import type { EmpireBalanceRow } from './empire-balance';
 import type { EmpireShipRow, EmpireStationRow } from './empire-model';
-import { EmpireQuery } from './empire-query';
+import { EmpireModel, EmpireQuery } from './empire-query';
+import type { EmpireThreatRow } from './empire-threats';
 
 describe('EmpireQuery', () => {
 	it('reads the tab and filters and writes them back without the defaults', () => {
@@ -32,6 +33,33 @@ describe('EmpireQuery', () => {
 			role: null,
 			station: null,
 		});
+	});
+
+	it('filters threats by their sector or the sector of a station near them, and by text', () => {
+		const threats = [
+			{
+				id: 'a',
+				sector: 's1',
+				sectorName: 'Argon Prime',
+				faction: { id: 'xenon', name: 'Xenon' },
+				stations: [{ name: 'Wharf', sector: 's2', jumps: 1 }],
+			},
+			{
+				id: 'b',
+				sector: 's3',
+				sectorName: 'Black Hole Sun',
+				faction: { id: 'khaak', name: "Kha'ak" },
+				stations: [{ name: 'Refinery', sector: 's3', jumps: 0 }],
+			},
+		] as EmpireThreatRow[];
+		const ids = (model: Partial<EmpireModel>) =>
+			EmpireQuery.threats(threats, { ...EmpireQuery.DEFAULTS, ...model }).map((x) => x.id);
+		expect(ids({})).toEqual(['a', 'b']);
+		expect(ids({ sector: 's1' })).toEqual(['a']);
+		expect(ids({ sector: 's2' })).toEqual(['a']);
+		expect(ids({ search: 'xenon' })).toEqual(['a']);
+		expect(ids({ search: 'refin' })).toEqual(['b']);
+		expect(ids({ search: 'black' })).toEqual(['b']);
 	});
 
 	it('filters ships by sector, size, role and text, and stations by sector and text', () => {

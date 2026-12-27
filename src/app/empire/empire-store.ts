@@ -6,25 +6,31 @@ import { GameTextRef } from '../core/game-text-ref';
 import { StationFlowCalculator } from '../economy/station-flow-calculator';
 import { WareClasses } from '../economy/ware-classes';
 import { QueryParamSync } from '../core/router/query-param-sync';
+import { LocalStorage } from '../core/services/local-storage';
+import { SectorGraph } from '../economy/sector-graph';
 import { SaveStationNames } from '../map/save/save-station-names';
 import { ActiveSave } from '../savegame/active-save';
 import { FleetAssignments } from '../shared/services/data/fleet-assignments-data';
 import { GameTexts } from '../shared/services/data/game-texts-data';
 import { ShipOrders } from '../shared/services/data/ship-orders-data';
+import { ShipPurpose } from '../shared/services/data/ship-purpose-data';
+import { FactionService } from '../shared/services/faction.service';
 import { ModuleService } from '../shared/services/module.service';
 import { ShipListService } from '../shared/services/ship-list.service';
 import { SectorService } from '../shared/services/universe.service';
 import { WareService } from '../shared/services/ware.service';
+import { TradeRouteFinder } from '../trade/trade-route-finder';
 import { EmpireBalance, type EmpireBalanceRow } from './empire-balance';
 import type { EmpireShipRow, EmpireStationRow, EmpireSummary } from './empire-model';
 import { EmpireModel, EmpireQuery, EmpireTab } from './empire-query';
 import { EmpireShips } from './empire-ships';
 import { EmpireStations } from './empire-stations';
+import { EmpireThreats, type EmpireThreatRow } from './empire-threats';
 import { OwnStationLayouts } from './own-station-layout';
 
 /**
  * State of the empire page: the player's ships (in fleet order) and stations of the active save, the summary
- * tiles, the production balance of the stations and the filters (a signal form kept in the URL query params). Provided by the page.
+ * tiles, the production balance of the stations, the hostile ships near them and the filters (a signal form kept in the URL query params). Provided by the page.
  */
 @Injectable()
 export class EmpireStore {
@@ -37,6 +43,7 @@ export class EmpireStore {
 	private readonly modules = inject(ModuleService);
 	private readonly wares = inject(WareService);
 	private readonly stationNames = inject(SaveStationNames);
+	private readonly factions = inject(FactionService);
 	/** the station calculator's production model, with the sector sunlight */
 	private readonly flowCalculator = new StationFlowCalculator(
 		this.wares,
@@ -50,6 +57,13 @@ export class EmpireStore {
 	private readonly map = this.activeSave.map;
 	/** Ready once the save has both the map data (stations) and the empire data (fleets, accounts). */
 	readonly status = this.activeSave.statusOf(computed(() => (this.map() && this.empire() ? true : undefined)));
+
+	private readonly forces = this.activeSave.forces;
+	private readonly relations = this.activeSave.relations;
+	/** Ready once the save also has the ships of the factions and the player's relations with them. */
+	readonly threatStatus = this.activeSave.statusOf(
+		computed(() => (this.forces() && this.relations() ? true : undefined))
+	);
 
 	private readonly initial = EmpireQuery.read(inject(ActivatedRoute).snapshot.queryParamMap);
 	readonly tab = signal<EmpireTab>(this.initial.tab);
@@ -119,6 +133,31 @@ export class EmpireStore {
 	readonly filteredBalance = computed(() => EmpireQuery.balance(this.balance(), this.model()));
 	/** The producing stations to choose from in the production balance. */
 	readonly stationOptions = computed(() => this.producing().map((x) => ({ id: x.id, name: x.name })));
+
+	/** Leaves out hostile ships in sectors the player has not discovered, which the game does not show either. */
+	readonly discoveredOnly = LocalStorage.persistedSignal('empire-threats-discovered-only', true, {
+		parse: (value) => (typeof value === 'boolean' ? value : undefined),
+	});
+	readonly discoveredOnlyForm = form(this.discoveredOnly);
+	private readonly graph = computed(() => new SectorGraph(this.activeSave.sectors()));
+	readonly threats = computed<EmpireThreatRow[]>(() => {
+		const relations = this.relations();
+		const discoveredOnly = this.discoveredOnly();
+		const known = new Set((this.map()?.sectors ?? []).filter((x) => x.known).map((x) => x.id));
+		return EmpireThreats.build({
+			ships: this.forces()?.ships ?? [],
+			stations: this.stations(),
+			graph: this.graph(),
+			isHostile: (id) => TradeRouteFinder.isHostile(id, relations),
+			// a ship the site does not know, e.g. from a mod, may well fight
+			isWarship: (macro) => (this.models.getEntity(macro)?.purpose ?? ShipPurpose.fight) === ShipPurpose.fight,
+			isShown: (id) => !discoveredOnly || known.has(id),
+			faction: (id) => ({ id, name: this.factions.nameOf(id), color: this.factions.getEntity(id)?.color }),
+			sectorName: (id) => this.sectorName(id),
+			orderName: (id) => EmpireStore.ORDERS.get(id) ?? id,
+		});
+	});
+	readonly filteredThreats = computed(() => EmpireQuery.threats(this.threats(), this.model()));
 
 	/** The filter choices: the sectors with a ship or station, the sizes and roles of the ships. */
 	readonly sectorOptions = computed(() =>

@@ -41,6 +41,12 @@
 				} @else {
 					<p class="text-fg-muted" i18n>You own no stations in this save.</p>
 				}
+			} @else if (store.tab() === 'threats') {
+				@if (store.stations().length) {
+					<app-empire-threats />
+				} @else {
+					<p class="text-fg-muted" i18n>You own no stations in this save.</p>
+				}
 			} @else {
 				@if (store.stations().length) {
 					<app-empire-balance />

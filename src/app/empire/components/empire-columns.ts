@@ -1,18 +1,24 @@
 import { EnumLabels } from '../../core/enum-labels';
 import { Duration } from '../../core/format/duration';
+import { JumpTexts } from '../../core/format/jump-texts';
 import { NumberFormats } from '../../core/format/number-formats';
+import { FORCE_SIZE_CODES } from '../../savegame/forces/force-strength';
 import type { GridColumn, SortState } from '../../shared/components/data-grid/data-grid.component';
 import { PopulationColumns } from '../../shared/components/population-columns';
 import { EmpireBalance, type EmpireBalanceRow } from '../empire-balance';
 import type { EmpireShipRow, EmpireStationRow } from '../empire-model';
+import type { EmpireThreatRow } from '../empire-threats';
 
-/** The columns of the empire page's ship, station and production balance tables. */
+/** The columns of the empire page's ship, station, production balance and threat tables. */
 export class EmpireColumns {
 	/** The production balance opens with the largest shortage first. */
 	static readonly BALANCE_SORT: SortState = { key: 'net', direction: 1 };
 
 	/** How many stored wares a station row names. */
 	private static readonly STORAGE_SHOWN = 3;
+
+	/** How many stations a threat row names. */
+	private static readonly THREATENED_SHOWN = 3;
 
 	static ships(): GridColumn<EmpireShipRow>[] {
 		return [
@@ -151,6 +157,59 @@ export class EmpireColumns {
 		];
 	}
 
+	static threats(): GridColumn<EmpireThreatRow>[] {
+		return [
+			{ key: 'sectorName', caption: $localize`Sector`, hideable: false },
+			{ key: 'faction', caption: $localize`Faction`, value: (x) => x.faction.name },
+			{ key: 'strength', caption: $localize`Strength`, type: 'number' },
+			{
+				key: 'shipTotal',
+				caption: $localize`Ships`,
+				type: 'number',
+				display: (x) => EmpireColumns.sizes(x),
+				link: () => ['/forces'],
+				queryParams: (x) => ({ faction: x.faction.id, sector: x.sector }),
+			},
+			{
+				key: 'orders',
+				caption: $localize`Orders`,
+				value: (x) => x.orders.map((o) => `${o.name} ${NumberFormats.whole(o.count)}`).join(', '),
+			},
+			{
+				key: 'jumps',
+				caption: $localize`Distance`,
+				type: 'number',
+				display: (x) => JumpTexts.away(x.jumps),
+			},
+			{
+				key: 'stations',
+				caption: $localize`Your stations nearby`,
+				value: (x) => x.stations.map((s) => s.name).join(', '),
+				sortValue: (x) => x.stations.length,
+				display: (x) => EmpireColumns.threatened(x),
+				exportValue: (x) => x.stations.map((s) => s.name).join('; '),
+				title: (x) => x.stations.map((s) => `${s.name}: ${JumpTexts.away(s.jumps)}`).join('\n'),
+			},
+		];
+	}
+
+	/** The ship counts by size, the largest first, e.g. "XL 1, S 12". */
+	private static sizes(row: EmpireThreatRow): string {
+		return row.ships
+			.map((count, size) => (count ? `${FORCE_SIZE_CODES[size]} ${NumberFormats.whole(count)}` : ''))
+			.filter(Boolean)
+			.reverse()
+			.join(', ');
+	}
+
+	/** The nearest stations, e.g. "Ore Refinery, Wharf, Depot +2 more". */
+	private static threatened(row: EmpireThreatRow): string {
+		return EmpireColumns.withMore(
+			row.stations.map((x) => x.name),
+			EmpireColumns.THREATENED_SHOWN
+		);
+	}
+
 	/** One line per ware the station's production waits for. */
 	private static stalled(row: EmpireStationRow): string | undefined {
 		if (!row.stalledLines) {
@@ -168,11 +227,15 @@ export class EmpireColumns {
 
 	/** The largest stored wares, e.g. "Energy Cells 9,000, Water 120 +2 more". */
 	private static storage(row: EmpireStationRow): string {
-		const shown = row.storage
-			.slice(0, EmpireColumns.STORAGE_SHOWN)
-			.map((item) => `${item.name} ${NumberFormats.whole(item.amount)}`)
-			.join(', ');
-		const more = row.storage.length - EmpireColumns.STORAGE_SHOWN;
+		return EmpireColumns.withMore(
+			row.storage.map((item) => `${item.name} ${NumberFormats.whole(item.amount)}`),
+			EmpireColumns.STORAGE_SHOWN
+		);
+	}
+
+	private static withMore(items: readonly string[], limit: number): string {
+		const shown = items.slice(0, limit).join(', ');
+		const more = items.length - limit;
 		return more > 0 ? $localize`${shown}:wares: +${more}:count: more` : shown;
 	}
 }
