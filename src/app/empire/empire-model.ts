@@ -55,6 +55,10 @@ export interface EmpireStationRow {
 	products: string[];
 	/** wares in storage, the largest first */
 	storage: { ware: string; name: string; amount: number }[];
+	/** production lines waiting for wares */
+	stalledLines: number;
+	/** the wares they wait for, the most lines first; a line can wait for several */
+	stalled: { ware: string; name: string; lines: number; /** how long the first one had waited */ seconds: number }[];
 	/** Cr in its account */
 	money: number;
 	/** how many ships it commands, directly or not */

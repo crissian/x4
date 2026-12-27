@@ -1,5 +1,6 @@
 import type { WareStationFlow } from '../economy/economy-model';
 import type { SaveOffer, SaveRelations, SaveStation } from '../savegame/map/save-map-model';
+import { StationStalls } from '../savegame/map/station-stalls';
 import { TradeRouteFinder } from '../trade/trade-route-finder';
 
 /** An offer of a station for the ware. */
@@ -11,7 +12,17 @@ export interface StationOffer {
 	hostile: boolean;
 }
 
-/** What the detail panel lists about a ware: the biggest producers and consumers, the best offers. */
+/** A station with production lines waiting for the ware. */
+export interface StalledStation {
+	station: SaveStation;
+	lines: number;
+	/** in-game seconds: when the first of those lines began to wait for it */
+	since: number;
+	/** how much of the ware the station offers to buy; undefined without an offer */
+	wanted?: number;
+}
+
+/** What the detail panel lists about a ware: the biggest producers and consumers, the stalled stations, the best offers. */
 export class SupplyDemandDetail {
 	/** Stations listed per group. */
 	static readonly TOP = 5;
@@ -30,6 +41,20 @@ export class SupplyDemandDetail {
 			.filter((x) => x.consumed > 0)
 			.sort((a, b) => b.consumed - a.consumed)
 			.slice(0, SupplyDemandDetail.TOP);
+	}
+
+	/** Every station with lines waiting for the ware: most lines first, then the longest wait. */
+	static stalled(stations: readonly SaveStation[], ware: string): StalledStation[] {
+		return stations
+			.flatMap((station) => {
+				const stall = StationStalls.byWare(station).find((x) => x.ware === ware);
+				if (!stall) {
+					return [];
+				}
+				const offer = station.offers?.find((x) => SupplyDemandDetail.counts(x, ware, false));
+				return [{ station, lines: stall.lines, since: stall.since, wanted: offer?.amount }];
+			})
+			.sort(StationStalls.compare);
 	}
 
 	/**

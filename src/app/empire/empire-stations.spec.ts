@@ -5,6 +5,7 @@ import { EmpireStationLookups, EmpireStations } from './empire-stations';
 
 describe('EmpireStations', () => {
 	const lookups: EmpireStationLookups = {
+		gameTime: 1000,
 		sectorName: (id) => id.toUpperCase(),
 		stationName: (x) => x.name ?? x.code,
 		products: (id) => (id === 'prod_ec' ? ['energycells'] : id === 'prod_mix' ? ['hullparts', 'energycells'] : []),
@@ -34,6 +35,7 @@ describe('EmpireStations', () => {
 					modules: ['prod_ec', 'prod_mix', 'dock', 'hab_m'],
 					moduleCounts: [4, 1, 1, 2],
 					workforce: { argon: 50 },
+					stalled: [{ missing: { water: 400, hullparts: 900 } }, { missing: { water: 700 } }],
 				}),
 				station('AAA-1', { name: 'Alpha', state: 'construction' }),
 				station('NPC-1', { owner: 'argon' }),
@@ -58,6 +60,11 @@ describe('EmpireStations', () => {
 			storage: [
 				{ ware: 'energycells', name: 'Energy Cells', amount: 900 },
 				{ ware: 'water', name: 'Water', amount: 10 },
+			],
+			stalledLines: 2,
+			stalled: [
+				{ ware: 'water', name: 'Water', lines: 2, seconds: 600 },
+				{ ware: 'hullparts', name: 'Hull Parts', lines: 1, seconds: 100 },
 			],
 			money: 5000,
 			ships: 3,

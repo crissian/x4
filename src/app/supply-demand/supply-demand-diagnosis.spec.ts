@@ -14,6 +14,7 @@ describe('SupplyDemandDiagnosis', () => {
 			balance,
 			value: -16200000,
 			producers: 0,
+			stalled: 0,
 			consumers: 0,
 			stock: 0,
 			wanted: 0,

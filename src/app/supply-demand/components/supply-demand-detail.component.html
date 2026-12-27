@@ -51,6 +51,50 @@
 			<p class="text-sm text-fg-muted" i18n>No station uses it.</p>
 		}
 
+		@if (stalled().length) {
+			<h6 class="mt-3 text-sm" i18n>Stalled stations ({{ stalled().length }})</h6>
+			<p class="text-xs text-fg-muted" i18n>
+				Production lines waiting for this ware at save time; a delivery may be on its way.
+			</p>
+			<ul class="text-sm" data-stalled>
+				@for (item of stalledList.visible(); track item.station.code) {
+					<li class="mt-1">
+						<a
+							[routerLink]="['/sectors', item.station.sector]"
+							[queryParams]="{ station: item.station.code }"
+							>{{ store.stationName(item.station) }}</a
+						>
+						<span class="text-fg-muted">
+							·
+							<app-sector-map-link
+								[sector]="item.station.sector"
+								[name]="store.sectorName(item.station.sector)"
+							/>
+							·
+							<ng-container i18n>lines: {{ item.lines }}, waiting {{ waited(item.since) }}</ng-container>
+							@if (item.wanted) {
+								· <ng-container i18n>wants {{ item.wanted | number: '1.0-0' }}</ng-container>
+							}
+						</span>
+					</li>
+				}
+			</ul>
+			@if (stalledList.hiddenCount()) {
+				<button
+					type="button"
+					class="link-button mt-1 text-sm text-link"
+					data-stalled-all
+					(click)="stalledList.toggle()"
+				>
+					@if (stalledList.expanded()) {
+						<ng-container i18n>Show the first {{ stalledList.limit }} stations only</ng-container>
+					} @else {
+						<ng-container i18n>Show all {{ stalled().length }} stations</ng-container>
+					}
+				</button>
+			}
+		}
+
 		@if (inputs().length) {
 			<h6 class="mt-3 text-sm" i18n>Inputs, net value in Cr per hour in this scope</h6>
 			<ul class="text-sm" data-inputs>

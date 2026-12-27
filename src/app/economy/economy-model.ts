@@ -34,6 +34,8 @@ export interface WareMarket {
 	wanted: number;
 	lowestSell?: number;
 	highestBuy?: number;
+	/** production lines waiting for the ware */
+	stalled: number;
 	/** amount-weighted average sell price as % of the ware's average price; undefined without sell offers */
 	priceIndex?: number;
 }

@@ -3,6 +3,7 @@ import { ElementStack } from '../../core/xml/element-stack';
 import { XmlExtractor } from '../../core/xml/xml-extractor';
 import { XmlAttributes } from '../../core/xml/xml-stream-scanner';
 import { SaveMap, SaveSector, SaveStation, ShipCounts, WreckCounts } from '../map/save-map-model';
+import { StalledLine } from './stalled-line';
 import { StationDetails } from './station-details';
 import { SavePosition } from './save-position';
 
@@ -41,6 +42,8 @@ export class MapExtractor implements XmlExtractor<SaveMap> {
 	private readonly wrecks: WreckCounts = {};
 	private readonly stations: StationNode[] = [];
 	private finished = false;
+	/** the open `<production>` of a module that waits for wares, and its station */
+	private stalled?: { line: StalledLine; station: StationNode; depth: number };
 	private readonly stack = new ElementStack<MapNode>((name, _path, attrs) => this.select(name, attrs));
 
 	open(name: string, path: readonly string[], attrs: () => XmlAttributes): void {
@@ -74,6 +77,27 @@ export class MapExtractor implements XmlExtractor<SaveMap> {
 					if (product !== undefined) {
 						owner.station.product = product;
 					}
+					break;
+				}
+				// station/connections/connection/component/production: a production module's line
+				const maker = this.ancestor(path, 4);
+				const line = maker?.kind === 'station' ? StalledLine.of(attrs()) : undefined;
+				if (line) {
+					this.stalled = { line, station: maker as StationNode, depth: path.length };
+				}
+				break;
+			}
+			case 'queue': {
+				if (path.length - 1 === this.stalled?.depth) {
+					this.stalled.line.setProduct(attrs()['ware']);
+				}
+				break;
+			}
+			case 'ware': {
+				// production/queue/insufficient/ware, or production/queue/item/insufficient/ware in a recycler
+				const depth = path[path.length - 3] === 'item' ? path.length - 4 : path.length - 3;
+				if (depth === this.stalled?.depth && path[path.length - 2] === 'insufficient') {
+					this.stalled.line.addMissing(attrs());
 				}
 				break;
 			}
@@ -124,6 +148,12 @@ export class MapExtractor implements XmlExtractor<SaveMap> {
 	close(name: string, path: readonly string[]): void {
 		if (name === 'component') {
 			this.stack.close(name, path);
+		} else if (this.stalled && path.length === this.stalled.depth) {
+			const line = this.stalled.line.result();
+			if (line) {
+				this.stalled.station.details.addStalled(line);
+			}
+			this.stalled = undefined;
 		} else if (path.length === 1) {
 			this.finished = true;
 		}

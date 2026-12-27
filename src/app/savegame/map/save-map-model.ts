@@ -17,6 +17,14 @@ export interface SaveOffer {
 	playerOnly?: boolean;
 }
 
+/** A production line that waits for wares. */
+export interface SaveStalledLine {
+	/** the ware it makes */
+	product?: string;
+	/** the wares it lacks -> in-game seconds since when it waits for them; how much is missing is not in the save */
+	missing: Record<string, number>;
+}
+
 export interface SaveStation {
 	code: string;
 	macro: string;
@@ -42,6 +50,8 @@ export interface SaveStation {
 	offers?: SaveOffer[];
 	/** workers by race id */
 	workforce?: Record<string, number>;
+	/** the production lines waiting for wares, paused ones left out; absent when none */
+	stalled?: SaveStalledLine[];
 }
 
 /** Counts by ship size: [xs, s, m, l, xl]. */

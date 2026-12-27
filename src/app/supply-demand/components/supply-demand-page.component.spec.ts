@@ -264,6 +264,39 @@ describe('SupplyDemandPageComponent', () => {
 		expect(panel.querySelector('a[href="/wares/energycells"]')).not.toBeNull();
 	});
 
+	it('lists the stations stalled for the ware in the scope, five until asked for all', async () => {
+		const stalled = (code: string, owner: string, lines: number, since: number, offers: SaveOffer[] = []) => ({
+			...station(code, ARGON_PRIME, owner, ['prod_gen_refinedmetals'], offers),
+			stalled: Array.from({ length: lines }, () => ({ missing: { energycells: since } })),
+		});
+		const map = {
+			...MAP,
+			stations: [
+				...MAP.stations,
+				stalled('S1', 'argon', 1, 7000),
+				stalled('S2', 'argon', 3, 3780, [{ ware: 'energycells', sell: false, price: 12, amount: 1500 }]),
+				stalled('S3', 'argon', 1, 6000),
+				stalled('S4', 'argon', 1, 6500),
+				stalled('S5', 'argon', 1, 6600),
+				stalled('S6', 'player', 1, 6700),
+			],
+		};
+		const { element, store, settle } = await setup('/supply-demand?ware=energycells', map);
+		const items = () => [...element.querySelectorAll('[data-stalled] li')].map((x) => x.textContent!);
+		expect(store.selected()!.stalled).toBe(8);
+		expect(items()).toHaveLength(5);
+		expect(items()[0].replace(/\s+/g, ' ')).toContain('lines: 3, waiting 1h 0m · wants 1,500');
+		expect(items()[1]).not.toContain('wants');
+		element.querySelector<HTMLButtonElement>('[data-stalled-all]')!.click();
+		await settle();
+		expect(items()).toHaveLength(6);
+		store.model.update((x) => ({ ...x, player: false }));
+		await settle();
+		expect(store.selected()!.stalled).toBe(7);
+		expect(items()).toHaveLength(5);
+		expect(element.querySelector('[data-stalled-all]')).toBeNull();
+	});
+
 	it('shows the net of each input in the scope of the centre', async () => {
 		const { element, store, settle } = await selectWare('refinedmetals');
 		store.setCentre(ARGON_PRIME);
@@ -336,6 +369,7 @@ describe('SupplyDemandPageComponent', () => {
 			'Balance',
 			'Value/h',
 			'Diagnosis',
+			'Stalled lines',
 			'Stock offered',
 			'Wanted',
 		]);

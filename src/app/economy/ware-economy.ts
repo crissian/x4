@@ -1,5 +1,6 @@
 import { Diagnoses } from './diagnosis';
 import type { StationFlows, WareEconomy } from './economy-model';
+import { StationStalls } from '../savegame/map/station-stalls';
 import { SectorBalances } from './sector-balance';
 import type { WareClass } from './ware-classes';
 
@@ -13,6 +14,7 @@ interface Accumulator {
 	lowestSell?: number;
 	highestBuy?: number;
 	sellValue: number;
+	stalled: number;
 }
 
 /** Sums station flows and offers into one row per ware. */
@@ -37,7 +39,16 @@ export class WareEconomies {
 		const get = (ware: string) => {
 			let item = wares.get(ware);
 			if (!item) {
-				item = { produced: 0, consumed: 0, producers: 0, consumers: 0, stock: 0, wanted: 0, sellValue: 0 };
+				item = {
+					produced: 0,
+					consumed: 0,
+					producers: 0,
+					consumers: 0,
+					stock: 0,
+					wanted: 0,
+					sellValue: 0,
+					stalled: 0,
+				};
 				wares.set(ware, item);
 			}
 			return item;
@@ -50,6 +61,9 @@ export class WareEconomies {
 				item.consumed += flow.consumed;
 				item.producers += flow.produced > 0 ? 1 : 0;
 				item.consumers += flow.consumed > 0 ? 1 : 0;
+			}
+			for (const stall of StationStalls.byWare(station)) {
+				get(stall.ware).stalled += stall.lines;
 			}
 			for (const offer of station.offers ?? []) {
 				// shady offers are for the player only: not part of the market
@@ -97,6 +111,7 @@ export class WareEconomies {
 				wanted: item.wanted,
 				lowestSell: item.lowestSell,
 				highestBuy: item.highestBuy,
+				stalled: item.stalled,
 				priceIndex,
 				mined,
 				building,

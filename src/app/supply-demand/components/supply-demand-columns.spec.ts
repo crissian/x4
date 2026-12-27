@@ -18,6 +18,7 @@ describe('SupplyDemandColumns', () => {
 			consumers: 1,
 			stock: 0,
 			wanted: 0,
+			stalled: 0,
 			priceIndex: undefined,
 			mined: false,
 			building: false,
@@ -38,6 +39,11 @@ describe('SupplyDemandColumns', () => {
 			expect(column(key).title!(row({ building: true }))).toContain('Excludes ship and station building');
 			expect(column(key).title!(row({ partlyBuilding: true }))).toContain('real demand is higher');
 		}
+	});
+
+	it('shows the stalled lines, blank when there are none', () => {
+		expect(column('stalled').display!(row({ stalled: 12 }))).toBe('12');
+		expect(column('stalled').display!(row())).toBe('');
 	});
 
 	it('leaves out the capacity numbers of salvaged wares, and says why', () => {

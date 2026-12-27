@@ -1,13 +1,14 @@
 import { MacroId } from '../../core/macro-id';
 import { XmlAttributes } from '../../core/xml/xml-stream-scanner';
-import { SaveOffer, SaveStation } from '../map/save-map-model';
+import { SaveOffer, SaveStalledLine, SaveStation } from '../map/save-map-model';
 import { SavePosition } from './save-position';
 
-/** Collects the modules, own trade offers and workforce of one station while the map extractor streams it. */
+/** Collects the modules, own trade offers, workforce and stalled production lines of one station while the map extractor streams it. */
 export class StationDetails {
 	private readonly modules = new Map<string, number>();
 	private readonly offers: SaveOffer[] = [];
 	private workforce: Record<string, number> | undefined;
+	private readonly stalled: SaveStalledLine[] = [];
 	/** the shady offer whose `<restrictions>` may follow */
 	private shady: SaveOffer | undefined;
 
@@ -56,6 +57,11 @@ export class StationDetails {
 		}
 	}
 
+	/** A production line that waits for the wares in `missing`. */
+	addStalled(line: SaveStalledLine): void {
+		this.stalled.push(line);
+	}
+
 	applyTo(station: SaveStation): void {
 		station.modules = [...this.modules.keys()];
 		const counts = [...this.modules.values()];
@@ -67,6 +73,9 @@ export class StationDetails {
 		}
 		if (this.workforce) {
 			station.workforce = this.workforce;
+		}
+		if (this.stalled.length) {
+			station.stalled = this.stalled;
 		}
 	}
 }

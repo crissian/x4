@@ -82,6 +82,7 @@ export class EmpireStore {
 	readonly stations = computed<EmpireStationRow[]>(() => {
 		const namer = this.stationNames.namer();
 		return EmpireStations.build(this.playerStations(), this.empire()?.stations ?? [], this.ships(), {
+			gameTime: this.save()?.info.gameTime ?? 0,
 			sectorName: (id) => this.sectorName(id),
 			stationName: (x) => namer?.name(x) ?? x.name ?? x.code,
 			products: (id) => this.modules.getByMacroId(id)?.product?.map((x) => x.id) ?? [],

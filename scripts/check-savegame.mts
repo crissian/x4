@@ -87,6 +87,10 @@ class CheckSavegame {
 		const trading = map.stations.filter((x) => x.offers?.length).length;
 		const sells = offers.filter((x) => x.sell).length;
 		const playerOnly = offers.filter((x) => x.playerOnly).length;
+		const stalled = map.stations.filter((x) => x.stalled?.length);
+		const lines = stalled.flatMap((x) => x.stalled ?? []).length;
+		const own = stalled.filter((x) => x.owner === 'player').map((x) => x.code);
+		console.log(`  stalled lines: ${lines} at ${stalled.length} stations; own: ${own.join(', ') || '(none)'}`);
 		console.log(`  offers: ${offers.length} (${sells} sell, ${playerOnly} player only) at ${trading} stations`);
 		const sample =
 			map.stations.find((x) => x.code === process.env['STATION']) ?? map.stations.find((x) => x.offers?.length);

@@ -73,6 +73,83 @@ export const MAP_FIXTURE = `<?xml version="1.0" encoding="UTF-8"?>
 <bonus value="1" endtime="40196.411" busy="0"/>
 </workforces>
 <production endtime="39633.565" originalproduct="smartchips"/>
+<connections>
+<connection connection="modules">
+<component class="production" macro="prod_gen_smartchips_macro" connection="space" id="[0x5ad0]">
+<production start="37498.193" end="39278.053" item="0" cycle="0" state="waitingforresources">
+<efficiency product="1.43"/>
+<queue ware="smartchips">
+<shortage>
+<ware ware="silicon" amount="10848"/>
+<ware ware="smartchips" amount="36298"/>
+</shortage>
+<insufficient>
+<ware ware="silicon" amount="36298"/>
+<ware ware="energycells" amount="39119"/>
+<ware ware="energycells" amount="39125"/>
+</insufficient>
+</queue>
+</production>
+</component>
+</connection>
+<connection connection="modules">
+<component class="production" macro="prod_gen_smartchips_macro" connection="space" id="[0x5ad1]">
+<production start="39033.565" end="39633.565" item="0" cycle="0" state="producing">
+<queue ware="smartchips">
+<insufficient>
+<ware ware="silicon" amount="39033"/>
+</insufficient>
+</queue>
+</production>
+</component>
+</connection>
+<connection connection="modules">
+<component class="production" macro="prod_gen_smartchips_macro" connection="space" id="[0x5ad2]">
+<production start="100" end="200" pause="150" paused="1" item="0" state="waitingforresources">
+<queue ware="smartchips">
+<insufficient>
+<ware ware="silicon" amount="100"/>
+</insufficient>
+</queue>
+</production>
+</component>
+</connection>
+<connection connection="modules">
+<component class="production" macro="prod_gen_smartchips_macro" connection="space" id="[0x5ad3]">
+<production start="39200" end="39278" item="0" cycle="0" state="waitingforresources">
+<queue ware="smartchips"/>
+</production>
+<build state="waitingforresources">
+<resources>
+<insufficient>
+<ware ware="claytronics" amount="39107"/>
+</insufficient>
+</resources>
+</build>
+</component>
+</connection>
+<connection connection="modules">
+<component class="production" macro="prod_gen_scrap_recycler_macro" connection="space" id="[0x5ad4]">
+<production start="39100.5" end="39278" item="1" cycle="0" state="waitingforresources">
+<queue>
+<item ware="hullparts" method="recycling">
+<shortage>
+<ware ware="scrapmetal" amount="30000"/>
+</shortage>
+<insufficient>
+<ware ware="scrapmetal" amount="39200"/>
+</insufficient>
+</item>
+<item ware="claytronics" method="recycling">
+<insufficient>
+<ware ware="scrapmetal" amount="39000"/>
+</insufficient>
+</item>
+</queue>
+</production>
+</component>
+</connection>
+</connections>
 </component>
 </connection>
 </connections>

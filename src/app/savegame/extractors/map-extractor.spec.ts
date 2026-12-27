@@ -88,6 +88,16 @@ describe('MapExtractor', () => {
 		expect('workforce' in stations.find((s) => s.code === 'HIB-700')!).toBe(false);
 	});
 
+	it('reads the production lines waiting for wares, since when, without running, paused and undecided ones', async () => {
+		const stations = (await readMap(MAP_FIXTURE)).stations;
+		// silicon ran low before the line stopped at 37498; energy cells while it stood still
+		expect(stations.find((s) => s.code === 'ACZ-528')!.stalled).toEqual([
+			{ product: 'smartchips', missing: { silicon: 37498, energycells: 39119 } },
+			{ missing: { scrapmetal: 39100 } },
+		]);
+		expect(stations.filter((s) => 'stalled' in s)).toHaveLength(1);
+	});
+
 	it('counts player ships per sector including docked ones, wrecks left out', async () => {
 		expect((await readMap(MAP_FIXTURE)).playerShips).toEqual({ cluster_409_sector001: [0, 1, 0, 1, 0] });
 	});

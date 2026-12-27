@@ -1,4 +1,5 @@
 import { EnumLabels } from '../../core/enum-labels';
+import { Duration } from '../../core/format/duration';
 import { NumberFormats } from '../../core/format/number-formats';
 import type { GridColumn, SortState } from '../../shared/components/data-grid/data-grid.component';
 import { PopulationColumns } from '../../shared/components/population-columns';
@@ -61,6 +62,19 @@ export class EmpireColumns {
 			{ key: 'sectorName', caption: $localize`Sector` },
 			{ key: 'modules', caption: $localize`Modules`, type: 'number' },
 			{ key: 'products', caption: $localize`Products`, value: (x) => x.products.join(', ') },
+			{
+				key: 'stalled',
+				caption: $localize`Stalled lines`,
+				type: 'number',
+				value: (x) => x.stalledLines,
+				display: (x) =>
+					x.stalledLines
+						? `${NumberFormats.whole(x.stalledLines)}: ${x.stalled.map((item) => item.name).join(', ')}`
+						: '',
+				exportValue: (x) => x.stalled.map((item) => `${item.name} ${item.lines}`).join('; '),
+				dot: (x) => (x.stalledLines ? { tone: 'red', level: 3 } : undefined),
+				title: (x) => EmpireColumns.stalled(x),
+			},
 			{
 				key: 'storage',
 				caption: $localize`Storage`,
@@ -135,6 +149,21 @@ export class EmpireColumns {
 				exportable: false,
 			},
 		];
+	}
+
+	/** One line per ware the station's production waits for. */
+	private static stalled(row: EmpireStationRow): string | undefined {
+		if (!row.stalledLines) {
+			return undefined;
+		}
+		return [
+			$localize`Production lines waiting for wares at save time`,
+			...row.stalled.map(
+				(x) =>
+					`${x.name}: ` +
+					$localize`lines: ${x.lines}:INTERPOLATION:, waiting ${Duration.hoursMinutes(x.seconds)}:INTERPOLATION_1:`
+			),
+		].join('\n');
 	}
 
 	/** The largest stored wares, e.g. "Energy Cells 9,000, Water 120 +2 more". */

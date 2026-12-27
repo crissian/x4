@@ -1,12 +1,15 @@
 import type { SaveOwnStation } from '../savegame/empire/save-empire-model';
 import type { SaveStation } from '../savegame/map/save-map-model';
 import { StationPopulation } from '../savegame/map/station-population';
+import { StationStalls } from '../savegame/map/station-stalls';
 import { StationTrade } from '../savegame/map/station-trade';
 import type { EmpireShipRow, EmpireStationRow, EmpireSummary } from './empire-model';
 import type { OwnStationLayout } from './own-station-layout';
 
 /** What `EmpireStations.build` looks things up in. */
 export interface EmpireStationLookups {
+	/** in-game seconds of the save */
+	gameTime: number;
 	sectorName(id: string): string;
 	/** the station's name, e.g. from the naming tables */
 	stationName(station: SaveStation): string;
@@ -54,6 +57,13 @@ export class EmpireStations {
 					storage: Object.entries(extra?.storage ?? {})
 						.map(([ware, amount]) => ({ ware, name: lookups.wareName(ware), amount }))
 						.sort((a, b) => b.amount - a.amount),
+					stalledLines: station.stalled?.length ?? 0,
+					stalled: StationStalls.byWare(station).map(({ ware, lines, since }) => ({
+						ware,
+						name: lookups.wareName(ware),
+						lines,
+						seconds: Math.max(0, lookups.gameTime - since),
+					})),
 					money: extra?.money ?? 0,
 					ships: extra ? EmpireStations.commanded(extra.id, ships) : 0,
 					...StationPopulation.of(station, (id) => lookups.habitatCapacity(id)),
